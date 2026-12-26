@@ -1,24 +1,30 @@
 """Turn ``agy --output-format stream-json`` into a concise, committable fixture log.
 
 Drops raw paths/session IDs and image payloads so ``logs/<run>/<id>.log`` is safe
-to publish alongside a CADGenBench submission.
+to publish alongside a CADGenBench submission. Uses turn and step-index stamps
+(``[T1 #014]``) so post-hoc filtering produces meaningful progression rather than
+``[   0s]`` wall-clock zeroes.
 """
 
 import json
 import os
 import sys
-import time
 
 
 work = sys.argv[1] if len(sys.argv) > 1 else "."
 log_path = os.path.join(work, "filtered.log")
-t0 = time.time()
+turn_no = 0
+last_step = 0
 partup_count = 0
 mcp_calls = 0
 
 
-def stamp() -> str:
-    return f"[{int(time.time() - t0):4d}s]"
+def stamp(step_idx: int | None = None) -> str:
+    global last_step
+    if isinstance(step_idx, int):
+        last_step = step_idx
+    t = turn_no if turn_no > 0 else 1
+    return f"[T{t} #{last_step:03d}]"
 
 
 def emit(line: str, key: bool = False) -> None:
@@ -42,9 +48,11 @@ for raw in sys.stdin:
 
     kind = event.get("event", "")
     if kind == "init":
+        turn_no += 1
+        last_step = 0
         init = event.get("init", {})
         emit(
-            f"{stamp()} session model={init.get('model', '')} "
+            f"{stamp(0)} session model={init.get('model', '')} "
             f"mode={init.get('permission_mode', '')}",
             key=False,
         )
@@ -71,6 +79,7 @@ for raw in sys.stdin:
         continue
 
     step = event.get("step_update", {})
+    step_idx = step.get("step_index")
     step_type = step.get("step_type", "")
     state = step.get("state", "")
     tool = step.get("tool_info") or {}
@@ -91,18 +100,21 @@ for raw in sys.stdin:
         if name == "call_mcp_tool":
             mcp_calls += 1
             inner = params.get("ToolName") if isinstance(params, dict) else ""
-            emit(f"{stamp()} WARNING unexpected MCP call: {inner}", key=True)
+            emit(f"{stamp(step_idx)} WARNING unexpected MCP call: {inner}", key=True)
             continue
 
         if name == "run_command" and isinstance(params, dict):
             cmd = str(params.get("CommandLine") or "")
             if "partup" in cmd:
                 partup_count += 1
-                emit(f"{stamp()} partup #{partup_count}: {compact(cmd, 140)}", key=True)
+                emit(
+                    f"{stamp(step_idx)} partup #{partup_count}: {compact(cmd, 140)}",
+                    key=True,
+                )
             else:
-                emit(f"{stamp()} . run_command: {compact(cmd, 110)}", key=False)
+                emit(f"{stamp(step_idx)} . run_command: {compact(cmd, 110)}", key=False)
         else:
-            emit(f"{stamp()} . {name}: {compact(params, 100)}", key=False)
+            emit(f"{stamp(step_idx)} . {name}: {compact(params, 100)}", key=False)
 
         low = compact(output, 240).lower()
         if low and any(
@@ -119,10 +131,10 @@ for raw in sys.stdin:
                 "output.step",
             )
         ):
-            emit(f"{stamp()}   <- {compact(output, 200)}", key=True)
+            emit(f"{stamp(step_idx)}   <- {compact(output, 200)}", key=True)
     elif step_type == "agent_response" and state == "DONE":
         text = compact(step.get("text_delta"), 240)
         if text:
-            emit(f"{stamp()} chat: {text}", key=True)
+            emit(f"{stamp(step_idx)} chat: {text}", key=True)
     elif "error" in step_type or state == "FAILED":
-        emit(f"{stamp()} {step_type} {state}: {compact(step)}", key=True)
+        emit(f"{stamp(step_idx)} {step_type} {state}: {compact(step)}", key=True)
