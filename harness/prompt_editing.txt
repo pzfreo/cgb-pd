@@ -11,7 +11,7 @@ Reference renders of the STARTING solid are in `renders/` (`front.png`, `top.png
 - You MUST author the edit in **Partdown** (primary file: `model.part`, starting with `stock = import("input.step")`) and compile/inspect/render/diff/export it ONLY with `{PARTUP}`.
 - Do **NOT** call any MCP tools (especially not `build123d`).
 - Do **NOT** write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.) to construct or export STEP geometry, and do **NOT** copy `input.step` directly to `{OUTPUT}` without compiling through `{PARTUP}`.
-- Use **`{PARTUP} info input.step --json`** and **`{PARTUP} inspect input.step --json`** directly on `input.step` to measure exact planes, cylinders, cones, tori, trimmed bounds, axial spans, and convex/concave sense — do NOT write ad-hoc Python STEP regex parsers unless a non-analytic spline surface needs extra coordinate lookup.
+- Use **`{PARTUP} survey input.step --json`**, **`{PARTUP} info input.step --json`**, and **`{PARTUP} inspect input.step --json`** directly on `input.step` to recognize semantic features (holes, bosses, pockets, slots, fillets, chamfers, patterns) and measure exact planes, cylinders, cones, tori, trimmed bounds, axial spans, and convex/concave sense — do NOT write ad-hoc Python STEP regex parsers unless a non-analytic spline surface needs extra coordinate lookup.
 - Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** and **`reference/partdown-2/imports.md`**, and open other chapters under `reference/partdown-2/` or `reference/partdown-3/index.md` as needed.
 
 ## Priorities (resolve trade-offs in this order)
@@ -23,14 +23,15 @@ Reference renders of the STARTING solid are in `renders/` (`front.png`, `top.png
 Soft budget of about 15 minutes — enough for careful measurement and verification.
 
 1. **Inspect & audit `input.step`, heal if broken, and bank a clean baseline FIRST.**
-   - Inspect and audit `input.step` directly with native `partup` CLI commands (no dummy `.part` wrapper needed!):
+   - Inspect, survey, and audit `input.step` directly with native `partup` CLI commands (no dummy `.part` wrapper needed!):
      ```sh
      mkdir -p _scratch
      {PARTUP} audit input.step --json
+     {PARTUP} survey input.step --json
      {PARTUP} info input.step --json
      {PARTUP} inspect input.step --json --planes --cylinders --cones --tori
      ```
-   - Narrow down a target region with `{PARTUP} inspect input.step --json --near X,Y,Z --radius R` (or inspect cross-sections via `{PARTUP} info input.step --json --slices z`).
+   - Use `survey` to immediately identify named features (holes, bosses, pockets, slots, fillets, chamfers, and patterns with exact sizes & centers), and narrow down any target region with `{PARTUP} inspect input.step --json --near X,Y,Z --radius R` (or inspect cross-sections via `{PARTUP} info input.step --json --slices z`).
    - **Pre-flight repair if `input.step` has fatal geometry/mesh defects**:
      - Check `audit` warnings with `severity == "error"` — specifically fatal B-rep or mesh defects (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`). Ignore cosmetic warnings (`edge_gap`, `corner_gap`, `sliver_face`) and horn-torus `suspect_fillet` (`minor == major`) on untouched imported faces.
      - If `input.step` has fatal defects (`open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `solid_invalid`, `self_intersection`):
@@ -83,7 +84,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      - `delta_solids` must be `0` (unless the request explicitly splits/merges bodies).
      - `delta_bbox_min_mm` / `delta_bbox_max_mm` must change ONLY on the axis(es) and by the exact amount implied by the request.
      - `changed_region_bbox_mm` must be tightly localized around the target feature(s) — if unrelated coordinates changed, fix your cutter/patch bounds!
-     - `delta_volume_mm3` and `added_surfaces` / `removed_surfaces` must match your analytical prediction.
+     - `delta_volume_mm3`, `added_surfaces` / `removed_surfaces`, and the ranked `"analysis"` feature diff must match your analytical prediction (confirming ONLY the requested feature(s) changed!).
    - **Visually inspect**: compare `_scratch/after_sheet.png` (and any matching `--view bottom` / `--clip ...` render of `_scratch/candidate.step`) against `renders/*.png` and `_scratch/before*.png` with `read_file`.
    - Only when `build` succeeds cleanly, `partup diff` proves the exact localized change, and visual inspection confirms no artifacts, promote to `{OUTPUT}`:
      ```sh
