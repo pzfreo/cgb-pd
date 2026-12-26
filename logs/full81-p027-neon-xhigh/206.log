@@ -1,0 +1,27 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/edit_description.txt
+[T1 #003] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #004] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #005] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #006] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/reference/CHEATSHEET
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/reference/partdown-2
+[T1 #012] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/e3ae9933-612c-46cb-80ab-ebfd52d0a982/implementati
+[T1 #012] RESULT SUCCESS turns=1 in=42997 out=14920 thinking=9251 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #017] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect input.step geometry"},{"status":"pending","title"
+[T2 #018] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/model.part"}
+[T2 #019] partup #1: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup info input.step --json && /Users/paul/repos/cgb-pd/.partup/bin/partup inspe
+[T2 #019]   <- Duration: 21s Command exited with code 1.  Command output: error: input.step: STEP file contains no readable faces
+[T2 #021] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect input.step geometry"},{"status":"in_progress","ti
+[T2 #022] partup #2: cp model.part model.good.part && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o /var/folders/nc/sgtnd9hs0yjf
+[T2 #022]   <- Duration: 21s Command exited with code 1.  Command output: {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":3,"message":"kernel: invalid result: #15: invalid input:
+[T2 #025] partup #3: ls -lh && /Users/paul/repos/cgb-pd/.partup/bin/partup --version && /Users/paul/repos/cgb-pd/.partup/bin/partup info --help
+[T2 #027] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/reference/partdown-3
+[T2 #030] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup --help; echo "---BUILD---"; /Users/paul/repos/cgb-pd/.partup/bin/partup build --help; echo "---I
+[T2 #032] . read_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/e3ae9933-612c-46cb-80ab-ebfd52d0a982/.system_gene
+[T2 #034] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.g3AFwW/reference/partdown-2
+[T2 #037] . run_command: ls -la && ls -la _scratch
+[T2 #039] . update_steps: {"steps":[{"status":"failed","title":"Inspect input.step geometry"},{"status":"failed","title":"Bank
+[T2 #039] RESULT SUCCESS turns=2 in=74490 out=25687 thinking=17566 partup_cmds=4 mcp_calls=0

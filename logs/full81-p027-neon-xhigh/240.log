@@ -1,0 +1,31 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/edit_description.txt
+[T1 #003] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #004] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #005] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #006] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/reference/CHEATSHEET
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/reference/partdown-2
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/reference/partdown-2
+[T1 #012] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/reference/partdown-2
+[T1 #014] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/aa733515-319f-437a-b827-9f5dfae5bf89/implementati
+[T1 #014] RESULT SUCCESS turns=1 in=52196 out=18821 thinking=13517 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #019] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect input STEP and bank baseline"},{"status":"pending
+[T2 #020] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/model.part"}
+[T2 #021] partup #1: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup info input.step --json > _scratch/info.json && cat _scratch/info.json && /U
+[T2 #021]   <- Duration: 28s Command exited with code 1.  Command output: error: input.step: STEP file contains no readable faces
+[T2 #022] partup #2: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step --json --force -o _scratch/before_left.png --view left &&
+[T2 #022]   <- Duration: 28s Command exited with code 1.  Command output: {"command":"render","errors":[{"code":"E_MODEL","column":null,"file":"input.step","line":null,"message":"STEP file contains no readable faces
+[T2 #023] partup #3: cp model.part model.good.part && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o /var/folders/nc/sgtnd9hs0yjf
+[T2 #023]   <- Duration: 28s Command exited with code 1.  Command output: {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":3,"message":"kernel: invalid result: #15: invalid input:
+[T2 #024] chat: Running initial `partup info`/`inspect`, rendering the unseen sides (`left`, `back`, `bottom`, `iso-back`), and banking the unchanged baseline build to [output.step](file:///var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm
+[T2 #029] partup #4: ls -lh && /Users/paul/repos/cgb-pd/.partup/bin/partup --version && /Users/paul/repos/cgb-pd/.partup/bin/partup --help && /Users/paul/repos/c
+[T2 #030] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/reference/partdown-3
+[T2 #032] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json; /Users/paul/repos/cgb-pd/.partup/bin/partup inspect input.step --json -
+[T2 #032]   <- Duration: 50s Command exited with code 0.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":3,"message":"kernel: invalid result: #15: invalid input:
+[T2 #033] . run_command: grep -rn "import(" reference/ || true
+[T2 #034] chat: Checking `partup check` on [model.part](file:///var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Amm0aP/model.part) and `partup inspect` directly on `input.step` to confirm all exact diagnostics before reporting.
+[T2 #037] . update_steps: {"steps":[{"status":"failed","title":"Inspect input STEP and bank baseline"},{"status":"skipped","ti
+[T2 #037] RESULT SUCCESS turns=2 in=75663 out=24780 thinking=17135 partup_cmds=5 mcp_calls=0

@@ -1,0 +1,51 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #003] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/reference/CHEATSHEET
+[T1 #004] . run_command: ls -la && ls -la reference reference/partdown-2 reference/partdown-3 && sips -g pixelWidth -g pixelHeight inpu
+[T1 #006] . run_command: sips --cropOffset 700 200 --cropToHeightWidth 950 880 input.png --out /tmp/crop_left.png && sips --cropOffset 
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/reference/partdown-2
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/reference/partdown-2
+[T1 #009] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/reference/partdown-2
+[T1 #011] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_left.png"}
+[T1 #012] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_section.png"}
+[T1 #013] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_right.png"}
+[T1 #014] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_iso.png"}
+[T1 #016] . run_command: sips --cropOffset 820 1760 --cropToHeightWidth 400 450 input.png --out /tmp/crop_right_center.png && sips --cr
+[T1 #018] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_right_center.png"}
+[T1 #019] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_right_notch.png"}
+[T1 #020] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_section_bore.png"}
+[T1 #022] . run_command: sips --cropOffset 920 750 --cropToHeightWidth 350 320 input.png --out /tmp/crop_left_right.png && sips --cropO
+[T1 #024] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_left_right.png"}
+[T1 #025] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_left_bl.png"}
+[T1 #026] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_section_top.png"}
+[T1 #028] . run_command: sips --cropOffset 940 1890 --cropToHeightWidth 240 240 input.png --out /tmp/crop_r68.png && sips --cropOffset 
+[T1 #030] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_r68.png"}
+[T1 #031] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_iso_bottom.png"}
+[T1 #032] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_iso_top.png"}
+[T1 #033] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_sec_left.png"}
+[T1 #035] . run_command: sips --cropOffset 990 1940 --cropToHeightWidth 120 120 input.png --out /tmp/crop_r68_tight.png && sips --cropO
+[T1 #037] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_r68_tight.png"}
+[T1 #038] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_right_notch2.png"}
+[T1 #040] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/reference/partdown-2
+[T1 #040] RESULT SUCCESS turns=1 in=107752 out=63856 thinking=56444 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #045] . update_steps: {"steps":[{"status":"in_progress","title":"Build and checkpoint revolved body"},{"status":"pending",
+[T2 #046] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/model.part"}
+[T2 #048] partup #1: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #050] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #051] . update_steps: {"steps":[{"status":"done","title":"Build and checkpoint revolved body"},{"status":"in_progress","ti
+[T2 #052] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.ROj6Cj/model.part"}
+[T2 #054] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json -
+[T2 #056] . update_steps: {"steps":[{"status":"done","title":"Build and checkpoint revolved body"},{"status":"done","title":"A
+[T2 #057] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #058] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #059] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #060] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #062] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup render "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.ROj6Cj/output.step" --j
+[T2 #062]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T2 #064] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #065] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.ROj6Cj/output.step" --
+[T2 #065]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T2 #067] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.ROj6Cj/output.step" --
+[T2 #069] . update_steps: {"steps":[{"status":"done","title":"Build and checkpoint revolved body"},{"status":"done","title":"A
+[T2 #069] RESULT SUCCESS turns=2 in=152471 out=78695 thinking=63478 partup_cmds=5 mcp_calls=0

@@ -1,0 +1,165 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #003] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/reference/CHEATSHEET
+[T1 #004] . run_command: ls -la && sips -g pixelWidth -g pixelHeight input.png
+[T1 #006] . run_command: sips --cropOffset 300 180 --cropToHeightWidth 980 870 input.png --out /tmp/top_left.png && sips --cropOffset 3
+[T1 #008] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/top_left.png"}
+[T1 #009] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/top_right.png"}
+[T1 #010] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_left.png"}
+[T1 #011] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_right.png"}
+[T1 #012] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_cc.png"}
+[T1 #013] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/iso.png"}
+[T1 #014] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/detail_d.png"}
+[T1 #016] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/reference/partdown-2
+[T1 #017] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/reference/partdown-2
+[T1 #018] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/reference/partdown-2
+[T1 #019] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/reference/partdown-2
+[T1 #021] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/reference/partdown-3
+[T1 #023] . run_command: sips --cropOffset 550 200 --cropToHeightWidth 600 450 input.png --out /tmp/zoom_left_dims.png && sips --cropOf
+[T1 #025] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_left_dims.png"}
+[T1 #026] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_center_ribs.png"}
+[T1 #027] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_bb_left_detail.png"}
+[T1 #028] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_bb_right_detail.png"}
+[T1 #029] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_cc_detail.png"}
+[T1 #030] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_top_bosses.png"}
+[T1 #032] . run_command: sips --cropOffset 280 1980 --cropToHeightWidth 480 480 input.png --out /tmp/iso_left.png && sips --cropOffset 
+[T1 #034] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/iso_left.png"}
+[T1 #035] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/iso_right.png"}
+[T1 #036] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/bb_top_dims.png"}
+[T1 #038] . run_command: python3 -c ' import math  # 1. Check outer contour boss centers and tangents UL = (0.0, 0.0)       # R40 (D80)
+[T1 #040] . run_command: python3 -c ' import math  # Section B-B X coordinates (X_mid = 204.0): Xmid = 204.0 bb_left = {     "leftmost"
+[T1 #042] . run_command: python3 -c ' import math  Xmid = 204.0 bb_left = {     "leftmost": Xmid - 244.0,       # -40.0     "ul_center"
+[T1 #044] . run_command: python3 -c ' import math  # Check where top-left outer wall starts and where sloped edge is! # Wait: look at z
+[T1 #046] . run_command: python3 -c ' import math  # Check lower-left wall geometry! # Lower-left boss center (0, -134), R=40. # 35 deg
+[T1 #048] . run_command: sips --cropOffset 880 350 --cropToHeightWidth 350 550 input.png --out /tmp/zoom_bot_left_wall.png && sips --cr
+[T1 #050] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_bot_left_wall.png"}
+[T1 #051] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/zoom_iso_left_gap.png"}
+[T1 #051] RESULT SUCCESS turns=1 in=139491 out=109920 thinking=91595 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #056] . update_steps: {"steps":[{"status":"in_progress","title":"Verify coordinates and ramp geometry"},{"status":"pending
+[T2 #057] . run_command: python3 -c ' import math  # Boss centers & radii UL = (0.0, 0.0) LL = (0.0, -134.0) MT_hole = (181.0, 56.0) MT
+[T2 #059] . update_steps: {"steps":[{"status":"done","title":"Verify coordinates and ramp geometry"},{"status":"in_progress","
+[T2 #060] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #062] partup #1: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #064] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #066] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #068] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #069] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #071] . update_steps: {"steps":[{"status":"done","title":"Verify coordinates and ramp geometry"},{"status":"done","title":
+[T2 #072] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #074] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #074]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_SYNTAX","column":43,"file":"model.part","line":439,"message":"expected identifier"},{"code":"E_SYNTAX","column":31,
+[T2 #076] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #078] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #078]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T2 #080] . run_command: python3 -c ' import math a35 = math.radians(35.0) c1 = 40.0 + 134.0*math.cos(a35) c2 = 40.0 - 325.0*math.cos(a
+[T2 #082] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #084] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #084]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":321,"message":"invalid input: a fillet of 5 mm does not fit where edge
+[T2 #086] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #088] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #088]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":321,"message":"invalid input: a fillet of 3 mm does not fit where edge
+[T2 #090] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #092] partup #7: /Users/paul/repos/cgb-pd/.partup/bin/partup render model.part --json --force -o /tmp/debug_p2.png --view sheet
+[T2 #094] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/debug_p2.png"}
+[T2 #096] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #098] partup #8: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #098]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T2 #100] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #102] partup #9: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #102]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":321,"message":"invalid input: a fillet of 5 mm does not fit where edge
+[T2 #104] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #106] partup #10: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #106]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":361,"message":"kernel: invalid input: a blend on an edge whose faces m
+[T2 #108] . update_steps: {"steps":[{"status":"done","title":"Verify coordinates and ramp geometry"},{"status":"done","title":
+[T2 #109] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #111] partup #11: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #111]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":321,"message":"unsupported: an offset that swallows an edge"}],"file":
+[T2 #113] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #115] partup #12: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #115]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":321,"message":"unsupported: an offset that swallows an edge"}],"file":
+[T2 #117] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #119] partup #13: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #120] partup #14: /Users/paul/repos/cgb-pd/.partup/bin/partup info model.part --json --slices z:15 && /Users/paul/repos/cgb-pd/.partup/bin/partup inspect mode
+[T2 #122] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #123] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_left_sim.png"}
+[T2 #124] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_right_sim.png"}
+[T2 #125] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_cc_sim.png"}
+[T2 #126] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_cc_mt_sim.png"}
+[T2 #128] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #130] partup #15: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #132] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_left_sim.png"}
+[T2 #133] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_right_sim.png"}
+[T2 #134] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_cc_sim.png"}
+[T2 #135] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/iso_bottom_sim.png"}
+[T2 #137] . run_command: python3 -c ' import math  UL = (0.0, 0.0) LL = (0.0, -134.0) TR = (408.0, 61.0) BR = (325.0, -83.0) MT_arc = (
+[T2 #139] . update_steps: {"steps":[{"status":"done","title":"Verify coordinates and ramp geometry"},{"status":"done","title":
+[T2 #140] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #142] partup #16: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #142]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":365,"message":"kernel: pocket_r5: no edge at [28.324, 41.204, 25.0]"}]
+[T2 #144] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #146] partup #17: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #146]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":415,"message":"kernel: pocket_r5: no edge at [162.80847955711008, -56.
+[T2 #148] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #150] partup #18: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #150]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":417,"message":"kernel: unsupported: a rolling-ball fillet ending where
+[T2 #152] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #154] partup #19: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #154]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":389,"message":"kernel: unsupported: a rolling-ball fillet whose contac
+[T2 #156] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #158] partup #20: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #160] partup #21: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #162] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #163] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_bb_right_r5.png"}
+[T2 #164] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/sec_cc_r5.png"}
+[T2 #166] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #168] partup #22: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #168]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":574,"message":"kernel: bottom_outer_r2: ambiguous edge at [-40.0, 0.0,
+[T2 #170] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #172] partup #23: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #172]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":574,"message":"kernel: unsupported: a blend whose edge meets the face 
+[T2 #174] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #176] partup #24: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #178] partup #25: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #180] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #182] partup #26: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #182]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":417,"message":"kernel: unsupported: fillets that meet at a vertex othe
+[T2 #184] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #186] partup #27: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #186]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":467,"message":"kernel: unsupported: fillets that meet at a vertex othe
+[T2 #188] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #190] partup #28: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #192] partup #29: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #194] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #196] partup #30: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #196]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":433,"message":"kernel: unsupported: a blend that runs on past a short 
+[T2 #198] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #200] partup #31: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #200]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":433,"message":"kernel: unsupported: a blend that runs on past a short 
+[T2 #202] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #204] partup #32: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #204]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":606,"message":"kernel: unsupported: a rolling-ball fillet whose result
+[T2 #206] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #208] partup #33: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #208]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":606,"message":"kernel: unsupported: a blend whose edge meets the face 
+[T2 #210] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #212] partup #34: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #212]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":606,"message":"kernel: unsupported: a blend whose edge meets the face 
+[T2 #214] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #216] partup #35: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #216]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":606,"message":"kernel: unsupported: a blend whose edge meets the face 
+[T2 #218] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.KOocjp/model.part"}
+[T2 #220] partup #36: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #222] . update_steps: {"steps":[{"status":"done","title":"Verify coordinates and ramp geometry"},{"status":"done","title":
+[T2 #223] partup #37: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #224] partup #38: /Users/paul/repos/cgb-pd/.partup/bin/partup info "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.KOocjp/output.step" --jso
+[T2 #226] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #227] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/final_sec_bb_left.png"}
+[T2 #228] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/final_sec_bb_right.png"}
+[T2 #229] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/final_sec_cc.png"}
+[T2 #230] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/final_iso_bottom.png"}
+[T2 #231] partup #39: /Users/paul/repos/cgb-pd/.partup/bin/partup info "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.KOocjp/output.step" --jso
+[T2 #231]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T2 #233] partup #40: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.KOocjp/output.step" --
+[T2 #235] . update_steps: {"steps":[{"status":"done","title":"Verify coordinates and ramp geometry"},{"status":"done","title":
+[T2 #235] RESULT SUCCESS turns=2 in=443958 out=222888 thinking=151767 partup_cmds=40 mcp_calls=0

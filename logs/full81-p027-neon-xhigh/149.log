@@ -1,0 +1,55 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #003] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/reference/CHEATSHEET
+[T1 #004] . run_command: ls -la && ls -la reference/ reference/partdown-2/ reference/partdown-3/ 2>/dev/null; sips -g pixelWidth -g pix
+[T1 #006] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/reference/partdown-2
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/reference/partdown-2
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/reference/partdown-2
+[T1 #009] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/reference/partdown-2
+[T1 #010] RESULT SUCCESS turns=1 in=38253 out=43564 thinking=38241 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #015] . update_steps: {"steps":[{"status":"in_progress","title":"Zoom-inspect drawing callouts and solve geometry"},{"stat
+[T2 #016] . run_command: sips --cropOffset 120 380 --cropToHeightWidth 870 1300 input.png --out /tmp/crop_plan.png && sips --cropOffset
+[T2 #018] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_plan.png"}
+[T2 #019] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_plan_ring.png"}
+[T2 #020] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_detail_a.png"}
+[T2 #021] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_elev.png"}
+[T2 #022] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_iso.png"}
+[T2 #024] . run_command: sips --cropOffset 200 780 --cropToHeightWidth 620 820 input.png --out /tmp/crop_chamfers.png && sips --cropOff
+[T2 #025] . run_command: python3 -c " import math  R = 75.0 xc = 23.0  # 46 / 2  # Right V-pocket: # Inner (left) wall goes down-left a
+[T2 #027] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_chamfers.png"}
+[T2 #028] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_iso_tabs.png"}
+[T2 #029] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/crop_iso_front.png"}
+[T2 #031] . run_command: python3 -c " import math  R = 75.0 xc = 23.0 u1 = (-math.sin(math.radians(40)), -math.cos(math.radians(40))) u
+[T2 #033] . run_command: python3 -c " import math  # V-pocket exact solution from printed 46, 40 deg, 100 deg, 19.8, 13.7, OD=150: R = 
+[T2 #035] . run_command: python3 -c " import math  # Exact verified parameters: od = 150.0; r_od = 75.0 id_ = 95.0; r_id = 47.5 flat_af
+[T2 #037] . update_steps: {"steps":[{"status":"done","title":"Zoom-inspect drawing callouts and solve geometry"},{"status":"in
+[T2 #038] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/model.part"}
+[T2 #040] partup #1: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #042] . read_file: {"ImageOptions":{"MediaResolution":"medium"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/
+[T2 #043] . update_steps: {"steps":[{"status":"done","title":"Zoom-inspect drawing callouts and solve geometry"},{"status":"do
+[T2 #044] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/model.part"}
+[T2 #046] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #048] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #050] . run_command: python3 -c " import math  R = 75.0 xc = 23.0 u1 = (-math.sin(math.radians(40)), -math.cos(math.radians(40))) u
+[T2 #052] . run_command: python3 -c " import math  xc = 23.0 u1 = (-math.sin(math.radians(40)), -math.cos(math.radians(40))) u2 = ( mat
+[T2 #054] . update_steps: {"steps":[{"status":"done","title":"Zoom-inspect drawing callouts and solve geometry"},{"status":"do
+[T2 #055] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/model.part"}
+[T2 #057] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #059] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #060] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #062] . update_steps: {"steps":[{"status":"done","title":"Zoom-inspect drawing callouts and solve geometry"},{"status":"do
+[T2 #063] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.RpEH5W/model.part"}
+[T2 #065] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json
+[T2 #067] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fix
+[T2 #069] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #070] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #071] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #072] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #073] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #075] . update_steps: {"steps":[{"status":"done","title":"Zoom-inspect drawing callouts and solve geometry"},{"status":"do
+[T2 #076] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup info model.part --json --slices z:26 && /Users/paul/repos/cgb-pd/.partup/bin/partup inspect mode
+[T2 #078] partup #7: /Users/paul/repos/cgb-pd/.partup/bin/partup diff model.part "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.RpEH5W/output.
+[T2 #080] . update_steps: {"steps":[{"status":"done","title":"Zoom-inspect drawing callouts and solve geometry"},{"status":"do
+[T2 #080] RESULT SUCCESS turns=2 in=717430 out=147480 thinking=121800 partup_cmds=7 mcp_calls=0

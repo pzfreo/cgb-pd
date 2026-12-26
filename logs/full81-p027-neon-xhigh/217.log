@@ -1,0 +1,36 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/edit_description.txt
+[T1 #003] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #004] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #005] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #006] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/CHEATSHEET
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/partdown-2
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/partdown-2
+[T1 #013] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/partdown-2
+[T1 #015] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/619fa64b-b851-445c-8a7f-8312fca719be/implementati
+[T1 #016] chat: e you approve the plan.
+[T1 #016] RESULT SUCCESS turns=1 in=46686 out=14263 thinking=9432 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #020] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect input geometry and bank baseline"},{"status":"pen
+[T2 #021] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/model.part"}
+[T2 #022] partup #1: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup info input.step --json --slices y:21 && /Users/paul/repos/cgb-pd/.partup/bi
+[T2 #022]   <- Duration: 12s Command exited with code 1.  Command output: error: input.step: STEP file contains no readable faces
+[T2 #024] partup #2: cp model.part model.good.part && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o /var/folders/nc/sgtnd9hs0yjf
+[T2 #024]   <- Duration: 12s Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the comma
+[T2 #027] partup #3: ls -lh /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA && /Users/paul/repos/cgb-pd/.partup/bin/partup --version && /U
+[T2 #030] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/partdown-3
+[T2 #031] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup --help && /Users/paul/repos/cgb-pd/.partup/bin/partup build --help && /Users/paul/repos/cgb-pd/.
+[T2 #034] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup --help
+[T2 #037] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/reference/partdown-2
+[T2 #038] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json ; /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step --json -
+[T2 #038]   <- Duration: 22s Command exited with code 0.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":3,"message":"kernel: invalid result: #15: invalid input:
+[T2 #040] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gxNhhA/description.yaml"}
+[T2 #041] partup #7: /Users/paul/repos/cgb-pd/.partup/bin/partup check --help && /Users/paul/repos/cgb-pd/.partup/bin/partup info --help && /Users/paul/repos/cgb
+[T2 #041]   <- Command exited with code 0.  Command output: Usage: partup check FILE [--json] [--set NAME=VALUE]...  Build the model in memory and print dimensions in mm. No file is written.   --json             
+[T2 #044] . update_steps: {"steps":[{"status":"failed","title":"Inspect input geometry and bank baseline"},{"status":"skipped"
+[T2 #045] . run_command: rm -f model.good.part && ls -la model.part output.step 2>&1 || true
+[T2 #045]   <- Command exited with code 0.  Command output: ls: output.step: No such file or directory -rw-r--r--@ 1 paul  staff  62 26 Dec 15:49 model.part
+[T2 #046] chat: y reproducing the exact `E_MODEL` failure.
+[T2 #046] RESULT SUCCESS turns=2 in=76648 out=24531 thinking=17084 partup_cmds=7 mcp_calls=0

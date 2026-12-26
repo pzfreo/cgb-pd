@@ -1,0 +1,33 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/edit_description.txt
+[T1 #003] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #004] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #005] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #006] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/reference/CHEATSHEET
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/reference/partdown-2
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/reference/partdown-2
+[T1 #011] RESULT SUCCESS turns=1 in=40519 out=16637 thinking=12134 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #016] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect input.step and bank baseline"},{"status":"pending
+[T2 #017] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/model.part"}
+[T2 #018] partup #1: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup info input.step --json && /Users/paul/repos/cgb-pd/.partup/bin/partup inspe
+[T2 #018]   <- Duration: 14s Command exited with code 1.  Command output: error: input.step: STEP file contains no readable faces
+[T2 #020] partup #2: cp model.part model.good.part && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o /var/folders/nc/sgtnd9hs0yjf
+[T2 #020]   <- Duration: 14s Command exited with code 1.  Command output: {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":3,"message":"kernel: invalid result: #15: invalid input:
+[T2 #023] partup #3: ls -lh && /Users/paul/repos/cgb-pd/.partup/bin/partup --version && /Users/paul/repos/cgb-pd/.partup/bin/partup --help
+[T2 #026] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/reference/partdown-3
+[T2 #027] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup build --help && echo "---" && /Users/paul/repos/cgb-pd/.partup/bin/partup check --help && echo "
+[T2 #027]   <- Command exited with code 0.  Command output: Usage: partup build FILE [--json] [--force] [-o OUTPUT.step] [--render OUTPUT.png] [--view VIEW] [--clip SPEC]... [--set NAME=VALUE]... [--ap242] [--no-uui
+[T2 #028] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect input.step --json --planes --cylinders --cones --tori
+[T2 #028]   <- Duration: 14s Command exited with code 1.  Command output: {"command":"inspect","errors":[{"code":"E_MODEL","column":null,"file":"input.step","line":null,"message":"STEP file contains no readable face
+[T2 #030] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step --json --force -o _scratch/test_render.png --view iso
+[T2 #030]   <- Duration: 14s Command exited with code 1.  Command output: {"command":"render","errors":[{"code":"E_MODEL","column":null,"file":"input.step","line":null,"message":"STEP file contains no readable faces
+[T2 #033] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/reference/partdown-2
+[T2 #034] . manage_task: {"Action":"status","TaskId":"9165ea02-8d72-463c-a57a-db09b29021d8/task-30"}
+[T2 #034]   <- Task: 9165ea02-8d72-463c-a57a-db09b29021d8/task-30 Status: DONE Log: file:///Users/paul/.gemini/antigravity-cli/brain/9165ea02-8d72-463c-a57a-db09b29021d8/.system_generated/tasks/task-30.log Log outpu
+[T2 #037] . update_steps: {"steps":[{"status":"failed","title":"Inspect input.step and bank baseline"},{"status":"skipped","ti
+[T2 #038] . run_command: ls -la /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/model.part /var/folders/nc/sgtnd
+[T2 #038]   <- Command exited with code 0.  Command output: ls: /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.MHl0rW/output.step: No such file or directory -rw-r--r--@ 1 paul  staff  62 26 Dec 16:
+[T2 #038] RESULT SUCCESS turns=2 in=72719 out=24262 thinking=17371 partup_cmds=6 mcp_calls=0
