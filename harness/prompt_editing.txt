@@ -8,74 +8,82 @@ Edit the starting solid in `input.step` (in the working directory) to satisfy th
 Reference renders of the STARTING solid are in `renders/` (`front.png`, `top.png`, `right.png`, `iso.png`) — inspect them at high resolution with `read_file` to locate the exact feature(s) named in the request. All dimensions are in millimetres. Change **ONLY** what the request asks for; leave every other face, hole, boss, and mating interface untouched.
 
 ## Strict Tooling Constraint
-- You MUST author the edit in **Partdown** (primary file: `model.part`, starting with `stock = import("input.step")`) and compile/inspect/render/export it ONLY with `{PARTUP}`.
+- You MUST author the edit in **Partdown** (primary file: `model.part`, starting with `stock = import("input.step")`) and compile/inspect/render/diff/export it ONLY with `{PARTUP}`.
 - Do **NOT** call any MCP tools (especially not `build123d`).
 - Do **NOT** write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.) to construct or export STEP geometry, and do **NOT** copy `input.step` directly to `{OUTPUT}` without compiling through `{PARTUP}`.
-- You **MAY** use short stdlib `python3` scripts (`re`, `math`, `struct`, `zipfile`) to inspect coordinates, planes, cylinders, circles, and bounding boxes in `input.step` or `input.mesh.npz` (note: `numpy` and `PIL` are NOT installed; use stdlib `python3` for geometry parsing and macOS `sips` if you need zoomed image crops of `renders/`).
-- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** and **`reference/partdown-2/imports.md`** (STEP stock import), and open other chapters under `reference/partdown-2/` or `reference/partdown-3/index.md` as needed.
+- Use **`{PARTUP} info input.step --json`** and **`{PARTUP} inspect input.step --json`** directly on `input.step` to measure exact planes, cylinders, cones, tori, trimmed bounds, axial spans, and convex/concave sense — do NOT write ad-hoc Python STEP regex parsers unless a non-analytic spline surface needs extra coordinate lookup.
+- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** and **`reference/partdown-2/imports.md`**, and open other chapters under `reference/partdown-2/` or `reference/partdown-3/index.md` as needed.
 
 ## Priorities (resolve trade-offs in this order)
-1. **Confirm the exact target feature** — verify its exact coordinates, axis, diameter/span, and extent from `renders/` AND `input.step` before modifying anything. Editing the wrong feature scores poorly even when clean.
+1. **Confirm the exact target feature** — verify its exact coordinates, axis, diameter/span, and extent from `renders/` AND `{PARTUP} inspect input.step --json` before modifying anything. Editing the wrong feature scores poorly even when clean.
 2. **Apply the exact requested delta** — move, grow, shrink, add, or cut in the exact requested DIRECTION and MAGNITUDE computed from the confirmed starting coordinates, not by eye.
 3. **Preserve everything else** — every unrelated face, bore, pocket, and overall extent must remain identical to `input.step`.
 
-## Working approach (confirm baseline import, measure target, edit, prove delta)
+## Working approach (inspect & bank baseline, edit cleanly, prove delta with `partup diff`)
 Soft budget of about 15 minutes — enough for careful measurement and verification.
 
-1. **Bank the unchanged baseline via `partup` FIRST.**
-   - Write a minimal `model.part`:
+1. **Inspect `input.step` directly and bank the unchanged baseline via `partup` FIRST.**
+   - Inspect `input.step` directly with native `partup` CLI commands (no dummy `.part` wrapper needed for inspection!):
+     ```sh
+     {PARTUP} info input.step --json
+     {PARTUP} inspect input.step --json --planes --cylinders --cones --tori
+     ```
+   - Narrow down a target region with `{PARTUP} inspect input.step --json --near X,Y,Z --radius R` (or inspect cross-sections via `{PARTUP} info input.step --json --slices z`).
+   - Bank a clean baseline through `partup`:
      ```text
      partdown 2
      part "Baseline" {
        stock = import("input.step")
      }
      ```
-   - Run:
-     ```sh
-     {PARTUP} check model.part --json && {PARTUP} info model.part --json
-     ```
-   - Record the baseline `dimensions_mm`, `volume_mm3`, `centroid_mm`, `faces`, and `solids`.
-   - If the baseline compiles cleanly (`"ok": true`), immediately bank it as your safe floor:
      ```sh
      cp model.part model.good.part
      {PARTUP} build model.part --json --force -o "{OUTPUT}"
      ```
-   - If `{PARTUP}` fails to import `input.step`, inspect the exact `E_MODEL` error (and check `reference/partdown-2/imports.md` limits). Do NOT fake a STEP by copying `input.step` directly to `{OUTPUT}` — report the exact compiler error clearly if `partup` cannot load the stock.
+   - Record baseline `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `volume_mm3`, `centroid_mm`, `faces`, and `solids`.
+   - If `{PARTUP}` fails to import `input.step`, report the exact `E_MODEL` error clearly; never copy `input.step` directly to `{OUTPUT}`.
 
-2. **Measure the target feature accurately from `renders/` + `input.step`.**
+2. **Confirm the target feature visually and analytically.**
    - Inspect all four `renders/*.png` (`iso.png`, `front.png`, `top.png`, `right.png`) with `read_file` at high resolution.
-   - Use a concise stdlib `python3` script on `input.step` (parsing `PLANE`, `CYLINDRICAL_SURFACE`, `CONICAL_SURFACE`, `CIRCLE`, `AXIS2_PLACEMENT_3D`, `CARTESIAN_POINT` / `DIRECTION`, or reading vertex bounds from `input.mesh.npz` via `zipfile` + `struct`) to confirm exact world-space coordinates, radii, centers, and face Z/X/Y positions of the target feature and its neighbors.
-   - Confirm the coordinate frame matches `partup info model.part --json` (`dimensions_mm` and `centroid_mm`). Remember `stock = import("input.step")` without `origin:` preserves `input.step`'s file coordinates directly!
+   - If the target feature is on the underside, back, or interior, render `input.step` directly from the needed angle or section plane:
+     ```sh
+     {PARTUP} render input.step --json --force -o _scratch/before.png --view bottom
+     {PARTUP} render input.step --json --force -o _scratch/before_sec.png --view iso --clip y=0
+     ```
+   - Cross-check the exact coordinates, radii, plane heights, and `convex`/`concave` sense from `{PARTUP} inspect input.step --json` against the renders. Remember `stock = import("input.step")` without `origin:` preserves `input.step`'s exact coordinates!
 
 3. **Design a clean, minimal Partdown edit on `stock = import("input.step")`.**
    - Encode the measured starting coordinates and requested delta as named `param` / `let` bindings at the top of `model.part`.
    - Choose the cleanest additive/subtractive Partdown operations on `stock`:
-     - **Growing / extending / filling / bringing walls inward**: build an additive `extrude(...)` / `revolve(...)` / `loft(...)` patch that overlaps slightly (`0.5–1.0 mm`) into existing solid stock (never just kissing a coplanar face if that leaves a seam or `solids > 1`), and trim back any excess cleanly if needed, OR plug a hole/pocket and re-cut it at the new dimension/location!
-     - **Shrinking / cutting / widening pockets / enlarging holes / removing bosses**: use `cut(...)`, `hole(...)`, or `difference(...)` with explicit plane offset (`xy(z0)`, `xz(y0)`, `yz(x0)`, or `place(...)`), starting cleanly outside the entry face (`+0.5–1.0 mm` clearance) so no thin slivers remain.
+     - **Growing / extending / filling / bringing walls inward**: build an additive `extrude(...)` / `revolve(...)` / `loft(...)` patch that overlaps slightly (`0.5–1.0 mm`) into existing solid stock (never just kissing a coplanar face if that leaves a seam or `solids > 1`), and trim back any excess cleanly if needed, OR plug a hole/pocket and re-cut it at the new dimension/location.
+     - **Shrinking / cutting / widening pockets / enlarging holes / removing bosses**: use `cut(...)`, `cut(above:...)` / `cut(below:...)`, `hole(...)`, or `difference(...)` with explicit plane offset (`xy(z0)`, `xz(y0)`, `yz(x0)`, or `place(...)`), starting cleanly outside the entry face (`+0.5–1.0 mm` clearance) so no thin slivers remain.
      - **Moving a feature (hole, slot, boss, pocket)**: fill/plug the old cavity (or cut away the old boss flush with the surrounding face) and cut/extrude the feature at the exact new coordinates.
    - Remember plane normal conventions: `xy` normal = `+Z`, `yz` normal = `+X`, **`xz` normal = `-Y`**.
 
-4. **Verify geometry, delta, and visual match before promoting `{OUTPUT}`.**
-   - After each edit, run:
+4. **Verify geometry, prove the delta with `partup diff`, and visually compare before promoting `{OUTPUT}`.**
+   - Compile and render in one single pass (avoiding redundant STEP re-imports!) to a staging file first, or check directly:
      ```sh
-     {PARTUP} check model.part --json && {PARTUP} info model.part --json
+     {PARTUP} build model.part --json --force -o _scratch/candidate.step --render _scratch/after_sheet.png --view sheet
+     {PARTUP} diff input.step _scratch/candidate.step --json
      ```
-   - **Check the quantitative delta against your banked baseline**:
-     - `solids` must match the baseline (typically `1`).
-     - `dimensions_mm` must change ONLY on the axis(es) and by the exact amount implied by the edit request (or remain unchanged for internal feature edits).
-     - `volume_mm3` must shift in the expected sign and approximate magnitude (`ΔV` matches the expected added/removed feature volume).
-   - **Visually inspect the result**:
-     - Run `{PARTUP} render model.part --json --force -o preview.png` and inspect with `read_file`.
-     - If the edited feature is on the underside, back, or interior, render a temporary scratch wrapper (see `reference/CHEATSHEET.md`: `import("model.part")` + `split(by:xz, half:0)` for a section cut, or `import("output.step", origin:place(...))` rotated to face the edited side) and compare against `renders/*.png`.
-   - Only when `check` passes, `solids` is intact, the quantitative delta is confirmed, and visual inspection matches the request, update `model.good.part` and promote:
+   - **Check `partup diff` rigorously**:
+     - `unchanged` must be `false` (verify the edit actually took!).
+     - `delta_solids` must be `0` (unless the request explicitly splits/merges bodies).
+     - `delta_bbox_min_mm` / `delta_bbox_max_mm` must change ONLY on the axis(es) and by the exact amount implied by the request.
+     - `changed_region_bbox_mm` must be tightly localized around the target feature(s) — if unrelated coordinates changed, fix your cutter/patch bounds!
+     - `delta_volume_mm3` and `added_surfaces` / `removed_surfaces` must match your analytical prediction.
+   - **Visually inspect**: compare `_scratch/after_sheet.png` (and any matching `--view bottom` / `--clip ...` render of `_scratch/candidate.step`) against `renders/*.png` and `_scratch/before*.png` with `read_file`.
+   - Only when `build` succeeds cleanly, `partup diff` proves the exact localized change, and visual inspection confirms no artifacts, promote to `{OUTPUT}`:
      ```sh
      cp model.part model.good.part
-     {PARTUP} build model.part --json --force -o "{OUTPUT}"
+     cp _scratch/candidate.step "{OUTPUT}"
      ```
-   - Never overwrite a clean banked `{OUTPUT}` with a failing or unproven edit. If an edit fails `partup check` or corrupts unrelated geometry after ~6 focused attempts, restore from `model.good.part` and try an alternative clean construction (for example plug-and-recut or a slightly larger overlap margin).
+     *(or run `{PARTUP} build model.part --json --force -o "{OUTPUT}"` directly if no staging file was used).*
+   - Never overwrite a clean banked `{OUTPUT}` with a failing or unproven edit. If an edit fails `partup check`/`build` or corrupts unrelated geometry after ~6 focused attempts, restore from `model.good.part` and try an alternative clean construction.
 
 ## Rules
-- Always pass `--json` to `partup check`, `partup info`, `partup build`, and `partup render`.
+- Put all temporary diagnostic renders and candidate files inside `_scratch/` (create it with `mkdir -p _scratch`).
+- Always pass `--json` to `partup` commands and read `line`/`column`/`code`/`message`/`warnings`.
 - Keep STEP output in default AP214 (no `--ap242`) and under 50 MB.
 - Confirm `{OUTPUT}` exists, is non-empty, and matches the latest verified `model.part` build before finishing.
 

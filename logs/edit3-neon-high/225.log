@@ -1,0 +1,57 @@
+[T1 #000] session model=gemini-4-neon-high mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/edit_description.txt
+[T1 #003] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #004] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #005] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #006] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/reference/CHEATSHEET
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/reference/partdown-2
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/reference/partdown-2
+[T1 #013] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/04e8ab56-47c2-4af5-95cd-a09f7332118a/implementati
+[T1 #014] chat: prove.
+[T1 #014] RESULT SUCCESS turns=1 in=38868 out=9503 thinking=5108 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-high mode=always-proceed
+[T2 #018] . update_steps: {"steps":[{"status":"in_progress","title":"Bank unchanged baseline stock"},{"status":"pending","titl
+[T2 #019] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/model.part"}
+[T2 #020] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/04e8ab56-47c2-4af5-95cd-a09f7332118a/scratch/insp
+[T2 #022] partup #1: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json && /Users/paul/repos/cgb-pd/.partup/bin/partup info model.part --json &&
+[T2 #022]   <- Command exited with code 0.  Command output: {"command":"check","dimensions_mm":[300.33747128903997,198.315296775043,53.00000000000001],"errors":[],"file":"model.part","name":"Baseline","ok":true,"out
+[T2 #023] . run_command: python3 /Users/paul/.gemini/antigravity-cli/brain/04e8ab56-47c2-4af5-95cd-a09f7332118a/scratch/inspect_step.py
+[T2 #025] . update_steps: {"steps":[{"status":"done","title":"Bank unchanged baseline stock"},{"status":"in_progress","title":
+[T2 #026] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/04e8ab56-47c2-4af5-95cd-a09f7332118a/scratch/insp
+[T2 #027] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/scratch_bottom.part"
+[T2 #028] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/scratch_sec.part"}
+[T2 #030] . run_command: python3 /Users/paul/.gemini/antigravity-cli/brain/04e8ab56-47c2-4af5-95cd-a09f7332118a/scratch/inspect_bosses.
+[T2 #031] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup render scratch_bottom.part --json --force -o scratch_bottom.png && /Users/paul/repos/cgb-pd/.par
+[T2 #031]   <- Command exited with code 0.  Command output: {"command":"render","dimensions_mm":[300.33747128903997,198.315296775043,53.00000000000001],"errors":[],"file":"scratch_bottom.part","name":"Bottom","ok":t
+[T2 #033] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #034] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #035] . read_file: {"EndLine":100,"Path":"/Users/paul/.gemini/antigravity-cli/brain/04e8ab56-47c2-4af5-95cd-a09f7332118
+[T2 #037] . run_command: python3 -c ' import re with open("input.step") as f:     text = f.read() for m in re.finditer(r"FILE_DESCRIPTI
+[T2 #039] . run_command: python3 -c ' import re with open("input.step") as f:     text = re.sub(r"\r?\n", " ", f.read()) entities = {in
+[T2 #041] . run_command: python3 -c ' import math b1 = (-72.49438920, 0.0) b2 = (-15.76272048, -28.49571681) r1_out, r1_in = 32.5330983
+[T2 #043] . update_steps: {"steps":[{"status":"done","title":"Bank unchanged baseline stock"},{"status":"done","title":"Measur
+[T2 #044] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/model.part"}
+[T2 #046] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json && /Users/paul/repos/cgb-pd/.partup/bin/partup info model.part --json
+[T2 #046]   <- Command exited with code 0.  Command output: {"command":"check","dimensions_mm":[300.33747128903997,198.315296775043,48.00000000000001],"errors":[],"file":"model.part","name":"Housing Cover - Reduced 
+[T2 #048] . update_steps: {"steps":[{"status":"done","title":"Bank unchanged baseline stock"},{"status":"done","title":"Measur
+[T2 #049] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/scratch_sec_new.part
+[T2 #050] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/scratch_bot_new.part
+[T2 #051] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/scratch_sec_boss2.pa
+[T2 #053] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup render model.part --json --force -o preview.png && /Users/paul/repos/cgb-pd/.partup/bin/partup r
+[T2 #053]   <- Duration: 13s Command exited with code 1.  Command output: {"command":"render","dimensions_mm":[300.33747128903997,198.315296775043,48.00000000000001],"errors":[],"file":"model.part","name":"Housing C
+[T2 #054] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o scratch_test.step && python3 -c ' import re with open("scratc
+[T2 #054]   <- Command exited with code 0.  Command output: {"command":"build","dimensions_mm":[300.33747128903997,198.315296775043,48.00000000000001],"errors":[],"file":"model.part","name":"Housing Cover - Reduced 
+[T2 #056] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #059] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #060] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Sbk0lx/scratch_bot_new.part
+[T2 #061] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup render scratch_sec_boss2.part --json --force -o scratch_sec_boss2.png && /Users/paul/repos/cgb-p
+[T2 #061]   <- Command exited with code 0.  Command output: {"command":"render","dimensions_mm":[300.33747128903997,127.65336519752299,48.00000000000001],"errors":[],"file":"scratch_sec_boss2.part","name":"SecBoss2"
+[T2 #063] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #064] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #066] . update_steps: {"steps":[{"status":"done","title":"Bank unchanged baseline stock"},{"status":"done","title":"Measur
+[T2 #067] partup #7: cp model.part model.good.part && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o /var/folders/nc/sgtnd9hs0yjf
+[T2 #067]   <- Command exited with code 0.  Command output: {"command":"build","dimensions_mm":[300.33747128903997,198.315296775043,48.00000000000001],"errors":[],"file":"model.part","name":"Housing Cover - Reduced 
+[T2 #069] . update_steps: {"steps":[{"status":"done","title":"Bank unchanged baseline stock"},{"status":"done","title":"Measur
+[T2 #069] RESULT SUCCESS turns=2 in=133434 out=54692 thinking=38004 partup_cmds=7 mcp_calls=0

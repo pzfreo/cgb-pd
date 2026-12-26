@@ -179,6 +179,12 @@ JSON
 
 [[ "$GIT_DIRTY" == true ]] && echo "WARNING: working tree dirty — run_meta records git_dirty=true (+ uncommitted.patch). Commit for clean provenance."
 
+EDIT_MAX_JOBS="${CGB_EDIT_MAX_JOBS:-3}"
+if [[ "$TASK_FAMILY" == "editing" ]] && (( JOBS > EDIT_MAX_JOBS )); then
+  echo "editing-only sweep: capping parallel jobs $JOBS -> $EDIT_MAX_JOBS (set CGB_EDIT_MAX_JOBS to override)"
+  JOBS="$EDIT_MAX_JOBS"
+fi
+
 echo "sweep '$RUN': $n fixtures, $JOBS in parallel, model=$MODEL_ID, effort=$REASONING_EFFORT, agy=$AGY_CLI_VERSION, partup=$PARTUP_VERSION@$PARTUP_GIT_COMMIT"
 echo "provenance: $GIT_COMMIT ($GIT_BRANCH, dirty=$GIT_DIRTY) -> results/$RUN/run_meta.json"
 echo

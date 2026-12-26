@@ -255,11 +255,11 @@ def score_pair(out_path: Path, ref_path: Path) -> dict:
     vol_ref = float(abs(sol_g.volume))
     vol_ratio = (vol_out / vol_ref) if vol_ref > 0 else 0.0
 
-    # Voxel IoU at ~40^3 grid over union bbox
+    # Voxel IoU at ~96^3 grid over union bbox (finer pitch avoids thin-wall bias)
     lo = np.minimum(mo_aligned.bounds[0], mg_centered.bounds[0])
     hi = np.maximum(mo_aligned.bounds[1], mg_centered.bounds[1])
     span = hi - lo
-    pitch = float(np.max(span) / 48.0)
+    pitch = float(np.max(span) / 96.0)
     vol_iou = None
     try:
         vg = mg_centered.voxelized(pitch).fill()
@@ -344,8 +344,8 @@ def main() -> None:
     }
 
     print(f"\n=== Local Pseudo-GT Score: '{root.name}' (rigid align, NO rescaling) ===")
-    print(f"{'ID':>4}  {'Gate':<4}  {'Shape':>6}  {'F1@1%':>6}  {'F1@2%':>6}  {'VolIoU':>6}  {'VolRat':>6}  {'Chamf':>7}  BBox (out vs ref)")
-    print("-" * 100)
+    print(f"{'ID':>4}  {'Gate':<4}  {'Edit':<6}  {'Shape':>6}  {'F1@1%':>6}  {'F1@2%':>6}  {'VolIoU':>6}  {'VolRat':>6}  {'Chamf':>7}  BBox (out vs ref)")
+    print("-" * 108)
 
     shapes = []
     valid_cnt = 0
@@ -358,7 +358,7 @@ def main() -> None:
         entry: dict = {"present": out_step.exists(), "has_ref_gt": ref_step.exists()}
 
         if not out_step.exists():
-            print(f"{fid:>4}  MISS  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>7}  missing output.step")
+            print(f"{fid:>4}  MISS  {'-':<6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>7}  missing output.step")
             report["fixtures"][fid] = entry
             continue
 
@@ -374,8 +374,23 @@ def main() -> None:
             if gate_ok:
                 valid_cnt += 1
 
+        # For editing fixtures, detect no-op baseline fallbacks via input.step volume delta.
+        edit_tag = "-"
+        in_step = Path("work") / root.name / f"{fid}_in" / "input.step"
+        if in_step.exists():
+            try:
+                vol_in = float(abs(load_solid(in_step).volume))
+                vol_out_tmp = float(abs(load_solid(out_step).volume))
+                rel_dv = abs(vol_out_tmp - vol_in) / max(vol_in, 1e-6)
+                entry["vol_in_mm3"] = round(vol_in, 2)
+                entry["vol_delta_vs_input_mm3"] = round(vol_out_tmp - vol_in, 2)
+                edit_tag = "NO-OP" if rel_dv < 1e-5 else "EDITED"
+                entry["edit_status"] = edit_tag
+            except Exception:
+                edit_tag = "?"
+
         if not ref_step.exists():
-            print(f"{fid:>4}  {gate_str:<4}  {'n/a':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>7}  no >0.9899 ref GT")
+            print(f"{fid:>4}  {gate_str:<4}  {edit_tag:<6}  {'n/a':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>6}  {'-':>7}  no >0.9899 ref GT")
             report["fixtures"][fid] = entry
             continue
 
@@ -388,7 +403,7 @@ def main() -> None:
         viou_s = f"{metrics['vol_iou_voxel']:6.3f}" if metrics["vol_iou_voxel"] is not None else "   n/a"
         ch_s = f"{metrics['norm_chamfer']:7.4f}" if metrics["norm_chamfer"] is not None else "    n/a"
         print(
-            f"{fid:>4}  {gate_str:<4}  {eff_shape:6.3f}  {metrics['f1_1pct_diag']:6.3f}  "
+            f"{fid:>4}  {gate_str:<4}  {edit_tag:<6}  {eff_shape:6.3f}  {metrics['f1_1pct_diag']:6.3f}  "
             f"{metrics['f1_2pct_diag']:6.3f}  {viou_s}  {metrics['vol_ratio']:6.3f}  {ch_s}  "
             f"{metrics['out_bbox_sorted_mm']} vs {metrics['gt_bbox_sorted_mm']}"
         )
