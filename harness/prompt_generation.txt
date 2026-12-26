@@ -9,7 +9,7 @@ The grader aligns your part to the reference by rotation and translation ONLY �
 - You MUST author the CAD model in **Partdown** (primary file: `model.part`) and compile/inspect/render/export it ONLY with `{PARTUP}`.
 - Do **NOT** call any MCP tools (especially not `build123d`).
 - Do **NOT** write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.) to build or export STEP geometry. (Short `python3 -c` math snippets to solve tangency/trigonometry coordinates are fine.)
-- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** for PartUp 0.2.7 CLI flags and Partdown 2 syntax/gotchas, and open individual chapters under `reference/partdown-2/` (`index.md`, `profiles.md`, `paths.md`, `features.md`, `drilling.md`, `finishes.md`, `sweeps.md`, `surfaces.md`, `export.md`) or `reference/partdown-3/index.md` only when you need detailed signatures.
+- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** for PartUp 0.2.8 CLI flags and Partdown 2 syntax/gotchas, and open individual chapters under `reference/partdown-2/` (`index.md`, `profiles.md`, `paths.md`, `features.md`, `drilling.md`, `finishes.md`, `sweeps.md`, `surfaces.md`, `export.md`) or `reference/partdown-3/index.md` only when you need detailed signatures.
 
 ## Priorities (resolve trade-offs in this order)
 1. **Absolute size** — every printed dimension reproduced exactly; a correctly-shaped part at the wrong scale scores almost nothing.
@@ -56,13 +56,14 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
    - After each meaningful pass:
      1. Run `{PARTUP} check model.part --json` (and `{PARTUP} info model.part --json --slices z` / `{PARTUP} inspect model.part --json --cylinders` when verifying internal steps or hole patterns).
      2. Confirm `dimensions_mm` and `bbox_min_mm`/`bbox_max_mm` match the drawing's printed spans, `solids == 1`, and `volume_mm3` is physically consistent.
-     3. Build and render in one pass (`{PARTUP} build model.part --json --force -o "{OUTPUT}" --render preview_sheet.png --view sheet`, plus a `--clip` / `--view bottom` render when interior or bottom features changed) and inspect with `read_file`.
+     3. Build, verify, and render in one pass (`{PARTUP} build model.part --json --force -o "{OUTPUT}" --verify --render preview_sheet.png --view sheet`, plus a `--clip` / `--view bottom` render when interior or bottom features changed) and inspect with `read_file`.
      4. Update `model.good.part` after every clean improvement.
    - If one finishing feature (such as a complex fillet/chamfer or difficult boolean) keeps failing after ~6 focused attempts, stop burning turns on it: restore from `model.good.part`, try a simpler valid representation (or apply the fillet earlier before an intersecting cut, or omit that cosmetic fillet), verify clean build, and move on.
 
 6. **Accuracy pass before finishing.**
    - Run `{PARTUP} info model.part --json --slices z` and `{PARTUP} inspect model.part --json --cylinders`: confirm every printed overall X/Y/Z span, bore diameter, hole count, and through-thickness step matches your dimension table.
    - Audit every through-opening in `model.part`: cut through ONLY when marked `THRU` / `UNTIL NEXT` or when a view/section clearly shows daylight through it; make blind pockets strictly blind to the printed depth (leaving a floor if a depth nearly breaks through).
+   - Run `{PARTUP} audit "{OUTPUT}" --json`: confirm **zero fatal B-rep or mesh errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`). If any fatal defect appears (e.g. a pinched tangent seam or failed fillet face), adjust the offending feature (overlap fused bodies by `0.5–1 mm` or simplify/reorder the fillet) and rebuild until `audit` is clean.
    - Confirm `{OUTPUT}` exists, is non-empty, is under 50 MB (CADGenBench rejects STEP files > 50 MB unread), and matches the latest `model.part` build.
 
 ## Rules

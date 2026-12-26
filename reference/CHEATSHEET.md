@@ -1,14 +1,16 @@
-# Partdown 2 & PartUp 0.2.7 Quick-Reference Cheat Sheet
+# Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet
 
 Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you need detailed options or edge cases.
 
-## PartUp 0.2.7 CLI Commands (all accept `--json`; `info`, `inspect`, `render`, `diff` also accept `.step` directly)
+## PartUp 0.2.8 CLI Commands (all accept `--json`; `info`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
 - **Check**: `partup check model.part --json` (returns `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `centroid_mm`, `volume_mm3`, `faces`, `solids`, and 1-based `line`/`column` on `E_SYNTAX` & `E_MODEL` errors).
+- **Audit (B-rep + mesh validity & defect localization)**: `partup audit FILE --json [--strict]` (checks `solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`, `edge_gap`, `corner_gap`, `sliver_face`, `thin_wall`, with 3D `location_mm` / `bbox_mm` / `faces` for each finding).
+- **Heal dirty STEP inputs**: `partup heal INPUT.step -o OUTPUT.step --force --json [--strict] [--tolerance MM] [--max-move MM]` (runs opt-in STEP repair passes, writes healed AP214 STEP, and emits `defects_before`, `defects_after`, `actions`, `max_displacement_mm`, and `clean`).
 - **Info + cross-sections**: `partup info FILE --json [--slices x|y|z[:N]]` (default 11 stations; reports section areas & 2D extents along an axis).
 - **Analytic B-rep inspection**: `partup inspect FILE --json [--planes] [--cylinders] [--cones] [--tori] [--near X,Y,Z --radius R]` (grouped planes, cylinders, cones, tori with trimmed bounds, axial spans, and `convex`/`concave` sense).
 - **Geometric diff**: `partup diff A.step B.step --json` (accepts `.step` or `.part`; reports `unchanged`, volume/bbox/face/solid deltas, `changed_region_bbox_mm`, and added/removed analytic surfaces).
 - **Multi-view & section rendering**: `partup render FILE --json --force -o out.png [--view iso|iso-back|iso-bottom|front|back|right|left|top|bottom|sheet] [--clip [+-]x|y|z[=<mm>]]` (`sheet` writes a 2×2 labeled iso/front/top/right contact sheet; `--clip` is repeatable and renders warm-shaded section caps).
-- **Single-pass build + render**: `partup build model.part --json --force -o output.step [--render preview.png --view sheet [--clip ...]]` (compiles once, writes both STEP and PNG, and emits full bounds/centroid/faces/volume JSON — avoids re-importing large STEPs!).
+- **Single-pass build + verify + render**: `partup build model.part --json --force -o output.step [--verify] [--render preview.png --view sheet [--clip ...]]` (compiles once, writes STEP and optional PNG, and with `--verify` round-trip audits the written STEP file immediately).
 
 ## Structure, Parameters & Expressions (`partdown-2/expressions.md`)
 ```text
@@ -41,7 +43,7 @@ part "Name" {
 - 2D Patterns: `repeat(region, at:[[x,y], ...])`, `spin(region, count:N, around:[cx,cy])`, `spread(...)`, `spline([[x,y], ...])`.
 
 ## 3D Solid Features (`partdown-2/features.md`, `partdown-2/drilling.md`, `partdown-2/sweeps.md`, `partdown-2/imports.md`)
-- `stock = import("input.step")` (or `import("input.step", origin:place(...))` for rotated `.step` stock; max 16 MiB).
+- `stock = import("input.step")` (or `import("input.step", origin:place(...))` for rotated `.step` stock; unlimited STEP file size by default).
 - `extrude(sketch, height[, down:true, both:true, draft:A deg])`
 - `cut(sketch, depth:D[, from:F, draft:A deg, outside:true])`, through `cut(sketch)`, or planar trim `cut(above:xy(z0))` / `cut(below:xy(z0))`
 - `revolve(sketch, axis:x|y|[u,v][, angle:A deg])` (keep profile on one side of axis)

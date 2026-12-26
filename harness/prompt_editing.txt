@@ -22,25 +22,33 @@ Reference renders of the STARTING solid are in `renders/` (`front.png`, `top.png
 ## Working approach (inspect & bank baseline, edit cleanly, prove delta with `partup diff`)
 Soft budget of about 15 minutes — enough for careful measurement and verification.
 
-1. **Inspect `input.step` directly and bank the unchanged baseline via `partup` FIRST.**
-   - Inspect `input.step` directly with native `partup` CLI commands (no dummy `.part` wrapper needed for inspection!):
+1. **Inspect & audit `input.step`, heal if broken, and bank a clean baseline FIRST.**
+   - Inspect and audit `input.step` directly with native `partup` CLI commands (no dummy `.part` wrapper needed!):
      ```sh
+     mkdir -p _scratch
+     {PARTUP} audit input.step --json
      {PARTUP} info input.step --json
      {PARTUP} inspect input.step --json --planes --cylinders --cones --tori
      ```
    - Narrow down a target region with `{PARTUP} inspect input.step --json --near X,Y,Z --radius R` (or inspect cross-sections via `{PARTUP} info input.step --json --slices z`).
-   - Bank a clean baseline through `partup`:
+   - **Pre-flight repair if `input.step` has fatal geometry/mesh defects**:
+     - Check `audit` warnings with `severity == "error"` — specifically fatal B-rep or mesh defects (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`). Ignore cosmetic warnings (`edge_gap`, `corner_gap`, `sliver_face`) and horn-torus `suspect_fillet` (`minor == major`) on untouched imported faces.
+     - If `input.step` has fatal defects (`open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `solid_invalid`, `self_intersection`):
+       1. Run `{PARTUP} heal input.step -o _scratch/healed.step --force --json`. If `clean` is `true` (or it reduces fatal defects with small `max_displacement_mm` and negligible `delta_volume_mm3`), base `model.part` on `stock = import("_scratch/healed.step")`.
+       2. If fatal defects remain (with 3D `location_mm` / `bbox_mm` / `faces` in `defects_after`), inspect that localized region with `{PARTUP} inspect ... --near X,Y,Z --radius R` and `{PARTUP} render ... --clip ...`. If the defect is a tiny localized seam pinch, sliver, or un-meshable patch that can be cleaned with a **minimal local Partdown fix** (e.g. a tiny overlapping patch or local cleanup cut confined strictly to that defect without changing unrelated geometry or overall dimensions), apply that repair first and confirm `{PARTUP} audit _scratch/repaired.step --json` clears the fatal defect. Do **not** distort unrelated faces or burn more than 2–3 attempts on an unfixable pre-existing defect.
+   - Bank a baseline through `partup`:
      ```text
      partdown 2
      part "Baseline" {
        stock = import("input.step")
      }
      ```
+     *(or `import("_scratch/healed.step")` if `partup heal` improved `input.step`)*
      ```sh
      cp model.part model.good.part
-     {PARTUP} build model.part --json --force -o "{OUTPUT}"
+     {PARTUP} build model.part --json --force -o "{OUTPUT}" --verify
      ```
-   - Record baseline `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `volume_mm3`, `centroid_mm`, `faces`, and `solids`.
+   - Record baseline `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `volume_mm3`, `centroid_mm`, `faces`, `solids`, and baseline `audit` error codes.
    - If `{PARTUP}` fails to import `input.step`, report the exact `E_MODEL` error clearly; never copy `input.step` directly to `{OUTPUT}`.
 
 2. **Confirm the target feature visually and analytically.**
@@ -60,12 +68,16 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      - **Moving a feature (hole, slot, boss, pocket)**: fill/plug the old cavity (or cut away the old boss flush with the surrounding face) and cut/extrude the feature at the exact new coordinates.
    - Remember plane normal conventions: `xy` normal = `+Z`, `yz` normal = `+X`, **`xz` normal = `-Y`**.
 
-4. **Verify geometry, prove the delta with `partup diff`, and visually compare before promoting `{OUTPUT}`.**
-   - Compile and render in one single pass (avoiding redundant STEP re-imports!) to a staging file first, or check directly:
+4. **Verify validity, prove the delta with `partup diff`, and visually compare before promoting `{OUTPUT}`.**
+   - Compile, round-trip verify, and render in one single pass (avoiding redundant STEP re-imports!) to a staging file first:
      ```sh
-     {PARTUP} build model.part --json --force -o _scratch/candidate.step --render _scratch/after_sheet.png --view sheet
+     {PARTUP} build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_sheet.png --view sheet
+     {PARTUP} audit _scratch/candidate.step --json
      {PARTUP} diff input.step _scratch/candidate.step --json
      ```
+   - **Check STEP validity (`--verify` + `partup audit`) rigorously**:
+     - Confirm your edit introduces **ZERO new fatal errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`) compared to the baseline audit — and aim for **zero fatal errors overall** whenever achievable.
+     - If your edit introduces a new mesh or B-rep defect (e.g. a coplanar kiss, grazing tangent cut, or thin sliver leaving `non_manifold_mesh_edges` or `open_mesh_edges`), adjust overlap/clearance (`+0.5–1.0 mm` into stock or past entry faces) and re-verify before promoting!
    - **Check `partup diff` rigorously**:
      - `unchanged` must be `false` (verify the edit actually took!).
      - `delta_solids` must be `0` (unless the request explicitly splits/merges bodies).
