@@ -1,0 +1,122 @@
+# cgb-pd
+
+A reproducible [CADGenBench](https://huggingface.co/spaces/HuggingAI4Engineering/CADGenBench) **generation** pipeline using **Google Antigravity CLI (`agy`) + Partdown + [PartUp](https://github.com/pzfreo/partup)** — no `build123d` MCP server, no gateway.
+
+CADGenBench is tool-agnostic: a submission is one `output.step` per fixture, scored server-side behind a hard validity gate. This repository drives `agy` to author parametric **Partdown** (`model.part`), compiles it locally with a pinned **`partup`** binary into `output.step`, validates outputs locally with a proxy gate, and packages upload-ready submission zips with full provenance.
+
+## What the system is (and what's measured)
+
+The benchmark scores a complete system, not a bare model:
+
+> `agy` (pinned model + effort + `plan-then-accept-edits` mode) + pinned `partup` binary + bundled Partdown reference (`reference/`) + generic prompt (`harness/prompt_generation.txt`).
+
+All four are stamped into `results/<run_name>/run_meta.json` and carried into the packaged `meta.json` (`agent_url` points to the exact git commit of this repo).
+
+## Honest-use rules
+
+- **Generic prompt only**: `harness/prompt_generation.txt` is generic across all generation fixtures. Never encode fixture-specific hints or answers.
+- **Disjoint dev/test splits**: tune prompts/harness only on `splits/dev.txt` (`102`); report numbers on `splits/test.txt` (48 generation fixtures, disjoint from `dev.txt`) or `splits/smoke3.txt` (`105`, `115`, `125`).
+- **No CAD tool leakage**: `run_sweep.sh` temporarily disables any enabled `build123d` MCP server in `agy` for the duration of the sweep (restoring it on exit), passes `--disable-slash-commands` and `--sandbox`, and audits `stream.jsonl` for stray `call_mcp_tool` calls. All geometry must come from Partdown compiled by `partup`.
+- **Commit before reportable sweeps**: `run_sweep.sh` records `git_commit` and `git_dirty` (plus `uncommitted.patch` if dirty). Commit cleanly before any run you plan to publish.
+
+## Prerequisites
+
+- `agy` (Google Antigravity CLI), `uv`, `jq`, `cargo`, and `python3` on `PATH`.
+- Pinned `partup` binary installed via `tools/install_partup.sh`:
+
+```sh
+tools/install_partup.sh --sync-ref
+```
+
+This builds `pzfreo/partup` at the pinned commit into `.partup/bin/partup`, writes `.partup/partup_meta.json` (version, commit, SHA-256), and syncs the matching Partdown 2 & 3 Markdown reference chapters into `reference/`.
+
+## Run a sweep
+
+```sh
+./run_sweep.sh <fixtures_file> <run_name> [model] [jobs] [partup_bin]
+```
+
+Examples:
+
+```sh
+# 3-fixture smoke test (disjoint from dev 102)
+./run_sweep.sh splits/smoke3.txt smoke3-neon-high gemini-4-neon-high 3
+
+# Full 48-fixture disjoint generation test split
+./run_sweep.sh splits/test.txt gen48-neon-high gemini-4-neon-high 4
+
+# All 49 generation fixtures
+./run_sweep.sh splits/generation49.txt gen49-neon-high gemini-4-neon-high 4
+```
+
+- `model` defaults to `gemini-4-neon-high` (run `agy models` to see available model IDs; optional `agy/` prefix or `:effort` suffix is accepted and normalized).
+- `jobs` defaults to `4` (each fixture runs in an isolated temporary workspace outside this repo so concurrent workers cannot collide or discover prior attempts).
+- `partup_bin` defaults to `.partup/bin/partup` (or `partup` on `PATH` if `.partup/bin/partup` is absent).
+
+Each fixture runs two headless `agy` turns in one conversation:
+1. **`--mode plan`**: reads `input.png` (and `input2.png` when present) plus `reference/partdown-2/`, produces a dimension table with axis arithmetic chains and a Partdown construction plan.
+2. **`--mode accept-edits`** (resuming the exact conversation): writes `model.part`, validates with `partup check --json` / `partup info --json`, visually inspects `partup render --json --force -o preview.png`, and builds `output.step` with `partup build --json --force`.
+
+Outputs land at:
+- `results/<run_name>/<id>/output.step` (plus `model.part` for inspection/reproducibility)
+- `results/<run_name>/run_meta.json` (full sweep provenance)
+- `logs/<run_name>/<id>.log` (filtered, publishable session log — **intentionally tracked in git**)
+- `work/<run_name>/<id>_run/` (full raw `stream.jsonl`, previews, driver logs — gitignored)
+
+Watch a live fixture run from another terminal:
+
+```sh
+tail -n0 -f work/<run_name>/<id>_run/stream.jsonl \
+  | python3 harness/stream_filter_agy.py work/<run_name>/<id>_run
+```
+
+## Validate & package a submission
+
+Run `package_submission.py` after a sweep. It checks every `output.step` locally using the OCCT/mesh-manifold proxy gate (the same `build123d-mcp` BRepCheck + watertightness + 50 MB ceiling gate used in `cadgenbench-build123d`, invoked strictly at packaging time — never during generation) and writes `results/<run_name>/manifest.json`:
+
+```sh
+uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+  python package_submission.py results/<run_name>
+```
+
+To build the upload-ready ZIP (padded to all 81 canonical directories in `splits/all.txt` with auto-stamped `meta.json`):
+
+```sh
+uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+  python package_submission.py results/<run_name> --zip
+```
+
+For a small smoke-test ZIP containing only a subset of fixture directories, pass `--full-set splits/smoke3.txt` (do **not** use a reduced `--full-set` for full leaderboard uploads). You can append a suffix to the derived name via `--name partup-<version>-<model>-<effort>-<suffix>`.
+
+Upload the generated `submit/<submission_name>.zip` at:
+https://huggingface.co/spaces/HuggingAI4Engineering/CADGenBench
+
+> **Proxy vs. authoritative gate**: The local proxy gate predicts CADGenBench's Linux server gate closely, but the Hugging Face Space's own Linux gate is authoritative.
+
+## Check the leaderboard
+
+```sh
+python3 tools/fetch_leaderboard.py
+python3 tools/fetch_leaderboard.py --format json
+python3 tools/fetch_leaderboard.py --log
+```
+
+## Repository layout
+
+```text
+cgb-pd/
+├── run_sweep.sh                 # parallel sweep driver + provenance stamper
+├── package_submission.py        # local proxy validity gate + submission ZIP builder
+├── harness/
+│   ├── fetch_fixture.py         # pulls public inputs from HuggingAI4Engineering/cadgenbench-data
+│   ├── run_fixture_agy.sh       # 2-turn Agy (plan -> accept-edits) Partdown/PartUp driver
+│   ├── prompt_generation.txt    # generic drawing -> Partdown -> STEP prompt
+│   └── stream_filter_agy.py     # converts stream.jsonl -> committable logs/<run>/<id>.log
+├── reference/                   # pinned Partdown 2 & 3 Markdown reference from pzfreo/partup
+├── splits/                      # all.txt, generation49.txt, dev.txt, test.txt, smoke3.txt
+├── tools/
+│   ├── install_partup.sh        # builds pinned partup into .partup/bin/partup + syncs reference/
+│   └── fetch_leaderboard.py     # fetches & diffs CADGenBench leaderboard results.jsonl
+├── logs/                        # committed filtered session logs for submission audit
+└── work/, results/, submit/, .partup/  # gitignored runtime/build artifacts
+```

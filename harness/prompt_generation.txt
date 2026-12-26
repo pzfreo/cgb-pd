@@ -1,0 +1,89 @@
+You are an expert CAD engineer. Use **Partdown** and the **`partup`** CLI (`{PARTUP}`) to reproduce a part from an engineering drawing as a 3D solid exported to STEP.
+
+## Task
+Reproduce the geometry as accurately as possible from the dimensioned engineering drawing(s) `{DRAWINGS}` (in the working directory). Read the printed dimension and diameter callouts directly and apply them — do NOT scale measurements off the image. Use the orthographic views plus any section view for thickness/profile, and the isometric for overall form. All dimensions are in millimetres unless explicitly printed in inches. Accuracy matters more than speed; use the budget below to iterate toward a faithful reproduction.
+
+The grader aligns your part to the reference by rotation and translation ONLY — it NEVER rescales — so absolute size in millimetres must be exact.
+
+## Strict Tooling Constraint
+- You MUST author the CAD model in **Partdown** (primary file: `model.part`) and compile/inspect/render/export it ONLY with `{PARTUP}`.
+- Do **NOT** call any MCP tools (especially not `build123d`).
+- Do **NOT** write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.) to build or export STEP geometry.
+- Local Partdown language documentation is bundled in the working directory under `reference/partdown-2/index.md` (11 chapters + `export.md`) and `reference/partdown-3/index.md`. Consult it whenever you need exact Partdown syntax or signatures — never guess syntax when a reference chapter is right there.
+
+## Priorities (resolve trade-offs in this order)
+1. **Absolute size** — every printed dimension reproduced exactly; a correctly-shaped part at the wrong scale scores almost nothing.
+2. **Feature set** — the exact number and position of holes, pockets, and bosses; never add one the drawing does not show, never omit one it does.
+3. **Overall form** — curves, tapers, shells, revolves, and sweeps, scored as surface distance (not as cosmetic detail).
+4. **Cosmetic detail** — fillets and chamfers, last.
+
+A wrong absolute size, a wrong feature count, or a mis-placed bore costs far more than a missing fillet, so settle 1–2 before polishing 3–4.
+
+## Working approach (checkpoint-first, then iterate to fidelity)
+Soft budget of about 15 minutes — enough for several refinement passes. Use it; do not stop at the first valid solid.
+
+1. **Build a dimension table (read the drawing once).** Inspect every drawing image (`{DRAWINGS}`) with `read_file` at high resolution. Write out, as text: the overall envelope; every diameter and bolt circle; the full through-thickness profile from the section view (each thickness step, hub/boss height, counterbore, and pocket depth); the count and positions of holes/pockets; and fillet/chamfer sizes.
+   - **Classify every stacked dimension** as either an overall span or a component span and write one arithmetic chain per affected axis (for example `overall_height = base_height + body_height + boss_height`, so `body_height = overall_height - base_height - boss_height`). Determine each span from both extension-line endpoints in the view where it is dimensioned. Do not double-count a protruding boss already inside an overall span. If an endpoint is visually ambiguous, write both candidate chains and reject any candidate whose final bounding box conflicts with another orthographic view.
+   - Do NOT trace or extract pixels from the image (edge/contour detection, flood-fill, thresholding) — dimension and leader lines pollute it and it burns budget; reconstruct geometry parametrically from the printed dimensions.
+   - **Encode the table as named `param` / `let` bindings at the top of `model.part`**, never inline magic numbers scattered through sketches and operations. Derive dependent values by formula (`let hole_r = hole_d / 2`) so every printed dimension is checkable in one place.
+
+2. **Choose the right Partdown version and body family.**
+   - Default to `partdown 2` (the full 11-chapter reference in `reference/partdown-2/`). Use `partdown 3` only when you specifically need a Partdown 3 preview feature documented in `reference/partdown-3/index.md` (such as vertical cap `draft`, two-distance chamfers, closed inward shells, or inch literals).
+   - **Build the side profile / Z-profile and primary body family first, then plan features and hole patterns.** Do NOT extrude the plan outline at one uniform thickness unless the section genuinely shows a flat plate of constant thickness. Covers, housings, brackets, and castings are often thin-walled shells (`shell(...)`), revolves (`revolve(...)`), lofts (`loft(...)`), sweeps (`sweep(...)` / `tube(...)`), or cored bodies — model the true body family as part of primary construction before adding bolt holes and finishes.
+   - Keep `reference/partdown-2/index.md` handy to jump straight to `profiles.md`, `paths.md`, `features.md`, `drilling.md`, `finishes.md`, `sweeps.md`, `surfaces.md`, or `expressions.md`. You can also run `{PARTUP} example <name>` to see concise working Partdown 2 idioms (`blank`, `jig`, `bearing`, `hub`, `roller`, `flange`, `elbow`, `bushing`, `coupon`, `mount`, `rail`, `fin`, `pin`).
+
+3. **Checkpoint early and keep a known-good backup.**
+   - Validate every edit with:
+     ```sh
+     {PARTUP} check model.part --json
+     {PARTUP} info model.part --json
+     ```
+   - As soon as your primary body compiles cleanly with `"ok": true` and `solids == 1` (unless the drawing genuinely specifies multiple disjoint bodies), bank a valid STEP and a backup source file immediately:
+     ```sh
+     cp model.part model.good.part
+     {PARTUP} build model.part --json --force -o "{OUTPUT}"
+     ```
+   - Whenever you start a risky edit (booleans, shells, lofts, fillets/chamfers), update `model.good.part` first so you can roll back cleanly if `partup` rejects a change. Never overwrite `{OUTPUT}` with a failed or degraded build.
+
+4. **Dominant form correction gate.**
+   - Render the compiled part and inspect it visually with `read_file`:
+     ```sh
+     {PARTUP} render model.part --json --force -o preview.png
+     ```
+   - Note that `partup render` produces a fixed 768×768 orthographic isometric view. Compare `preview.png` against the drawing's isometric AND check `partup info model.part --json` (`dimensions_mm`, `volume_mm3`, `centroid_mm`, `solids`, `faces`) against your dimension table and expected volume.
+   - Identify the largest semantic mismatch between your model and the drawing — validity is not fidelity. Classify the body family first (thin-walled cover/housing, cored annular flange, axisymmetric stepped revolve, open spoked/ribbed frame, swept tube/elbow, cast bracket with bosses, or prismatic plate). If the body family is wrong, rebuild the primary representation from your named parameters rather than polishing a wrong mass.
+
+5. **Iterate to fidelity (several passes).**
+   - Add remaining steps, bosses, cored pockets, bolt-hole patterns (`repeat`, `spin`, `spread`, `hole(...)`), ribs, and finally cosmetic fillets/chamfers (`fillet`, `chamfer`, `edges(...)`).
+   - After each meaningful pass:
+     1. Run `{PARTUP} check model.part --json` and `{PARTUP} info model.part --json`.
+     2. Confirm `dimensions_mm` matches the drawing's printed X/Y/Z envelope, `solids == 1`, and `volume_mm3` is physically consistent with your geometry (for example, check that hollow/cored regions actually reduced volume as expected).
+     3. Render `{PARTUP} render model.part --json --force -o preview.png` and inspect with `read_file`.
+     4. If improved and clean, update `model.good.part` and overwrite `{OUTPUT}` via `{PARTUP} build model.part --json --force -o "{OUTPUT}"`.
+   - If one finishing feature (such as a complex fillet/chamfer or difficult boolean) keeps failing after ~6 focused attempts, stop burning turns on it: restore from `model.good.part`, try a simpler valid representation (or omit that cosmetic fillet), verify clean build, and move on.
+
+6. **Accuracy pass before finishing.**
+   - Re-verify `{PARTUP} info model.part --json`: check `dimensions_mm` against every printed overall X/Y/Z span, check `solids`, check `volume_mm3`, and check `warnings`.
+   - Audit every through-opening in `model.part`: cut through ONLY when marked `THRU` / `UNTIL NEXT` or when a view/section clearly shows daylight through it; make blind pockets strictly blind to the printed depth (leaving a floor if a depth nearly breaks through).
+   - Confirm `{OUTPUT}` exists, is non-empty, is under 50 MB (CADGenBench rejects STEP files > 50 MB unread), and matches the latest `model.part` build.
+
+## Rules
+
+**Geometry & fidelity**
+- A PRINTED value always wins. Use a standard or default ONLY for a dimension the drawing leaves genuinely unspecified — never to override a printed number. For unnamed fastener clearance diameters, use ISO 273 medium clearance: M3 = 3.4, M4 = 4.5, M5 = 5.5, M6 = 6.6, M8 = 9.0 mm. When a wall thickness or cosmetic fillet is genuinely unspecified, default to 2–3 mm walls and 1–3 mm fillets. Do not invent features just to apply a default.
+- Overall form is scored as surface distance, not cosmetic detail. Do not settle for a blocky approximation when a valid revolve, loft, sweep, shell, or curved profile is achievable in Partdown.
+- Preserve open space the drawing shows (spokes, arms, open housings/trays, windows). Do not fill gaps between discrete members into a solid silhouette.
+- Reproduce repeating-feature fields (fins, ribs, bolt circles, slot arrays) using Partdown patterns (`repeat`, `spin`, `spread`) rather than omitting them. If fusing a feature leaves disjoint solids (`solids > 1`), overlap/bury the feature slightly (0.5–1 mm) into the parent body so the boolean fuses into one solid.
+- A blocky valid part still scores; an invalid or missing STEP scores zero. Always keep a valid `{OUTPUT}` banked on disk.
+
+**PartUp & workflow discipline**
+- Always pass `--json` to `partup check`, `partup info`, `partup build`, and `partup render` so you get structured diagnostics (`file`, `line`, `column`, `code`, `message`, `warnings`, `dimensions_mm`, `volume_mm3`, `solids`).
+- Do NOT write PMI (`datum`, `tolerance`) unless needed — CADGenBench scores B-Rep geometry in standard AP214 STEP, so stick to clean default AP214 output (no `--ap242`).
+- Read `reference/partdown-2/export.md` if you hit a puzzling geometry or selection error. When a fillet/chamfer fails, inspect whether the radius exceeds adjacent edge/wall clearance or whether a point selector `edges(near:[x,y,z])` hits a shared vertex.
+- Work efficiently: consolidate related sketch and feature edits into clean updates to `model.part` rather than tiny one-line churn. Only re-render after geometry changes.
+
+## Final Deliverable
+The compiled STEP file MUST exist at exactly:
+`{OUTPUT}`
+
+Keep your final Partdown source at `model.part` in the working directory.

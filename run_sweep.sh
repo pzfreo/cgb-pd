@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Run a list of CADGenBench generation fixtures through Agy + Partdown + PartUp,
+# optionally in parallel, and collect results into the submission layout:
+#   results/<run_name>/<id>/output.step
+#   results/<run_name>/<id>/model.part
+#
+# Usage:
+#   ./run_sweep.sh <fixtures_file> <run_name> [model] [jobs] [partup_bin]
+#
+#   fixtures_file : one fixture id per line (# comments and blanks ignored)
+#   run_name      : names the work/, results/, and logs/ subdirectory
+#   model         : agy model id (default: gemini-4-neon-high; run `agy models`)
+#   jobs          : concurrent fixtures (default: 4)
+#   partup_bin    : path to partup executable (default: .partup/bin/partup, else PATH)
+#
+# Watch one fixture live:
+#   tail -n0 -f work/<run>/<id>_run/stream.jsonl | python3 harness/stream_filter_agy.py work/<run>/<id>_run
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+# ---- single-fixture worker (invoked by parallel fan-out below) ----
+if [[ "${1:-}" == "--one" ]]; then
+  fid="$2"; RUN="$3"; MODEL="$4"; PARTUP_BIN="$5"
+  WORKROOT="$HERE/work/$RUN"; RESULTS="$HERE/results/$RUN"
+  IN="$WORKROOT/${fid}_in"; WORK="$WORKROOT/${fid}_run"
+  mkdir -p "$WORKROOT" "$RESULTS/$fid"
+  echo "[$fid] start"
+  if ! uv run --with huggingface_hub python "$HERE/harness/fetch_fixture.py" "$fid" "$IN" \
+        > "$WORKROOT/${fid}.fetch.log" 2>&1; then
+    echo "[$fid] FETCH FAILED (see work/$RUN/${fid}.fetch.log)"
+    exit 0
+  fi
+  if [[ -f "$IN/edit_description.txt" ]]; then
+    echo "[$fid] SKIPPED (editing fixture; this Partdown/PartUp harness is generation-only)"
+    exit 0
+  fi
+
+  "$HERE/harness/run_fixture_agy.sh" "$IN" "$WORK" "$MODEL" "$PARTUP_BIN" \
+        > "$WORKROOT/${fid}.driver.log" 2>&1 || echo "[$fid] run_fixture_agy returned nonzero"
+
+  # Save a readable, committable run log as verification evidence.
+  if [[ -f "$WORK/stream.jsonl" ]]; then
+    mkdir -p "$HERE/logs/$RUN"
+    rm -f "$WORK/filtered.log"
+    python3 "$HERE/harness/stream_filter_agy.py" "$WORK" < "$WORK/stream.jsonl" >/dev/null 2>&1 || true
+    [[ -f "$WORK/filtered.log" ]] && cp "$WORK/filtered.log" "$HERE/logs/$RUN/${fid}.log"
+  fi
+  if [[ -f "$WORK/model.part" ]]; then
+    cp "$WORK/model.part" "$RESULTS/$fid/model.part"
+  fi
+  if [[ -f "$WORK/output.step" ]]; then
+    cp "$WORK/output.step" "$RESULTS/$fid/output.step"
+    echo "[$fid] DONE ($(wc -c < "$WORK/output.step" | tr -d ' ') bytes)"
+  else
+    echo "[$fid] MISSING output.step"
+  fi
+  exit 0
+fi
+
+# ---- sweep driver ----
+LIST="${1:?fixtures list file (one id per line)}"
+RUN="${2:?run name}"
+MODEL="${3:-gemini-4-neon-high}"
+JOBS="${4:-4}"
+PARTUP_BIN="${5:-}"
+
+[[ -f "$LIST" ]] || { echo "ERROR: fixtures file not found: $LIST" >&2; exit 1; }
+command -v agy >/dev/null || { echo "ERROR: 'agy' not on PATH" >&2; exit 1; }
+command -v uv  >/dev/null || { echo "ERROR: 'uv' not on PATH" >&2; exit 1; }
+command -v jq  >/dev/null || { echo "ERROR: 'jq' not on PATH" >&2; exit 1; }
+
+if [[ -z "$PARTUP_BIN" ]]; then
+  if [[ -x "$HERE/.partup/bin/partup" ]]; then
+    PARTUP_BIN="$HERE/.partup/bin/partup"
+  else
+    PARTUP_BIN="$(command -v partup || true)"
+  fi
+fi
+[[ -n "$PARTUP_BIN" && -x "$PARTUP_BIN" ]] || {
+  echo "ERROR: partup binary not found. Run tools/install_partup.sh --sync-ref first." >&2
+  exit 1
+}
+PARTUP_BIN="$(cd "$(dirname "$PARTUP_BIN")" && pwd)/$(basename "$PARTUP_BIN")"
+
+# Normalize model + effort for provenance.
+MODEL_CLEAN="${MODEL#agy/}"
+REASONING_EFFORT="model-default"
+MODEL_ID="$MODEL_CLEAN"
+case "$MODEL_CLEAN" in
+  *:*) REASONING_EFFORT="${MODEL_CLEAN##*:}"; MODEL_ID="${MODEL_CLEAN%%:*}-$REASONING_EFFORT" ;;
+  *-xhigh)  REASONING_EFFORT="xhigh" ;;
+  *-low)    REASONING_EFFORT="low" ;;
+  *-medium) REASONING_EFFORT="medium" ;;
+  *-high)   REASONING_EFFORT="high" ;;
+  *-max)    REASONING_EFFORT="max" ;;
+esac
+
+FIXES="$(sed 's/#.*//' "$LIST" | awk 'NF{print $1}')"
+n="$(printf '%s\n' "$FIXES" | awk 'NF{c++} END{print c+0}')"
+(( n > 0 )) || { echo "ERROR: no fixture ids in $LIST" >&2; exit 1; }
+
+mkdir -p "$HERE/results/$RUN" "$HERE/work/$RUN"
+
+# ---- provenance stamp ----
+GIT_COMMIT="$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
+GIT_BRANCH="$(git -C "$HERE" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+GIT_DIRTY=false
+if [[ -n "$(git -C "$HERE" status --porcelain 2>/dev/null)" ]]; then
+  GIT_DIRTY=true
+  git -C "$HERE" diff HEAD > "$HERE/results/$RUN/uncommitted.patch" 2>/dev/null || true
+fi
+TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+AGY_CLI_VERSION="$(agy --version 2>/dev/null | head -n1 | tr -d '\r' || echo unknown)"
+PARTUP_VERSION="$("$PARTUP_BIN" --version 2>/dev/null | awk '{print $NF}' || echo unknown)"
+PARTUP_SHA256="$(shasum -a 256 "$PARTUP_BIN" | awk '{print $1}')"
+PARTUP_GIT_COMMIT="unknown"
+if [[ -f "$HERE/.partup/partup_meta.json" ]]; then
+  META_SHA="$(jq -r '.binary_sha256 // ""' "$HERE/.partup/partup_meta.json" 2>/dev/null || true)"
+  if [[ "$META_SHA" == "$PARTUP_SHA256" ]]; then
+    PARTUP_GIT_COMMIT="$(jq -r '.partup_git_commit // "unknown"' "$HERE/.partup/partup_meta.json" 2>/dev/null || echo unknown)"
+  fi
+fi
+REF_COMMIT="unknown"
+if [[ -f "$HERE/reference/PROVENANCE.json" ]]; then
+  REF_COMMIT="$(jq -r '.source_commit // "unknown"' "$HERE/reference/PROVENANCE.json" 2>/dev/null || echo unknown)"
+fi
+
+# ---- isolate MCP servers during sweep so Partdown/PartUp cannot leak into build123d ----
+DISABLED_MCPS=()
+restore_mcps() {
+  local srv
+  for srv in "${DISABLED_MCPS[@]:-}"; do
+    [[ -n "$srv" ]] || continue
+    agy mcp enable "$srv" >/dev/null 2>&1 || true
+  done
+}
+trap restore_mcps EXIT
+
+while IFS= read -r srv; do
+  [[ -n "$srv" ]] || continue
+  echo "temporarily disabling agy MCP server '$srv' for pure Partdown/PartUp isolation (will restore on exit)"
+  if agy mcp disable "$srv" >/dev/null 2>&1; then
+    DISABLED_MCPS+=("$srv")
+  else
+    echo "WARNING: failed to disable MCP server '$srv'" >&2
+  fi
+done < <(agy mcp list 2>/dev/null | awk 'NR>1 && $3=="enabled" {print $1}')
+
+FIX_JSON="$(printf '%s\n' "$FIXES" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
+DISABLED_JSON="$(printf '%s\n' "${DISABLED_MCPS[@]:-}" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
+
+cat > "$HERE/results/$RUN/run_meta.json" <<JSON
+{
+  "run": "$RUN",
+  "timestamp_utc": "$TS",
+  "task_family": "generation",
+  "model": "$MODEL_ID",
+  "reasoning_effort": "$REASONING_EFFORT",
+  "agent_driver": "antigravity-cli",
+  "agy_cli_version": "$AGY_CLI_VERSION",
+  "agent_mode": "plan-then-accept-edits",
+  "cad_stack": "partdown-partup",
+  "partup_version": "$PARTUP_VERSION",
+  "partup_git_commit": "$PARTUP_GIT_COMMIT",
+  "partup_binary_sha256": "$PARTUP_SHA256",
+  "partup_bin": "$PARTUP_BIN",
+  "reference_commit": "$REF_COMMIT",
+  "mcp_servers_disabled_during_sweep": [$DISABLED_JSON],
+  "git_commit": "$GIT_COMMIT",
+  "git_branch": "$GIT_BRANCH",
+  "git_dirty": $GIT_DIRTY,
+  "fixture_list": "$LIST",
+  "fixtures": [$FIX_JSON]
+}
+JSON
+
+[[ "$GIT_DIRTY" == true ]] && echo "WARNING: working tree dirty — run_meta records git_dirty=true (+ uncommitted.patch). Commit for clean provenance."
+
+echo "sweep '$RUN': $n fixtures, $JOBS in parallel, model=$MODEL_ID, effort=$REASONING_EFFORT, agy=$AGY_CLI_VERSION, partup=$PARTUP_VERSION@$PARTUP_GIT_COMMIT"
+echo "provenance: $GIT_COMMIT ($GIT_BRANCH, dirty=$GIT_DIRTY) -> results/$RUN/run_meta.json"
+echo
+
+printf '%s\n' "$FIXES" | xargs -P "$JOBS" -I{} bash "$HERE/run_sweep.sh" --one {} "$RUN" "$MODEL_ID" "$PARTUP_BIN"
+
+echo
+collected="$(find "$HERE/results/$RUN" -name output.step 2>/dev/null | wc -l | tr -d ' ')"
+echo "sweep '$RUN' done: $collected/$n output.step collected"
+echo "package:"
+echo "  uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \\"
+echo "    python package_submission.py results/$RUN --zip"

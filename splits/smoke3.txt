@@ -1,0 +1,5 @@
+# Small 3-fixture generation smoke split, disjoint from dev (102).
+# Matches the 3 generation fixtures in cadgenbench-build123d's smoke6 split.
+105
+115
+125

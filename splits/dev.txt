@@ -1,0 +1,3 @@
+# DEV split — fixture used to develop/tune the generation prompt and harness.
+# Do NOT report leaderboard numbers from dev-only runs; keep disjoint from test.txt.
+102   # generation — lobed flange/housing

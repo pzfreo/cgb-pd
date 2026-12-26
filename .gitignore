@@ -1,0 +1,15 @@
+# Sweep & packaging artifacts (large, regenerable from reruns).
+# NOTE: logs/ is intentionally NOT gitignored — per-fixture filtered logs
+# are committed as verification evidence for CADGenBench submissions.
+work/
+results/
+submit/
+.partup/
+tools/.leaderboard-store/
+leaderboard.csv
+
+# Python / OS noise
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
