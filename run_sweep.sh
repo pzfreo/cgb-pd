@@ -30,10 +30,6 @@ if [[ "${1:-}" == "--one" ]]; then
     echo "[$fid] FETCH FAILED (see work/$RUN/${fid}.fetch.log)"
     exit 0
   fi
-  if [[ -f "$IN/edit_description.txt" ]]; then
-    echo "[$fid] SKIPPED (editing fixture; this Partdown/PartUp harness is generation-only)"
-    exit 0
-  fi
 
   "$HERE/harness/run_fixture_agy.sh" "$IN" "$WORK" "$MODEL" "$PARTUP_BIN" \
         > "$WORKROOT/${fid}.driver.log" 2>&1 || echo "[$fid] run_fixture_agy returned nonzero"
@@ -149,11 +145,18 @@ done < <(agy mcp list 2>/dev/null | awk 'NR>1 && $3=="enabled" {print $1}')
 FIX_JSON="$(printf '%s\n' "$FIXES" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
 DISABLED_JSON="$(printf '%s\n' "${DISABLED_MCPS[@]:-}" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
 
+TASK_FAMILY="generation"
+if ! grep -qvE '^2[0-9]{2}$' <<<"$FIXES"; then
+  TASK_FAMILY="editing"
+elif grep -qE '^2[0-9]{2}$' <<<"$FIXES"; then
+  TASK_FAMILY="mixed"
+fi
+
 cat > "$HERE/results/$RUN/run_meta.json" <<JSON
 {
   "run": "$RUN",
   "timestamp_utc": "$TS",
-  "task_family": "generation",
+  "task_family": "$TASK_FAMILY",
   "model": "$MODEL_ID",
   "reasoning_effort": "$REASONING_EFFORT",
   "agent_driver": "antigravity-cli",

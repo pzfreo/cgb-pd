@@ -1,0 +1,10 @@
+# 6 CADGenBench editing fixtures where CadExpert-Harness + PytR
+# (johnsmith_cadexpert-harness-pytr_20261126-115103) scored > 0.9899 (>= 0.990).
+# All 6 are disjoint from editing dev fixture 201 and serve as high-confidence
+# pseudo-ground-truth targets for local post-hoc scoring via tools/score_local.py.
+205  # ref CAD 0.998
+207  # ref CAD 0.995
+218  # ref CAD 0.995
+225  # ref CAD 0.999
+231  # ref CAD 0.992
+245  # ref CAD 0.999

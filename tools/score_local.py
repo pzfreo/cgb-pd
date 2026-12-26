@@ -36,10 +36,13 @@ REF_ZIP_URL = (
     "johnsmith_cadexpert-harness-pytr_20261126-115103.zip"
 )
 DEFAULT_REF_DIR = Path(".ref_gt/cadexpert")
-GT23_IDS = {
+GT_REF_IDS = {
+    # 23 generation fixtures (> 0.9899)
     "101", "105", "106", "109", "111", "114", "117", "119", "121", "122",
     "124", "128", "130", "132", "133", "135", "138", "140", "142", "145",
     "146", "147", "149",
+    # 6 editing fixtures (> 0.9899)
+    "205", "207", "218", "225", "231", "245",
 }
 
 
@@ -58,7 +61,7 @@ def fetch_reference_steps(ref_dir: Path, fixture_ids: set[str] | None = None) ->
                 if not chunk:
                     break
                 fh.write(chunk)
-    want = fixture_ids or GT23_IDS
+    want = fixture_ids or GT_REF_IDS
     extracted = 0
     with zipfile.ZipFile(zip_cache) as zf:
         for name in zf.namelist():
@@ -329,7 +332,7 @@ def main() -> None:
     if not fixtures:
         sys.exit(f"no <id>/ subdirectories under {root}")
 
-    scoreable_ids = {d.name for d in fixtures if d.name in GT23_IDS}
+    scoreable_ids = {d.name for d in fixtures if d.name in GT_REF_IDS}
     if args.fetch_ref or any(not (ref_dir / fid / "reference.step").exists() for fid in scoreable_ids):
         if scoreable_ids:
             fetch_reference_steps(ref_dir, scoreable_ids)
