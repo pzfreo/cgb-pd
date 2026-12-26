@@ -118,7 +118,6 @@ agy --print "$PLAN_INSTRUCTION
 $PROMPT_TEXT" \
   --mode plan \
   --dangerously-skip-permissions \
-  --disable-slash-commands \
   --sandbox \
   --add-dir "$WORK" \
   --add-dir "$PARTUP_DIR" \
@@ -143,7 +142,6 @@ agy --print "$EXECUTE_INSTRUCTION" \
   --conversation "$CONVERSATION_ID" \
   --mode accept-edits \
   --dangerously-skip-permissions \
-  --disable-slash-commands \
   --sandbox \
   --add-dir "$WORK" \
   --add-dir "$PARTUP_DIR" \

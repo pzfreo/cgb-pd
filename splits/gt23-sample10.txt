@@ -1,0 +1,14 @@
+# 10 generation fixtures sampled uniformly at random from splits/gt23.txt
+# (Python random.Random(20261226).sample(gt23, 10), sorted numerically).
+# Every fixture here has > 0.9899 CAD score in CadExpert-Harness + PytR
+# (johnsmith_cadexpert-harness-pytr_20261126-115103) and is disjoint from dev (102).
+105  # ref CAD 1.000
+106  # ref CAD 0.996
+109  # ref CAD 0.995
+114  # ref CAD 0.998
+122  # ref CAD 0.999
+130  # ref CAD 0.994
+132  # ref CAD 0.997
+138  # ref CAD 0.999
+146  # ref CAD 0.998
+147  # ref CAD 0.991

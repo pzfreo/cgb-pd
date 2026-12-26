@@ -93,6 +93,17 @@ https://huggingface.co/spaces/HuggingAI4Engineering/CADGenBench
 
 > **Proxy vs. authoritative gate**: The local proxy gate predicts CADGenBench's Linux server gate closely, but the Hugging Face Space's own Linux gate is authoritative.
 
+## Local scoring against near-GT references
+
+For fast local iteration on the 23 generation fixtures where `CadExpert-Harness + PytR` scored `> 0.9899` (`splits/gt23.txt`, with a random 10-fixture subset in `splits/gt23-sample10.txt`), run:
+
+```sh
+uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+  python tools/score_local.py results/<run_name> --fetch-ref
+```
+
+Reference STEPs are cached strictly post-hoc under `.ref_gt/` (gitignored and never exposed to `agy`). Scoring uses rigid alignment only (no uniform scaling) and reports the proxy validity gate, surface F1 (@1% and @2% bbox diagonal), voxel Volume IoU, and normalized Chamfer.
+
 ## Check the leaderboard
 
 ```sh

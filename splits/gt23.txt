@@ -1,0 +1,27 @@
+# 23 CADGenBench generation fixtures where CadExpert-Harness + PytR
+# (johnsmith_cadexpert-harness-pytr_20261126-115103) scored > 0.9899 (>= 0.990).
+# All 23 are disjoint from splits/dev.txt (102) and serve as high-confidence
+# pseudo-ground-truth targets for local post-hoc scoring via tools/score_local.py.
+101
+105
+106
+109
+111
+114
+117
+119
+121
+122
+124
+128
+130
+132
+133
+135
+138
+140
+142
+145
+146
+147
+149

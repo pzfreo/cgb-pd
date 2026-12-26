@@ -5,6 +5,7 @@ work/
 results/
 submit/
 .partup/
+.ref_gt/
 tools/.leaderboard-store/
 leaderboard.csv
 
