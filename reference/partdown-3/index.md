@@ -46,7 +46,7 @@ PartUp shares its existing [part and assembly operations](../partdown-2/referenc
 
 - Omit the parameter type only for a literal in `mm` or `inch`, including a signed literal. Use an explicit type for expressions, counts, angles and ratios.
 - Continue to write lengths with units. PartUp still accepts contextual bare numbers in shared syntax.
-- Scaled imports, variable-pitch helix lists and modelled threads remain unsupported. The existing gear undercut check still applies.
+- Scaled imports on `.part` and `.step` files accept `origin:` and `scale: [sx, sy, sz]` (positive dimensionless factors). Variable-pitch helix lists and modelled threads remain unsupported. The existing gear undercut check still applies.
 - Unknown versions fail at the header. PartUp never retries a failed document in another language version.
 
 See the [pinned public syntax observations](https://github.com/pzfreo/partup/blob/main/PROVENANCE.md#partdown-3-source-observations) for the evidence behind this preview.
@@ -130,7 +130,25 @@ part "Cover" {
 }
 ```
 
-The top shrinks to 18 × 12 mm. The walls stay vertical for the first 5 mm. To bevel just the right edge, use `edges(near:[10,0,9])` in the same call. Both distances must be positive lengths. Use a single selector and one unambiguous cap shared by all selected edges. The two-distance form is unavailable in Partdown 2.
+The top shrinks to 18 × 12 mm. The walls stay vertical for the first 5 mm. To bevel just the right edge, use `edges(near:[10,0,9])` in the same call. Both distances must be positive lengths. Use a reference face (`block.top` or `block.near([x,y,z])`) incident to the selected edges. Distance-angle `chamfer(..., d, angle: ..., along: ...)` and two-distance chamfers are available in both Partdown 2 and Partdown 3.
+
+## Named outer rims after a pocket cut
+
+When a downward extrusion on `xz` (`down: true`, advancing along `+Y` from `y = 0`) is followed by a blind pocket cut into `start`, the original extrusion's `sides` group stays distinct from the later pocket wall. Separate single-distance chamfers on `edges(body.start, body.sides)` and `edges(body.end, body.sides)` bevel only the two outer rims and leave the pocket boundary sharp.
+
+```text
+partdown 3
+part "Pocketed frame" {
+  sketch blank on xz { outer = round(rect(40 mm, 24 mm), 4 mm) }
+  body = extrude(blank, 6 mm, down: true)
+  sketch recess on body.start { well = round(rect(32 mm, 16 mm), 2 mm) }
+  pocket = cut(recess, depth: 0.8 mm)
+  front_rim = chamfer(edges(body.start, body.sides), 0.4 mm)
+  back_rim = chamfer(edges(body.end, body.sides), 0.3 mm)
+}
+```
+
+The `start` rim at `y = 0` takes the 0.4 mm setback, the `end` rim at `y = 6 mm` takes the 0.3 mm setback, and the pocket opening at `y = 0..0.8 mm` remains unchamfered. See [the CERN-OHL-P-2.0 chassis evidence](https://github.com/pzfreo/partup/blob/main/PROVENANCE.md#partdown-3-named-outer-rims-after-a-pocket-cut-180-2026-12-27); this observation covers single-distance outer-rim selection only and does not settle two unequal setbacks on one edge, a face by point, or a solid offset.
 
 ## Closed shells
 
@@ -145,7 +163,7 @@ part "Sealed case" {
 }
 ```
 
-The 12 × 10 × 8 mm exterior encloses a 10 × 8 × 6 mm cavity. The material occupies 480 mm³. The kernel must construct an enclosed cavity in each solid. Use the open form with an explicit `open` face for a lidless box or to supply wall exceptions. Partdown 2 still requires an opening.
+The 12 × 10 × 8 mm exterior encloses a 10 × 8 × 6 mm cavity. The material occupies 480 mm³. The kernel must construct an enclosed cavity in each solid. Use the open form with an explicit `open` face for a lidless box or to supply wall exceptions. Closed `shell(wall: ...)` is available in both Partdown 2 and Partdown 3.
 
 ## Skin samples and thickness
 
@@ -210,7 +228,7 @@ part "Riser" {
 
 The riser stays 18 mm wide at z = 3 mm. The top narrows by 14 tan(12°) mm across both faces. The base widens by 6 tan(12°) mm. Below-plane continuation is a PartUp interpretation. Select only `blank.end` to keep the start cap vertical.
 
-Use unique vertical planar start or end caps, a positive angle below 90° and an XY neutral plane. The parser rejects point selection and other pull directions. The separate extrusion option `draft:` changes a profile as it travels along its extrusion direction.
+Use unique planar or cylindrical faces selected by cap name or `.near([x, y, z])`, a nonzero angle below 90° and either an XY neutral plane (`xy(z)`) or a named `place(...)` frame (`from: datum`). Both Partdown 2 and Partdown 3 support post-extrusion `draft`. The separate extrusion option `draft:` changes a profile as it travels along its extrusion direction.
 
 ## Open path splines in Partdown 3
 
