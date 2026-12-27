@@ -1,0 +1,27 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -50; $P audit input.step --json | head -c 3000; $P survey input.step --json | head -c 6000; $P info
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 16000; cat reference/partdown-2/imports.md | head -c 8000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: right.png
+[#006] . Read: top.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/i.json')) r=lambda v:[round(x,6) for x in v] if isinstance(v,list) else v for c in
+[#007]   <- Exit code 1 C 122 38.1 [1.0, 0.0, 0.0] [-237.835, 0.0, 10.465072] [-282.515, -38.1, -27.634928] [-193.155, 38.1, 48.565072] convex C 124 159.1629007596 [0.0, 1.0, 0.0] [-33.352099, -3e-06, -48.022498] [-192.515023, -47.8
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/b1.png --view front --focus -146.2,0,-52.9 --radius 60 $P render input.step --json --f
+[#008]   <- {"bbox_max_mm":[282.515,105.84720305709622,93.04636275191551],"bbox_min_mm":[-282.515,-105.84720305705194,-103.89749759948309],"centroid_mm":[-0.021782838087343947,1.2642210338374052e-6,10.465059582111587],"command":"ren
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' import json d=json.load(open('_scratch/i.json')) for c in d['cylinders']: if c['face_id'] in(135,115,97): print(c) 
+[#010] . Read: b1.png
+[#011] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Crankshaft - 60 mm crankpins" { // Three off-axis crankpins: 76.2 -> 60 mm. The R0.64 web fill
+[#011]   <- {"audit":{"faces":141,"min_wall":{"faces":[49,86],"method":"inward_raycast","min_thickness_mm":11.001183332794504,"points_mm":[[173.37066541587834,-88.55034660041986,76.886514861693],[184.27773210020948,-87.5520566349469
+[#012] chat: The volume change matches the prediction exactly (−283,985.39 mm³). Next come the visual checks and the rest of the diff summary.
+[#013] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/d.json')) print({k:v for k,v in d.items() if k not in('added_surfaces','removed_su
+[#013]   <- {'changed_region_bbox_mm': [[-173.515, -102.84679965699999, -100.89749753955999], [173.345, 102.84679965701099, 90.046356260435]], 'command': 'diff', 'delta_bbox_max_mm': [0.0, -2.842170943040401e-14, 0.0], 'delta_bbox_m
+[#014] . Read: after_sheet.png
+[#015] . Read: a1.png
+[#016] . Read: a2.png
+[#017] chat: All checks are clean, so I'm promoting the candidate.
+[#018] . Bash: cp model.part model.good.part && cp _scratch/candidate.step output.step && cmp _scratch/candidate.step output.step && ls -l output.step mode
+[#019] chat: The three off-axis crankpins are now 60 mm in diameter, down from 76.2 mm. The edited solid is saved in `output.step`, built from `model.part`. **Target:** the main centreline runs along X at Y = 0, Z = 10.465. Three cylinders sit off it, a
+[RESULT] success duration=94s turns=17 in=14 out=5820 partup_cmds=4 mcp_calls=0

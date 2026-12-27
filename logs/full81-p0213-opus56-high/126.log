@@ -1,0 +1,62 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Bash: ls -R . | head -50; sips -g pixelWidth -g pixelHeight input.png; cat reference/CHEATSHEET.md
+[#001]   <- attempt.1.main.stream.jsonl description.yaml input.png mcp_config.json prompt.txt reference stream.jsonl ./reference: CHEATSHEET.md partdown-2 partdown-3 PROVENANCE.json ./reference/partdown-2: assemblies.md drilling.md 
+[#002] . Read: input.png
+[#003] chat: I'll zoom into each view.
+[#004] . Bash: c(){ sips --cropOffset $2 $1 --cropToHeightWidth $4 $3 input.png --out /tmp/$5.png >/dev/null; sips -Z 1800 /tmp/$5.png >/dev/null; } c 270 
+[#005] . Bash: cat reference/partdown-2/features.md reference/partdown-2/finishes.md reference/partdown-2/drilling.md reference/partdown-2/sweeps.md | head
+[#005]   <- # Planes and solid operations A solid feature names an operation in an ordered history. Start with material. Later additive operations join the running body, while cuts remove only their intersection with it. A reference
+[#006] . Read: secB.png
+[#007] . Read: top.png
+[#008] . Read: bot.png
+[#009] . Read: front.png
+[#010] . Read: sides.png
+[#011] . Read: detE.png
+[#012] . Read: detC.png
+[#013] . Read: iso.png
+[#014] . Read: detF.png
+[#015] . Bash: c(){ sips --cropOffset $2 $1 --cropToHeightWidth $4 $3 input.png --out /tmp/$5.png >/dev/null; sips -Z 1800 /tmp/$5.png >/dev/null; } c 670 
+[#016] . Read: z1.png
+[#017] . Read: z2.png
+[#018] . Read: z3.png
+[#019] . Read: z4.png
+[#020] . Read: z5.png
+[#021] . Read: z6.png
+[#022] . Read: z7.png
+[#023] . Read: z8.png
+[#024] . Read: z9.png
+[#025] . Read: z10.png
+[#026] . Read: z11.png
+[#027] . Bash: c(){ sips --cropOffset $2 $1 --cropToHeightWidth $4 $3 input.png --out /tmp/$5.png >/dev/null; sips -Z 1500 /tmp/$5.png >/dev/null; } c 2730
+[#028] . Read: y1.png
+[#029] . Read: y2.png
+[#030] . Read: y4.png
+[#031] . Read: y5.png
+[#032] partup #1: cat > model.part <<'E' partdown 2 part "Gear housing" { // ---- body: flange plane z=0, body hangs down ---- param half_l: length = 390 // 860/2 - 40 boss projection at flange plan
+[#032]   <- {"bbox_max_mm":[321.90307922833864,340.00000000000006,40.000000000000014],"bbox_min_mm":[-359.40307922833864,154.99999999999997,-49.21469588409998],"centroid_mm":[-50.794508680845134,255.2787425731574,-1.6343235280900759
+[#033] partup #2: cat > /tmp/gen.py <<'E' from math import * T=lambda d:tan(radians(d)) sx=-190;bt=162.35-70*T(10);st=70.35-70*T(10);nw=58.8;nd=35 def off(poly,d): # inward offset of CW/CCW polygon 
+[#033]   <- earv = fillet(edges(near:[-338.6878509,338.4277666,10.0000000])+ edges(near:[-250.1192604,338.4277666,10.0000000])+ edges(near:[-243.9478161,303.4277666,10.0000000])+ edges(near:[-136.0521839,303.4277666,10.0000000])+ ed
+[#034] partup #3: cat > /tmp/mk.py <<'E' import re exec(open('/tmp/gen.py').read().replace('print("\\n".join(o))','')) s=open('m0.part').read().rstrip()[:-1] s=s.replace("e_in*t10,ytb-e_in]])\n","e_
+[#034]   <- {"bbox_max_mm":[430.0,340.00000000000006,40.00000000000001],"bbox_min_mm":[-430.0,-340.00000000000006,-360.00000000000006],"centroid_mm":[-35.757572869482615,3.6334588195303557e-12,-159.52771052225734],"command":"build",
+[#035] partup #4: cat > /tmp/mk2.py <<'E' import sys exec(open('/tmp/mk.py').read()) F=[] def grp(name,pts,r): F.append(" %s = fillet("%name+join([N(p) for p in pts])+", %s)"%r) def earbase(x,yt,W):
+[#035]   <- == none {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":175,"message":"pockv: no edge at [29.2138833, -54.8252365, -345.0]"}],"file":"model.part","ok":false,"warnings":[]} == fear {"c
+[#036] chat: Two selector problems to fix: the pocket corner points, and an ellipse point that lands on a seam. I'll check the pocket geometry directly, and run the fillet variants in parallel from now on.
+[#037] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; sysctl -n hw.ncpu cat > /tmp/fix.py <<'E' t=open('/tmp/mk2.py').read() old=t[t.index("z=-275\n"):t.index('grp("fsb"')] new='''_a=-0.9
+[#037]   <- 18 == nopk real 3.49 {"bbox_max_mm":[430.0,340.00000000000006,40.00000000000001],"bbox_min_mm":[-430.0,-340.00000000000006,-360.00000000000006],"centroid_mm":[-31.447478598040316,9.574809524202628e-12,-177.02970826493075
+[#038] chat: All the blends work. The pocket failure was only my rounding coordinates to 6 decimals, which the edge selector won't accept. With that fixed, I'll run the full model.
+[#039] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; D=$(cat /tmp/vdir) sed -i '' 's/\[%.6f,%.6f\]/[%.10f,%.10f]/; s/%.7f/%.9f/' /tmp/mk2.py /tmp/gen.py A=fear,fax,fsb,fbb,fpad python3 /
+[#039]   <- real 5.07 {"bbox_max_mm":[430.0,340.00000000000006,40.00000000000001],"bbox_min_mm":[-430.0,-340.00000000000006,-360.00000000000006],"centroid_mm":[-31.22879852342166,0.004936808620769785,-177.99575694381798],"command":"
+[#040] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; D=$(cat /tmp/vdir); cp $D/full.part model.part; cp $D/full.part model.good.part; cp $D/full.step output.step; ls -l output.step S=out
+[#040]   <- -rw-r--r--@ 1 paul staff 24073300 27 Dec 17:59 output.step {"command":"audit","errors":[],"faces":452,"file":"output.step","min_wall":{"faces":[370,254],"method":"inward_raycast","min_thickness_mm":8.799999999999994,"poi
+[#041] chat: The audit is clean and the feature counts and diameters match. Next, the visual check.
+[#042] . Read: sheet.png
+[#043] . Read: secy.png
+[#044] . Read: bot_r.png
+[#045] . Read: isob.png
+[#046] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp output.step /tmp/chk.step $P build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.K
+[#046]   <- {"command":"audit","errors":[],"faces":452,"file":"output.step","min_wall":{"faces":[370,254],"method":"inward_raycast", -rw-r--r--@ 1 paul staff 12452 27 Dec 17:59 model.part -rw-r--r--@ 1 paul staff 24073300 27 Dec 18:
+[#047] . Read: section.png
+[#048] . Read: secx.png
+[#049] . Read: final_sheet.png
+[#050] chat: The housing is modelled in `model.part` and exported to `output.step` as one valid solid. The audit found no errors, and the file is 24 MB, under the 50 MB limit. My renders match the drawing's plan, front, side, bottom and B‑B section view
+[RESULT] success duration=589s turns=47 in=34 out=37915 partup_cmds=8 mcp_calls=0

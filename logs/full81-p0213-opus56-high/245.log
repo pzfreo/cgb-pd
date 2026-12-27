@@ -1,0 +1,37 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json | head -c 5000; $P survey input.step --json | head -c 12000; $P inf
+[#002] . Bash: cat reference/CHEATSHEET.md; cat reference/partdown-2/imports.md
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --planes --cylinders --cones --tori > _scratch/insp.json; $P survey input.step --json > _scratch/survey.
+[#008] . Bash: cat reference/partdown-3/index.md reference/partdown-2/assemblies.md | cut -c1-1500; cat edit_description.txt description.yaml
+[#008]   <- dict_keys(['bbox_max_mm', 'bbox_min_mm', 'centroid_mm', 'command', 'cones', 'counts', 'cylinders', 'dimensions_mm', 'errors', 'file', 'matched_faces', 'name', 'ok', 'planes', 'solids', 'tori', 'total_faces', 'volume_mm3'
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P render input.step --json --force -o _scratch/b1.png --view iso-bottom >/dev/null; $P render input.step --json --force -o _scratch/
+[#010] . Read: b1.png
+[#011] . Read: b2.png
+[#012] . Read: b3.png
+[#013] . Read: b4.png
+[#014] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/insp.json')) f=lambda v:[round(x,3) for x in v] print("PLANES") for p in sorted(d[
+[#015] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; W=$PWD cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part $P build mo
+[#015]   <- Exit code 1 {"audit":{"faces":450,"min_wall":{"faces":[400,416],"method":"inward_raycast","min_thickness_mm":1.9024169191168938,"points_mm":[[47.56771661098881,51.65227090691204,2.5622801952115273],[47.22690949647387,51.
+[#016] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup t(){ printf 'partdown 2\npart "T" {\n%s\n}\n' "$2" > _t$1.part; echo "== $1"; $P check _t$1.part --json | head -c 900; echo; } t a ' s
+[#016]   <- == a {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_ta.part","line":6,"message":"STEP import requires empty stock"}],"file":"_ta.part","ok":false,"warnings":[]} == b {"command":"check","errors":[{"cod
+[#017] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup t(){ printf 'partdown 2\npart "T" {\n%s\n}\n' "$2" > _t$1.part; echo "== $1"; $P check _t$1.part --json | python3 -I -c " import json,
+[#017]   <- == f {'volume_mm3': 228318.27115086673, 'bbox_min_mm': [-190.0, -84.17811956089683, -18.61297343904], 'bbox_max_mm': [190.0, 84.17811956089801, 23.612973439045003], 'faces': 628, 'solids': 1} == g {'volume_mm3': 228318.2
+[#018] chat: Named intersections with a round-trip `repeat` can isolate a translated copy, so one file is enough.
+[#019] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Raised main enclosure" { // Requested change: main enclosure height +5 mm by lengthening the 3
+[#019]   <- {"audit":{"faces":336,"min_wall":{"faces":[316,332],"method":"inward_raycast","min_thickness_mm":1.9024169191169056,"points_mm":[[47.56771661098881,51.65227090691204,7.562280195211569],[47.22690949647382,51.6895457005259
+[#020] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P build _ti.part --json --force -o _scratch/noop.step >/dev/null for f in noop candidate; do $P inspect _scratch/$f.step --json --pla
+[#021] . Read: after_sheet.png
+[#021]   <- _scratch/i_noop.json {'cones': 0, 'cylinders': 156, 'other': 4, 'planes': 172, 'spheres': 4, 'tori': 0} _scratch/i_candidate.json {'cones': 0, 'cylinders': 156, 'other': 4, 'planes': 172, 'spheres': 4, 'tori': 0} {'same'
+[#022] chat: Every one of the 272 surface groups is accounted for: 163 unmoved, 99 shifted exactly +5, and 10 that are the lengthened webs and their end edges. I'll look at the close-ups, then promote.
+[#023] . Read: a1.png
+[#024] . Read: a3.png
+[#025] partup #9: cp model.part model.good.part; cp _scratch/candidate.step output.step; rm -f _t?.part; ls -l output.step model.part; cmp output.step _scratch/candidate.step && /Users/paul/repos/cg
+[#025]   <- -rw-r--r--@ 1 paul staff 1750 27 Dec 19:12 model.part -rw-r--r--@ 1 paul staff 2055564 27 Dec 19:13 output.step {"bbox_max_mm":[190.0,84.17811956089801,23.612973439045053],"bbox_min_mm":[-190.0,-84.17811956089683,-18.612
+[#026] chat: The main enclosure is now 5 mm taller. The edited part is in `output.step`, built with `partup` from `model.part`. **What I changed:** The raised main sheet is held up by exactly three vertical flanges, and I lengthened the straight part of
+[RESULT] success duration=133s turns=24 in=20 out=11876 partup_cmds=9 mcp_calls=0

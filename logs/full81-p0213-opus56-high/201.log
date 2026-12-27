@@ -1,0 +1,55 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -50; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json | head -c 3000; echo; $P survey input.step --json | head -c 12000; 
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P info input.step --json | head -c 3000; echo; $P inspect input.step --json --planes --cylinders --cones --tori > _scratch/insp.json
+[#003] . Read: iso.png
+[#004] . Read: top.png
+[#005] . Read: front.png
+[#006] . Read: right.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- warning: STEP import healed 1 entity/entities {"bbox_max_mm":[215.7393171712,136.26691816312723,45.82435288309901],"bbox_min_mm":[-215.2706263279,-127.41131049572,-44.17564711690031],"centroid_mm":[18.922816188248376,-7.
+[#007] chat: The pockets must be on the underside, so I'll look there next, running the renders and the baseline build in parallel.
+[#008] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part time ( $P render in
+[#009] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/insp.json')) print(d.keys()) print(d['planes'][0]) for k in ('planes','cylinders',
+[#009]   <- ( $P render input.step --json --force -o _scratch/before_bottom.png --view >) 46.27s user 0.40s system 322% cpu 14.483 total {"audit":{"faces":435,"min_wall":{"faces":[364,91],"method":"inward_raycast","min_thickness_mm"
+[#009]   <- Exit code 1 dict_keys(['bbox_max_mm', 'bbox_min_mm', 'centroid_mm', 'command', 'cones', 'counts', 'cylinders', 'dimensions_mm', 'errors', 'file', 'matched_faces', 'name', 'ok', 'planes', 'solids', 'tori', 'total_faces', 
+[#010] . Read: before_bottom.png
+[#011] . Read: before_focus.png
+[#012] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/insp.json')) for k in ('planes','cylinders','cones','tori'): print('##',k, list(d[
+[#013] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/insp.json')) for f in d['cylinders']: if f['face_id'] in (397,398,309,395,310,383,
+[#013]   <- 287 3.0 [117.39519312451581, -102.14499759531033, 15.041662451574336] [96.313304696206, -108.9085831651, 11.232500140767] [139.7238904430768, -98.3358352845, 21.805248021437] 284 3.0 [129.66656458905405, -81.038981754390
+[#014] . Bash: cat reference/partdown-2/profiles.md | head -c 9000; echo ======; cat reference/partdown-2/paths.md | head -c 5000; echo =====; head -c 6000
+[#015] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/sec_y1.png --view front --clip y=-40 >/dev/null 2>&1 & $P render input.step --json --f
+[#016] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/cand.part <<'E' partdown 2 part "Pocket walls inward" { // Requested edit: walls running along Y move into each pocket 
+[#017] chat: Every computed corner centre matches the measured one to within 1e-7 mm or better. Now the full model.
+[#018] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' src=open('_scratch/cand.part').read() src=src.replace('-17.9330393 ','-17.933041704').replace('23.9330393','23.9330
+[#018]   <- {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":68,"message":"old_p: invalid result: the edge through (108.858683, -80.916347, 29.917215) would be used by 1 faces; the edge through (1
+[#019] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' s=open('_scratch/cand.part').read() # A: import moved after plugs a=s.replace(' stock = import("input.step")\n','')
+[#020] . Bash: grep -n -i "import(" -r reference | head -40; grep -n -i "difference\|union" reference/partdown-2/*.md reference/partdown-3/index.md | head 
+[#020]   <- == tA {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"tA.part","line":73,"message":"STEP import requires empty stock"}],"file":"tA.part","ok":false,"warnings":[]} == fill {"bbox_max_mm":[167.53931717120
+[#020]   <- reference/CHEATSHEET.md:47:- `stock = import("input.step")` (or `import("input.step", origin:place(...))` for rotated `.step` stock; unlimited STEP file size by default). reference/partdown-2/imports.md:7:import(alias | 
+[#021] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' s=open('tool.part').read() allp='news = nb0 + ns0 + mirror(nb0, across:x) + mirror(ns0, across:x)' for n,e in dict(
+[#022] chat: Each pocket blends fine alone at both the original and new sizes, so the failure comes from the mirrored copies or the combination. Testing those:
+[#023] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' s=open('tool.part').read() a='news = nb0 + ns0 + mirror(nb0, across:x) + mirror(ns0, across:x)' import re for k,v i
+[#023]   <- u_big_m.part True [] 90120.10471653301 26 u_bs.part True [] 138690.03721017178 46 u_big_both.part True [] 180240.2094333067 52 u_small_m.part False [{'code': 'E_MODEL', 'column': 3, 'file': 'u_small_m.part', 'line': 67, 
+[#024] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' import re s=open('u_small_m.part').read() # flipped frame, unmirrored path t=s.replace('ns0 = mirror(path(','ns0 = 
+[#025] . Read: sec_y1.png
+[#026] . Read: sec_y2.png
+[#026]   <- v_wedge.part True [] 48569.93249352107 20 v_start.part False [{'code': 'E_MODEL', 'column': 3, 'file': 'v_start.part', 'line': 66, 'message': 'invalid input: a blend on a circle whose section runs on round it under the f
+[#027] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup rm -f t_*.part u_*.part v_*.part tA.part fill.part python3 -I - <<'E' s=open('tool.part').read() s=s.replace('part "Pocket walls inwar
+[#027]   <- m_near 0 False [{'code': 'E_MODEL', 'column': 3, 'file': 'm_near.part', 'line': 44, 'message': 'entry: no edge at [145.739317171203, -7.9113104957200004, -44.1756471169]'}] None None None m_near 6 False [{'code': 'E_MODE
+[#028] chat: `m_walls` builds and is close, but at `inset=0` it's off by +115 mm³ with 28 extra faces, so something is left over. I'll locate it.
+[#029] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step _scratch/m_walls_0.step --json > _scratch/d0.json 2>/dev/null & $P inspect _scratch/model_nofil_0.step --json > _sc
+[#030] . Bash: sed -n 1,80p model_nofil.part
+[#030]   <- added_surfaces [{'area_mm2': 32.068444303194255, 'bbox_max_mm': [-80.77027411186404, 90.659462294057, 24.47772436866525], 'bbox_min_mm': [-92.1570428212512, 85.43684221610908, 20.829938145638], 'kind': 'nurbs', 'sense': 
+[#031] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' -e 's/zb-1\]/zb-6]/g' -e 's/extrude(new, 76)/extrude(new, 81)/' tool.part grep -n "zb-\|81" tool.part for i in 0 6; do for f
+[#032] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp m_walls.part model.part $P build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_sheet.png --
+[#033] . Read: after_focus.png
+[#034] . Read: after_iso.png
+[#035] . Read: after_sheet.png
+[#035]   <- <persisted-output> Output too large (43.3KB). Full output saved to: /Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-LjdUi8/f32e0035-95d5-4276-acf2-69746f1d38f8/tool-re
+[#036] partup #15: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ( $P diff input.step output.step --json > _scratch/dbase.json 2>/dev/null ) & ( $P diff output.step _scratch/candidate.step --json > _
+[#036]   <- == dbase.json {'changed_region_bbox_mm': [[-92.19494874801, 85.396562327912, 20.829938145638], [-80.74596463203, 90.659462294057, 24.576918847152]], 'delta_bbox_max_mm': [0.0, 0.0, 0.0], 'delta_bbox_min_mm': [0.0, 0.0, 0
+[#037] chat: Everything checks out, and the NURBS face is just STEP round-trip noise because the unedited baseline shows it too. Promoting the result and removing my scratch files from the working directory.
+[#038] partup #16: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mv m_near.part m_walls.part model_nofil.part f_v.part _scratch/ 2>/dev/null cp model.part model.good.part; cp tool.part _scratch/tool.
+[#039] chat: The edit is done: in all four non-circular pockets on the +X side of the bore, the walls that run along Y now sit 6 mm further into the pocket. `output.step` is a valid single solid, byte-identical to the build I checked. **Scope I chose:**
+[RESULT] success duration=562s turns=34 in=34 out=30756 partup_cmds=16 mcp_calls=0

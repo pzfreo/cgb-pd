@@ -1,0 +1,43 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; for c in audit survey info; do echo "== $c"; $P $c input.step --json | head -c 9000; done
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Bash: cat reference/CHEATSHEET.md | head -c 14000; cat reference/partdown-2/imports.md | head -c 5000
+[#004]   <- [… earlier output omitted; full output: /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-TzUUF2/7dab8f27-565a-48e4-8420-d49163d59a27/tasks/buf7ug2oo.output] thread 'main' (2
+[#004]   <- # Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#005] chat: The slow step was the serial audit/survey/info chain, so I'll run independent checks in parallel from here, starting with what that chain has already produced.
+[#006] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; sysctl -n hw.ncpu F=/private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-TzUUF2/7dab8f27-5
+[#007] . Bash: ls -la; ls -la renders; grep -n -i -A12 "place(\|on xz" reference/partdown-2/drilling.md | head -80
+[#007]   <- 18 $P inspect input.step --json --cylinders --cones --planes > 52.26s user 0.19s system 102% cpu 50.959 total $P render input.step --json --force -o _scratch/before_sec.png --view top z= 80.31s user 0.24s system 122% cpu
+[#008] chat: The baseline already has fatal audit defects in the threads and elsewhere. I'll try the permitted heal and the baseline build in parallel while I locate the holes.
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part ( time $P heal inpu
+[#009]   <- Exit code 1 {'bbox_max_mm': 3, 'bbox_min_mm': 3, 'centroid_mm': 3, 'command': '', 'cones': 6, 'counts': '', 'cylinders': 289, 'dimensions_mm': 3, 'errors': 0, 'file': '', 'matched_faces': '', 'name': '', 'ok': '', 'plane
+[#010] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.json')) for t in('cylinders','cones'): for c in d[t]: b=c['bbox_min_mm'];B
+[#011] . Read: sec_z.png
+[#012] partup #4: F=/Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-TzUUF2/7dab8f27-565a-48e4-8420-d49163d59a27/tool-results/bjs1s3e8h.txt grep -
+[#012]   <- 9:{'bbox_max_mm': [63.0, 87.51621039888, -24.50167386472], 'bbox_min_mm': [-63.0, 87.51621039888, -40.00167386472], 'face_count': 1, 'face_ids': [216], 'normal': [0.0, -1.0, 0.0], 'offset_mm': -87.51621039888, 'total_are
+[#013] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Three -Y wall holes removed" { // Measured from input.step: through holes in the -Y wall, axes
+[#013]   <- $P build model.good.part --json --force -o output.step > 55.01s user 0.21s system 111% cpu 49.672 total $P build model.part --json --force -o _scratch/candidate.step > 58.49s user 0.22s system 111% cpu 52.549 total {"bbo
+[#014] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; C=_scratch/candidate.step ( time $P diff input.step $C --json > _scratch/diff.json ) 2> _scratch/t_diff & ( time $P audit $C --json >
+[#014]   <- $P diff input.step $C --json > _scratch/diff.json 101.02s user 0.42s system 103% cpu 1:38.43 total $P audit output.step --json > _scratch/audit_b.json 65.40s user 0.20s system 152% cpu 43.081 total $P audit $C --json > _
+[#015] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -e 's/center:\[-xs, zc\]/center:[-45, zc]/;s/center:\[0, zc\]/center:[-60, zc]/;s/center:\[xs, zc\]/center:[45, zc]/;s/d_mid = 12/
+[#016] . Read: after_sheet.png
+[#017] . Read: before_back.png
+[#018] . Read: after_back.png
+[#019] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; C=_scratch/candidate.step r(){ $P render $1 --json --force -o _scratch/$2.png "${@:3}" > _scratch/$2.json 2>&1; } r input.step b_shee
+[#020] . Bash: python3 -I - <<'E' import json b,c=[json.load(open('_scratch/sl_%s.json'%x))['slices'] for x in 'bc'] print(len(b),b[0]) for x,y in zip(b,c)
+[#021] . Read: b_sheet.png
+[#022] . Read: b_x.png
+[#023] . Read: c_x.png
+[#024] . Read: c_z.png
+[#025] . Read: c_hole.png
+[#026] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mk(){ printf 'partdown 2\npart "diag" {\n stock = import("_scratch/candidate.step")\n trim = cut(%s)\n}\n' "$2" > $1.part; } mk diag_l
+[#026]   <- diag_low False None None [{'code': 'E_MODEL', 'column': 3, 'file': 'diag_low.part', 'line': 3, 'message': 'expected sibling STEP file'}] diag_low FileNotFoundError(2, 'No such file or directory') {"command":"build","erro
+[#027] chat: The import has to sit next to the `.part` file, so I'll move the diagnostics into `_scratch/`.
+[#028] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup rm -f diag_low.part diag_right.part; mv control.part _scratch/; cp input.step _scratch/input.step mk(){ printf 'partdown 2\npart "diag
+[#028]   <- low_b True 470134.8098246301 438 1 [] passed False True warning edge_gap 1 [[73.0, 57.607621683048, -22.00167386472], [75.0, 63.831478750866, -20.00167386472]] solid 0 has edge-to-face gap of 0.0096 mm (> 0.001 mm) low_c
+[#029] . Read: low_b.png
+[#030] . Read: low_c.png
+[#031] . Bash: cp model.part model.good.part && cp _scratch/candidate.step output.step && cmp _scratch/candidate.step output.step && ls -la output.step mod
+[#032] chat: The three holes in the −Y wall are gone, and the wall is solid and flush on both its outer and inner faces. The edited part is in `output.step`, with its source in `model.part`. **Holes removed:** all three ran straight through the 10 mm wa
+[RESULT] success duration=784s turns=29 in=28 out=13126 partup_cmds=10 mcp_calls=0
