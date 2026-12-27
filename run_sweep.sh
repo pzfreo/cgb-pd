@@ -33,6 +33,10 @@ if [[ "${1:-}" == "--one" ]]; then
         "$HERE/harness/quota_gate_claude.sh" "$fid" "$WORKROOT" >> "$WORKROOT/quota_gate.log" 2>&1
       fi
       ;;
+    gpt-*|o3*|o4*)
+      DRIVER="run_fixture_codex.sh"
+      FILTER="stream_filter_codex.py"
+      ;;
     *)
       DRIVER="run_fixture_agy.sh"
       FILTER="stream_filter_agy.py"
@@ -113,6 +117,17 @@ case "$MODEL_CLEAN" in
     }
     DRIVER_VERSION="$("$CLAUDE_BIN" --version 2>/dev/null | head -n1 | tr -d '\r' || echo unknown)"
     CREDENTIAL_SOURCE="$([[ "${CGB_CLAUDE_USE_API_KEY:-0}" == "1" ]] && echo "anthropic-api-key" || echo "claude-subscription")"
+    ;;
+  gpt-*|o3*|o4*)
+    AGENT_DRIVER="codex-cli"
+    AGENT_MODE="single-turn-codex-exec"
+    case "$MODEL_CLEAN" in
+      *:*) REASONING_EFFORT="${MODEL_CLEAN##*:}"; MODEL_ID="${MODEL_CLEAN%%:*}" ;;
+    esac
+    MODEL_PASS="$MODEL_CLEAN"
+    command -v codex >/dev/null || { echo "ERROR: 'codex' CLI not found on PATH" >&2; exit 1; }
+    DRIVER_VERSION="$(codex --version 2>/dev/null | head -n1 | tr -d '\r' || echo unknown)"
+    CREDENTIAL_SOURCE="codex-login"
     ;;
   *)
     AGENT_DRIVER="antigravity-cli"

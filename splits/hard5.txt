@@ -1,0 +1,13 @@
+# 5 difficult fixtures (2 generation + 3 editing) for 2-agent + blind reviewer A/B
+# Generation:
+#   148 (complex cast gear housing; blind-vs-through topology challenge)
+#   150 (machined plate with blind recesses; topology challenge)
+# Editing:
+#   201 (four non-circular pocket walls inward by 6mm)
+#   218 (remove outer-diameter fillet on +Z central boss)
+#   225 (shorten round-top cylindrical bosses by 5mm)
+148
+150
+201
+218
+225

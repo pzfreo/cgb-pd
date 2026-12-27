@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""Blind 2-candidate reviewer & targeted fixer for cgb-pd sweeps.
+
+Takes two independent sweep result directories (run_a, run_b) over a shared
+fixture list, anonymizes them as Candidate A and Candidate B (deterministically
+or randomly swappable, never exposing model or run names to the reviewer),
+pre-computes partup info/audit/diff + sheet/bottom renders, and runs a fresh
+isolated Claude Code reviewer (zero MCP, zero plugins) that picks A, picks B,
+or produces a verified pure-Partdown FIX.
+
+Usage:
+  python3 tools/blind_review.py <fixtures_file> <run_a_dir> <run_b_dir> <out_run_name> \
+      [--reviewer-model claude-opus-5-6:high] [--jobs 3] [--partup .partup/bin/partup]
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _run_json(cmd: list[str], cwd: Path | None = None, timeout: int = 180) -> dict:
+    try:
+        out = subprocess.check_output(cmd, cwd=cwd, text=True, stderr=subprocess.PIPE, timeout=timeout)
+        return json.loads(out)
+    except Exception as e:
+        return {"error": str(e)}
+
+
+def _compact_audit(aud: dict) -> dict:
+    if "error" in aud and "command" not in aud:
+        return aud
+    warns = aud.get("warnings") or []
+    errs = aud.get("errors") or []
+    return {
+        "ok": aud.get("ok"),
+        "passed": aud.get("passed"),
+        "solid_valid": aud.get("solid_valid"),
+        "solids": aud.get("solids"),
+        "faces": aud.get("faces"),
+        "topology": aud.get("topology"),
+        "error_count": len(errs),
+        "errors": [e.get("message") or e.get("code") for e in errs[:8]],
+        "warning_count": len(warns),
+        "warnings": [w.get("code") for w in warns[:12]],
+    }
+
+
+def _compact_diff(d: dict) -> dict:
+    if "error" in d and "command" not in d:
+        return d
+    return {
+        "ok": d.get("ok"),
+        "unchanged": d.get("unchanged"),
+        "delta_volume_mm3": d.get("delta_volume_mm3"),
+        "delta_faces": d.get("delta_faces"),
+        "delta_solids": d.get("delta_solids"),
+        "delta_bbox_min_mm": d.get("delta_bbox_min_mm"),
+        "delta_bbox_max_mm": d.get("delta_bbox_max_mm"),
+        "changed_region_bbox_mm": d.get("changed_region_bbox_mm"),
+        "top_analysis": (d.get("analysis") or [])[:6],
+    }
+
+
+def _find_claude() -> Path:
+    p = shutil.which("claude")
+    if p:
+        return Path(p)
+    home_p = Path.home() / ".local" / "bin" / "claude"
+    if home_p.is_file() and os.access(home_p, os.X_OK):
+        return home_p
+    raise RuntimeError("claude binary not found on PATH or ~/.local/bin/claude")
+
+
+def review_one(
+    fid: str,
+    run_a: Path,
+    run_b: Path,
+    out_run: str,
+    reviewer_model: str,
+    partup_bin: Path,
+) -> dict:
+    work_root = REPO_ROOT / "work" / out_run
+    res_dir = REPO_ROOT / "results" / out_run / fid
+    log_dir = REPO_ROOT / "logs" / out_run
+    in_dir = work_root / f"{fid}_in"
+    real_work = work_root / f"{fid}_run"
+    for d in (work_root, res_dir, log_dir, real_work):
+        d.mkdir(parents=True, exist_ok=True)
+
+    # Fetch original public fixture inputs (or reuse if already present in run_a work)
+    existing_in = REPO_ROOT / "work" / run_a.name / f"{fid}_in"
+    if existing_in.is_dir():
+        if in_dir.exists():
+            shutil.rmtree(in_dir)
+        shutil.copytree(existing_in, in_dir)
+    else:
+        subprocess.run(
+            ["uv", "run", "--with", "huggingface_hub", "python",
+             str(REPO_ROOT / "harness" / "fetch_fixture.py"), fid, str(in_dir)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+
+    # Alternate A/B slot parity by fixture id to avoid positional bias
+    swapped = (int(fid) % 2 == 1)
+    src_slot_a = run_b / fid if swapped else run_a / fid
+    src_slot_b = run_a / fid if swapped else run_b / fid
+    slot_map = {
+        "A": run_b.name if swapped else run_a.name,
+        "B": run_a.name if swapped else run_b.name,
+    }
+
+    tmp_work = Path(tempfile.mkdtemp(prefix=f"cgb_pd_review_{fid}_"))
+    try:
+        # Copy reference docs and original fixture inputs
+        if (REPO_ROOT / "reference").is_dir():
+            shutil.copytree(REPO_ROOT / "reference", tmp_work / "reference")
+        for p in in_dir.iterdir():
+            dst_p = tmp_work / p.name
+            if p.is_dir():
+                shutil.copytree(p, dst_p)
+            else:
+                shutil.copy2(p, dst_p)
+
+        # Stage anonymous candidates
+        for label, src_dir in (("cand_a", src_slot_a), ("cand_b", src_slot_b)):
+            cdir = tmp_work / label
+            cdir.mkdir()
+            for fname in ("output.step", "model.part"):
+                if (src_dir / fname).exists():
+                    shutil.copy2(src_dir / fname, cdir / fname)
+
+        is_edit = (tmp_work / "edit_description.txt").exists()
+        task_type = "editing" if is_edit else "generation"
+
+        # Pre-compute renders and geometric bundle
+        bundle: dict = {"fixture": fid, "task_type": task_type, "candidates": {}}
+        for label in ("cand_a", "cand_b"):
+            step = tmp_work / label / "output.step"
+            if not step.exists():
+                bundle["candidates"][label] = {"present": False}
+                continue
+            info = _run_json([str(partup_bin), "info", str(step), "--json"])
+            audit = _compact_audit(_run_json([str(partup_bin), "audit", str(step), "--json"]))
+            # Render sheet + bottom views for visual inspection
+            subprocess.run(
+                [str(partup_bin), "render", str(step), "--json", "--force",
+                 "-o", str(tmp_work / f"{label}_sheet.png"), "--view", "sheet"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+            )
+            subprocess.run(
+                [str(partup_bin), "render", str(step), "--json", "--force",
+                 "-o", str(tmp_work / f"{label}_bottom.png"), "--view", "bottom"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+            )
+            cinfo = {
+                "present": True,
+                "dimensions_mm": info.get("dimensions_mm"),
+                "bbox_min_mm": info.get("bbox_min_mm"),
+                "bbox_max_mm": info.get("bbox_max_mm"),
+                "volume_mm3": info.get("volume_mm3"),
+                "faces": info.get("faces"),
+                "solids": info.get("solids"),
+                "topology": info.get("topology"),
+                "audit": audit,
+            }
+            if is_edit and (tmp_work / "input.step").exists():
+                cinfo["diff_from_input"] = _compact_diff(
+                    _run_json([str(partup_bin), "diff", str(tmp_work / "input.step"), str(step), "--json"])
+                )
+            bundle["candidates"][label] = cinfo
+
+        if (tmp_work / "cand_a/output.step").exists() and (tmp_work / "cand_b/output.step").exists():
+            bundle["diff_a_vs_b"] = _compact_diff(
+                _run_json([
+                    str(partup_bin), "diff",
+                    str(tmp_work / "cand_a/output.step"),
+                    str(tmp_work / "cand_b/output.step"),
+                    "--json",
+                ])
+            )
+
+        (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, indent=2) + "\n")
+        (tmp_work / "mcp_config.json").write_text('{"mcpServers":{}}\n')
+
+        # Build reviewer prompt
+        tmpl = (REPO_ROOT / "harness" / "prompt_reviewer.txt").read_text()
+        out_path = str(tmp_work / "output.step")
+        if is_edit:
+            edit_txt = (tmp_work / "edit_description.txt").read_text().strip()
+            task_spec = f"Requested edit to `input.step`:\n> {edit_txt}"
+            in_summary = "input.step, renders/ (iso, front, top, right), edit_description.txt"
+        else:
+            imgs = sorted(p.name for p in tmp_work.glob("input*.png"))
+            task_spec = f"Reproduce the part accurately from dimensioned drawing(s): {', '.join(imgs)}."
+            in_summary = ", ".join(imgs)
+
+        prompt_text = (
+            tmpl.replace("{TASK_TYPE}", task_type)
+            .replace("{TASK_SPEC}", task_spec)
+            .replace("{INPUT_SUMMARY}", in_summary)
+            .replace("{OUTPUT}", out_path)
+            .replace("{PARTUP}", str(partup_bin))
+        )
+        full_prompt = (
+            f"Workspace: {tmp_work}. Use Read to inspect PNGs, model.part files, and review_bundle.json; "
+            f"Write/Edit to write model.part and decision.json; Bash to copy files or run {partup_bin}.\n\n"
+            + prompt_text
+        )
+
+        # Invoke Claude Code reviewer (strict zero-MCP, zero-plugin isolation)
+        claude_bin = _find_claude()
+        model_id = reviewer_model
+        effort_args: list[str] = []
+        if ":" in reviewer_model:
+            model_id, eff = reviewer_model.split(":", 1)
+            effort_args = ["--effort", eff]
+
+        env = os.environ.copy()
+        if env.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
+            env.pop("ANTHROPIC_API_KEY", None)
+        env["PATH"] = f"{partup_bin.parent}:{env.get('PATH', '')}"
+
+        stream_path = tmp_work / "stream.jsonl"
+        stderr_path = tmp_work / "claude.stderr"
+        cmd = [
+            str(claude_bin),
+            "-p", full_prompt,
+            "--model", model_id,
+            *effort_args,
+            "--permission-mode", "bypassPermissions",
+            "--setting-sources", "",
+            "--strict-mcp-config",
+            "--mcp-config", str(tmp_work / "mcp_config.json"),
+            "--output-format", "stream-json",
+            "--verbose",
+        ]
+        print(f"[{fid}] blind review start (slot A={slot_map['A']}, slot B={slot_map['B']})", flush=True)
+        with open(stream_path, "wb") as fout, open(stderr_path, "wb") as ferr:
+            proc = subprocess.run(cmd, cwd=tmp_work, env=env, stdout=fout, stderr=fer, timeout=1800)
+
+        # Filter reviewer log cleanly
+        subprocess.run(
+            ["python3", str(REPO_ROOT / "harness" / "stream_filter_claude.py"), str(tmp_work)],
+            stdin=open(stream_path, "rb"),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if (tmp_work / "filtered.log").exists():
+            shutil.copy2(tmp_work / "filtered.log", log_dir / f"{fid}.log")
+
+        # Read decision & copy final artifacts
+        decision = {"decision": "UNKNOWN", "reason": "", "flaws_a": [], "flaws_b": []}
+        if (tmp_work / "decision.json").exists():
+            try:
+                decision = json.loads((tmp_work / "decision.json").read_text())
+            except Exception as e:
+                decision["parse_error"] = str(e)
+
+        # Map anonymous decision back to actual source run
+        dec_code = str(decision.get("decision", "UNKNOWN")).strip().upper()
+        if dec_code == "PICK_A":
+            chosen_source = slot_map["A"]
+        elif dec_code == "PICK_B":
+            chosen_source = slot_map["B"]
+        elif dec_code == "FIX":
+            chosen_source = "REVIEWER_FIX"
+        else:
+            chosen_source = "UNKNOWN"
+
+        decision["slot_map"] = slot_map
+        decision["chosen_source"] = chosen_source
+        decision["claude_exit"] = proc.returncode
+
+        for fname in ("output.step", "model.part"):
+            if (tmp_work / fname).exists():
+                shutil.copy2(tmp_work / fname, res_dir / fname)
+        (res_dir / "decision.json").write_text(json.dumps(decision, indent=2) + "\n")
+
+        # Mirror work dir (without reference/)
+        shutil.rmtree(tmp_work / "reference", ignore_errors=True)
+        shutil.rmtree(tmp_work / "_scratch", ignore_errors=True)
+        for p in tmp_work.iterdir():
+            dst = real_work / p.name
+            if dst.exists():
+                if dst.is_dir():
+                    shutil.rmtree(dst)
+                else:
+                    dst.unlink()
+            if p.is_dir():
+                shutil.copytree(p, dst)
+            else:
+                shutil.copy2(p, dst)
+
+        out_ok = (res_dir / "output.step").exists() and (res_dir / "output.step").stat().st_size > 0
+        print(
+            f"[{fid}] DONE decision={dec_code} -> {chosen_source} "
+            f"(output={'OK' if out_ok else 'MISSING'})",
+            flush=True,
+        )
+        return {"fixture": fid, "ok": out_ok, **decision}
+    finally:
+        shutil.rmtree(tmp_work, ignore_errors=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("fixtures_file", type=Path)
+    ap.add_argument("run_a", type=Path, help="First candidate results/<run> directory")
+    ap.add_argument("run_b", type=Path, help="Second candidate results/<run> directory")
+    ap.add_argument("out_run", help="Output run name under results/ and logs/")
+    ap.add_argument("--reviewer-model", default="claude-opus-5-6:high")
+    ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--partup", type=Path, default=REPO_ROOT / ".partup/bin/partup")
+    args = ap.parse_args()
+
+    fids = []
+    for line in args.fixtures_file.read_text().splitlines():
+        tok = line.split("#", 1)[0].strip()
+        if tok.isdigit():
+            fids.append(tok)
+    if not fids:
+        print("ERROR: no fixture IDs", file=sys.stderr)
+        return 2
+
+    partup_bin = args.partup.resolve()
+    out_dir = REPO_ROOT / "results" / args.out_run
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    summary = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
+        futs = [
+            ex.submit(review_one, fid, args.run_a, args.run_b, args.out_run, args.reviewer_model, partup_bin)
+            for fid in fids
+        ]
+        for fut in concurrent.futures.as_completed(futs):
+            summary.append(fut.result())
+
+    summary.sort(key=lambda r: int(r["fixture"]))
+
+    # Stamp truthful review provenance
+    meta_a = json.loads((args.run_a / "run_meta.json").read_text()) if (args.run_a / "run_meta.json").exists() else {}
+    meta_b = json.loads((args.run_b / "run_meta.json").read_text()) if (args.run_b / "run_meta.json").exists() else {}
+    git_commit = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
+    git_dirty = bool(subprocess.check_output(["git", "-C", str(REPO_ROOT), "status", "--porcelain"], text=True).strip())
+
+    run_meta = {
+        "run": args.out_run,
+        "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "task_family": "mixed" if any(int(f) < 200 for f in fids) and any(int(f) >= 200 for f in fids) else ("editing" if all(int(f) >= 200 for f in fids) else "generation"),
+        "model": args.reviewer_model.split(":")[0],
+        "reasoning_effort": args.reviewer_model.split(":")[1] if ":" in args.reviewer_model else "model-default",
+        "agent_driver": "claude-code",
+        "agent_mode": "2-agent-blind-reviewer",
+        "cad_stack": "partdown-partup",
+        "partup_version": meta_a.get("partup_version", "unknown"),
+        "partup_git_commit": meta_a.get("partup_git_commit", "unknown"),
+        "partup_binary_sha256": meta_a.get("partup_binary_sha256", "unknown"),
+        "git_commit": git_commit,
+        "git_dirty": git_dirty,
+        "fixture_list": str(args.fixtures_file),
+        "fixtures": fids,
+        "blind_review": {
+            "candidate_run_a": {"run": args.run_a.name, "model": meta_a.get("model"), "effort": meta_a.get("reasoning_effort")},
+            "candidate_run_b": {"run": args.run_b.name, "model": meta_b.get("model"), "effort": meta_b.get("reasoning_effort")},
+            "reviewer_model": args.reviewer_model,
+            "decisions": {r["fixture"]: {"decision": r.get("decision"), "chosen_source": r.get("chosen_source")} for r in summary},
+        },
+    }
+    (out_dir / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n")
+    (out_dir / "review_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(f"\nBlind review complete -> {out_dir}")
+    for r in summary:
+        print(f"  [{r['fixture']}] {r.get('decision'):<6s} -> {r.get('chosen_source'):<28s} | {str(r.get('reason',''))[:110]}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
