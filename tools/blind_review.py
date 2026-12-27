@@ -255,7 +255,7 @@ def review_one(
         ]
         print(f"[{fid}] blind review start (slot A={slot_map['A']}, slot B={slot_map['B']})", flush=True)
         with open(stream_path, "wb") as fout, open(stderr_path, "wb") as ferr:
-            proc = subprocess.run(cmd, cwd=tmp_work, env=env, stdout=fout, stderr=fer, timeout=1800)
+            proc = subprocess.run(cmd, cwd=tmp_work, env=env, stdout=fout, stderr=ferr, timeout=1800)
 
         # Filter reviewer log cleanly
         subprocess.run(
