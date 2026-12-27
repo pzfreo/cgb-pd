@@ -1,0 +1,131 @@
+[T1 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/edit_description.txt
+[T1 #003] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #004] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #005] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #006] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #007] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/reference/CHEATSHEET
+[T1 #008] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/reference/partdown-2
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/reference/partdown-2
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/reference/partdown-2
+[T1 #013] . write_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/a788b019-090f-4f78-9b72-beba00d9e9df/implementati
+[T1 #013] RESULT SUCCESS turns=1 in=47435 out=16652 thinking=10536 partup_cmds=0 mcp_calls=0
+[T2 #000] session model=gemini-4-neon-xhigh mode=always-proceed
+[T2 #018] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect and audit input.step"},{"status":"pending","title
+[T2 #019] partup #1: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup info input.step --json > _scratch/info.json && /Users/paul/repos/cgb-pd/.pa
+[T2 #019]   <- Duration: 2m10s Command exited with code 0.  Command output: warning: STEP import healed 1 entity/entities -rw-r--r--@ 1 paul  staff   4.3K 27 Dec 07:45 _scratch/audit.json -rw-r--r--@ 1 paul  staff
+[T2 #020] partup #2: mkdir -p _scratch && /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step --json --force -o _scratch/before_bottom.png --view botto
+[T2 #021] chat: Running `partup` inspection (`info`, `audit`, `survey`, `inspect`) and rendering the underside/occluded views (`bottom`, `iso-bottom`, `left`, `back`) of `input.step`. Waiting for both background tasks to complete.
+[T2 #024] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part"}
+[T2 #025] . run_command: python3 -c ' import json with open("_scratch/inspect.json") as f:     d = json.load(f) print("KEYS:", list(d.k
+[T2 #026] . run_command: python3 -c ' import json with open("_scratch/inspect.json") as f:     d = json.load(f) for i, c in enumerate(d
+[T2 #027] . run_command: python3 -c ' import json with open("_scratch/survey.json") as f:     s = json.load(f) print("SURVEY KEYS:", li
+[T2 #027]   <- Command exited with code 0.  Command output: SURVEY KEYS: ['command', 'errors', 'face_accounting', 'faces', 'features', 'file', 'name', 'ok', 'pmi', 'repeated_features', 'schema_version', 'solids', 'w
+[T2 #031] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #032] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #033] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #034] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #035] partup #3: cp model.part model.good.part && /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o "/var/folders/nc/sgtnd9hs0yj
+[T2 #036] . run_command: python3 -c ' import json with open("_scratch/inspect.json") as f:     d = json.load(f) print("=== ALL Z-NORMAL
+[T2 #036]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T2 #038] . run_command: python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     d = json.load(f)  print("==
+[T2 #040] . run_command: python3 - << 'EOF' import json  with open("_scratch/inspect.json") as f:     d = json.load(f)  print("COUNTS:"
+[T2 #042] . read_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/a788b019-090f-4f78-9b72-beba00d9e9df/.system_gene
+[T2 #043] . run_command: python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     d = json.load(f)  # Exact 4
+[T2 #046] . run_command: python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     d = json.load(f)  p26 = d["
+[T2 #048] . run_command: python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     d = json.load(f)  p26 = d["
+[T2 #049] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step --json --force -o _scratch/before_clip_x.png --view iso-bottom --clip +x=-150 
+[T2 #049]   <- Duration: 33s Command exited with code 1.  Command output: {"command":"render","errors":[{"code":"E_RENDER","column":null,"file":"input.step","line":null,"message":"no visible faces"}],"file":"input.s
+[T2 #053] . run_command: python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     d = json.load(f)  # Exact f
+[T2 #055] . update_steps: {"steps":[{"status":"done","title":"Inspect and audit input.step"},{"status":"done","title":"Bank cl
+[T2 #056] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part"}
+[T2 #057] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_shee
+[T2 #057]   <- Duration: 33s Command exited with code 0.  Command output: BUILD_EXIT=1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":37,"message":"block_ext: invalid result: t
+[T2 #058] chat: Authored [model.part](file:///var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part) to extend the `50 × 130 mm` (`R=5` vertical corners) rectangular block from height `30 mm` (`z = -45.575`) to `40 mm` (`z = -55.
+[T2 #061] . run_command: python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     d = json.load(f)  p26 = d["
+[T2 #061]   <- Command exited with code 0.  Command output: Error point in block frame: du = -25.000000225, dv = 41.397282545, z = -38.159414000 Error point in model.part frame: du_ex = -25.000000225, dv_ex = 41.39
+[T2 #063] . run_command: python3 - << 'EOF' import json, math  pt = (-86.411782, 217.775228, -38.159414)  with open("_scratch/inspect.j
+[T2 #063]   <- Command exited with code 0.  Command output: Dist from error pt to C287 axis = 27.697888 mm (C287 R = 25.0)  === SURVEY FEATURES NEAR (-86.41, 217.78, -38.16) ===  P45 faces=[998, 999] area=817.93
+[T2 #065] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup render --help; echo "---"; /Users/paul/repos/cgb-pd/.partup/bin/partup inspect input.step --json
+[T2 #066] chat: Waiting for `partup inspect --near -86.411782,217.775228,-38.159414` (`task-65`) to finish so we can confirm the exact blend geometry at the failed boolean edge.
+[T2 #069] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part"}
+[T2 #070] partup #7: /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step --json --force -o _scratch/before_block_zoom.png --view iso-bottom --clip -x=-
+[T2 #071] partup #8: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_shee
+[T2 #071]   <- Duration: 34s Command exited with code 0.  Command output: BUILD_EXIT=1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":38,"message":"block_ext: invalid result: t
+[T2 #072] chat: The previous build hit a non-manifold edge at `(-86.41, 217.78, -38.16)`, where `block_ext`'s `-u` wall overlapped `P45` right across the tangent concave B-spline fillet joining cylinder `C287` (`R=25`) to `P45`.  Updated [model.part](file:
+[T2 #074] chat: Waiting for the zoomed clipped renders (`task-70`) to finish so we can visually examine the `C287`/block junction at `z ∈ [-45.575, -40.575]` before selecting the cleanest non-grazing construction.
+[T2 #077] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #078] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #080] . run_command: python3 - << 'EOF' import math  cx = -85.459787983147 cy = 169.424129556285 u = [math.sqrt(3)/2, -0.5] v = [0.
+[T2 #082] . edit_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part"}
+[T2 #083] partup #9: /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_shee
+[T2 #083]   <- Duration: 36s Command exited with code 0.  Command output: BUILD_EXIT=1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":39,"message":"block_ext: invalid result: t
+[T2 #084] chat: The zoomed renders (`before_block_zoom.png`, `before_block_bot.png`) confirm that the concave B-spline fillet joining cylinder `C287` (`R=25`) to the `-u` wall `P45` wraps continuously down across the `z = -40.575` fillet seam into the old 
+[T2 #087] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_scratch/t1.part"}
+[T2 #088] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_scratch/t2.part"}
+[T2 #089] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_scratch/t3.part"}
+[T2 #090] partup #10: /Users/paul/repos/cgb-pd/.partup/bin/partup check _scratch/t1.part --json
+[T2 #090]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/t1.part","line":7,"message":"expected sibling STEP file"}],"file":"_scratch/t1.p
+[T2 #091] partup #11: /Users/paul/repos/cgb-pd/.partup/bin/partup check _scratch/t2.part --json
+[T2 #091]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/t2.part","line":8,"message":"expected sibling STEP file"}],"file":"_scratch/t2.p
+[T2 #092] partup #12: /Users/paul/repos/cgb-pd/.partup/bin/partup check _scratch/t3.part --json
+[T2 #092]   <- Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/t3.part","line":7,"message":"expected sibling STEP file"}],"file":"_scratch/t3.p
+[T2 #094] partup #13: rm -f _scratch/t*.part && /Users/paul/repos/cgb-pd/.partup/bin/partup check --help
+[T2 #096] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part"}
+[T2 #097] partup #14: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json --set overlap=9.0 --set u_out=0.0
+[T2 #097]   <- Duration: 39s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":36,"message":"block_ext: invalid result: the 3 faces rou
+[T2 #098] partup #15: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json --set overlap=1.0 --set u_out=0.0
+[T2 #098]   <- Duration: 39s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":36,"message":"block_ext: invalid result: the 3 faces rou
+[T2 #099] partup #16: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json --set overlap=5.0 --set u_out=0.05
+[T2 #099]   <- Duration: 39s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":36,"message":"block_ext: invalid result: the edge throug
+[T2 #100] partup #17: /Users/paul/repos/cgb-pd/.partup/bin/partup check model.part --json --set overlap=1.0 --set u_out=0.05
+[T2 #100]   <- Duration: 39s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":36,"message":"block_ext: invalid result: the edge throug
+[T2 #101] chat: Testing four `(overlap, u_out)` combinations in parallel via `partup check --set` (`task-97`..`task-100`) to find the cleanest manifold boolean fusion with the `C287`/block junction.
+[T2 #108] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_t1.part"}
+[T2 #109] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_t2.part"}
+[T2 #110] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_t3.part"}
+[T2 #111] partup #18: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t1.part --json
+[T2 #112] partup #19: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t2.part --json
+[T2 #113] partup #20: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --json
+[T2 #114] chat: Testing three clean structural variants in parallel (`_t1.part`: excluding `-u` strip `u < -20`; `_t2.part`: internal anchor + `50 × 130` from `z_old`; `_t3.part`: notched upper skirt clearing the `C287` B-spline zone + full `50 × 130` lowe
+[T2 #116] chat: `_t2.part` (`task-112`) passed cleanly (`ok: true`, `solids: 1`, `dimensions_mm[2] = 110.0 mm`, `errors: []`). Waiting for `_t1.part` (`task-111`) and `_t3.part` (`task-113`) to complete.
+[T2 #118] chat: `_t1.part` (`task-111`) also passed cleanly (`ok: true`, `solids: 1`, `faces: 1204`, `errors: []`), confirming the `+u`, `+v`, `-v` walls and rib junction fuse cleanly at exact coplanarity. Waiting for `_t3.part` (`task-113`) to finish.
+[T2 #121] . run_command: rm -f _t1.part _t2.part && python3 - << 'EOF' import json, math  with open("_scratch/inspect.json") as f:     
+[T2 #123] partup #21: /Users/paul/repos/cgb-pd/.partup/bin/partup build _t3.part --json --force -o _scratch/cand_t3.step --verify --render _scratch/after_t3_sheet
+[T2 #124] chat: `_t3.part` passed `partup check` cleanly (`ok: true`, `solids: 1`, `faces: 1200`, `dimensions_mm[2] = 110.0 mm`, `delta_volume = +64,368.6 mm³` vs `+64,785.4 mm³` pure prism). Now building, verifying, diffing, and rendering zoomed views (`t
+[T2 #127] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/_t3.part"}
+[T2 #128] partup #22: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=0.5
+[T2 #128]   <- Duration: 48s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_t3.part","line":28,"message":"low: invalid result: the edge through (-104.
+[T2 #129] partup #23: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=1.5
+[T2 #129]   <- Duration: 48s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_t3.part","line":28,"message":"low: invalid result: the edge through (-100.
+[T2 #130] partup #24: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=3.0
+[T2 #130]   <- Duration: 48s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_t3.part","line":28,"message":"low: invalid result: the edge through (-102.
+[T2 #131] partup #25: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=4.5
+[T2 #131]   <- Duration: 48s Command exited with code 1.  Command output: {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"_t3.part","line":28,"message":"low: invalid result: the edge through (-103.
+[T2 #132] chat: `build --verify` on `_t3.part` caught a tangent kiss (`self_intersection`) at `(-101.16, 192.23, -45.575)` where `low`'s top plane (`z = z_old`) grazed the bottom generator of `C287` (`R=25`, `z_min = -45.575`) with zero overlap.  Running f
+[T2 #139] partup #26: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=-0.05
+[T2 #140] partup #27: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=-0.2
+[T2 #141] partup #28: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=-0.5
+[T2 #142] partup #29: /Users/paul/repos/cgb-pd/.partup/bin/partup check _t3.part --audit --json --set z_low_ov=-0.2 --set notch_w=66 --set notch_y=-8
+[T2 #143] chat: Positive `z_low_ov` values (`0.5`–`4.5 mm`) all intersected the same non-analytic `C287` B-spline blend face (`(-121.29, 163.51, -36.60)`). Testing tiny sub-millimeter negative clearances (`z_low_ov = -0.05, -0.2, -0.5 mm`, plus a tightened
+[T2 #150] . update_steps: {"steps":[{"status":"done","title":"Inspect and audit input.step"},{"status":"done","title":"Bank cl
+[T2 #151] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part"}
+[T2 #152] partup #30: rm -f _t3.part && ls -la output.step; /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json --force -o _scratch/candidate.step
+[T2 #152]   <- Duration: 3m29s Command exited with code 0.  Command output: ls: output.step: No such file or directory {"bbox_max_mm":[565.35031819291,471.95810124245,54.425098423431],"bbox_min_mm":[-565.3503181929
+[T2 #153] chat: Updated [model.part](file:///var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.HYVJV7/model.part) with the verified two-stage `upper_skirt` + `lower_block` (`0.1 mm` clearance below `C287`'s bottom tangent, tightened notch clea
+[T2 #156] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #157] . run_command: python3 - << 'EOF' import json with open("_scratch/diff_cand.json") as f:     d = json.load(f) for k in ["ok",
+[T2 #158] partup #31: /Users/paul/repos/cgb-pd/.partup/bin/partup render _scratch/candidate.step --json --force -o _scratch/after_bottom.png --view bottom && /Use
+[T2 #160] . run_command: python3 - << 'EOF' import json with open("_scratch/diff_cand.json") as f:     d = json.load(f)  print("=== ANA
+[T2 #161] chat: `partup build`, round-trip `partup audit`, and `partup diff` all succeeded cleanly on `_scratch/candidate.step`: - `solids: 1` (`delta_solids: 0`), `solid_valid: true`, `faces: 1200` (`+3`), zero new audit errors/warnings beyond the 9 pre-e
+[T2 #164] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #165] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #166] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #167] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #168] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #169] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T2 #171] . update_steps: {"steps":[{"status":"done","title":"Inspect and audit input.step"},{"status":"done","title":"Bank cl
+[T2 #172] partup #32: cp model.part model.good.part && cp _scratch/candidate.step "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.HYVJV7/output.
+[T2 #172]   <- Duration: 11s Command exited with code 0.  Command output: -rw-r--r--@ 1 paul  staff   9.0M 27 Dec 08:13 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.HYVJV7/output.step -rw-r--r--
+[T2 #176] . update_steps: {"steps":[{"status":"done","title":"Inspect and audit input.step"},{"status":"done","title":"Bank cl
+[T2 #176] RESULT SUCCESS turns=2 in=325235 out=124067 thinking=88178 partup_cmds=32 mcp_calls=0
