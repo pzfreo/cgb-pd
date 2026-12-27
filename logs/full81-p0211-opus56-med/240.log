@@ -1,0 +1,31 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls . renders reference; $P audit input.step --json | head -c 3000; echo; $P survey input.step --json | head -c 120
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md reference/partdown-2/imports.md | head -c 28000
+[#006]   <- .: _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl reference: CHEATSHEET.md partdown-2 partdown-3 PROVENANCE.
+[#006]   <- # Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you n
+[#007] chat: The likely target is the block protruding at -X (x≈-52.3). I'll check it from the left and measure its faces.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part $P render input
+[#008]   <- {"audit":{"faces":1003,"min_wall":{"faces":[252,251],"method":"inward_raycast","min_thickness_mm":0.4017727447107749,"points_mm":[[-30.926459181590303,-31.812714921366787,-2.8265599242645716],[-31.313065080279195,-31.846
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --near -48,19.237,-4.297 --radius 13 > _scratch/near.json 2>_scratch/near.err python3 - <<'E' import json
+[#010] . Read: left.png
+[#011] . Read: back.png
+[#012] . Read: sec.png
+[#012]   <- dict_keys(['bbox_max_mm', 'bbox_min_mm', 'centroid_mm', 'command', 'cones', 'counts', 'cylinders', 'dimensions_mm', 'errors', 'file', 'matched_faces', 'name', 'ok', 'planes', 'solids', 'tori', 'total_faces', 'volume_mm3'
+[#013] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -n -i -A6 draft reference/partdown-2/features.md | head -50 gen(){ # overlap start, trim? cat > $1 <<E partdown 2 part "Extended 
+[#013]   <- 7:extrude(sketch, [height:] length [, from: length] [, down: bool | both: bool] [, draft: angle]) 8-cut(sketch [, depth: length] [, from: length] [, outside: bool] [, down: bool | both: bool]) 9:cut(sketch, depth: length
+[#014] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp a.part model.part $P build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_sheet.png --view s
+[#014]   <- added_surfaces 155 analysis {"aligned": true, "alignment_note": null, "differences": [{"area_mm2": 389.5574890451345, "category": "hole", "changes": {"replaced_with": "holes/27"}, "feature_new": "holes/27", "feature_old"
+[#015] . Bash: python3 - <<'E' import json for f in('base.json','cand.json'): s=open('_scratch/'+f).read(); d=json.JSONDecoder().raw_decode(s[s.index('{"')
+[#015]   <- Exit code 2 base.json False [{'bbox_mm': [[-4.7253443211657284, 36.77626853697611, 5.271881228657525], [-4.725327733327627, 36.776456566418034, 5.271971010182541]], 'code': 'E_VERIFY', 'column': None, 'edges': [], 'faces
+[#016] . Read: after_sheet.png
+[#017] . Read: a_back.png
+[#018] . Read: a_sec.png
+[#019] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup O="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.WrjuyM/output.step" $P build model.part --json --force -o "$O" > _
+[#019]   <- -rw-r--r--@ 1 paul staff 4783016 27 Dec 10:45 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.WrjuyM/output.step 1 881 [('non_manifold_mesh_edges', [-4.7253448772484905, 36.776377487748164, 5.27193483330
+[#020] . Read: after_sheet.png
+[#021] chat: I extended the square boss by 10 mm, and the result is in `output.step`. The boss is the rounded square one that sticks out on the -X side, with the Ø5 mm bore in its end. - **Boss:** the end face moved from X = -52.288 to X = -62.288. The 
+[RESULT] success duration=409s turns=20 in=18 out=7410 partup_cmds=6 mcp_calls=0

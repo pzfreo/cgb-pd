@@ -1,0 +1,47 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json | head -c 3000; $P survey input.step --json | head -c 9000; $P info
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --planes --cylinders --cones --tori | python3 -c " import json,sys d=json.load(sys.stdin) for k,v in d.i
+[#003] . Read: iso.png
+[#004] . Read: top.png
+[#005] . Read: front.png
+[#006] . Bash: cat reference/CHEATSHEET.md | head -c 14000
+[#006]   <- [… earlier output omitted; full output: /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-NfJqoj/09d056c5-c1c9-4bf6-8df2-0209e7b2af7f/tasks/bw62v9bn9.output] thread 'main' (1
+[#006]   <- bbox_max_mm 224.23840012744 177.5 123.801055877913 bbox_min_mm -225.268302631063 -177.5 -131.972046214163 centroid_mm 30.7446835693798 -32.656932191037264 -4.440267710735636 command "inspect" cones {"area_mm2": 66.200632
+[#006]   <- # Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you n
+[#007] chat: The file's bores run along **Y**, not Z as the request says. The small bore's boss ends in an annulus roughly halfway up Y, so I'll measure that region next.
+[#008] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; head -c 5500 /private/tmp/claude-501/-private-var-folders-*/*/tasks/bw62v9bn9.output | cut -c1-1500 grep -c AXIS2 input.step; $P insp
+[#008]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#009] chat: I'll run the independent steps side by side from here: the healing trial, the region measurement, the baseline build and viewing the renders.
+[#010] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; time $P heal input.step -o _scratch/healed.step --force --json > _scratch/heal.json; head -c 2500 _scratch/heal.json; python3 -c " im
+[#011] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part; cp model.part 
+[#012] . Bash: python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) for k,v in d.items(): if not isinstance(v,list): continue for x in v: if
+[#013] . Read: before_sec.png
+[#014] . Read: before_back.png
+[#014]   <- $P heal input.step -o _scratch/healed.step --force --json > _scratch/heal.jso 146.64s user 0.80s system 114% cpu 2:09.04 total {"actions":["step_heal"],"changed":true,"clean":false,"command":"heal","defects_after":{"defe
+[#014]   <- $P build model.part --json --force -o "$PWD/output.step" --verify > 101.63s user 0.58s system 104% cpu 1:37.40 total {'bbox_max_mm': [224.23840012744, 177.5, 123.801055877913], 'bbox_min_mm': [-225.268302631063, -177.5, 
+[#014]   <- cylinders 937 {'radius_mm': 3.0} concave [0.0, 1.0, 0.0] [-138.53, -34.5, -11.89, -136.31, -31.34, -8.7] [-139.3069868981, -32.918350260985, -8.996632411142] cylinders 831 {'radius_mm': 3.0} concave [0.0, 1.0, 0.0] [-138
+[#015] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup gen(){ cat > $2 <<E partdown 2 part "RaisedBoreRim" { # Smaller principal bore: axis along file Y; annular rim at y = -17.5 param rais
+[#015]   <- reference/partdown-2/drilling.md:29: plate = extrude(p,6) reference/partdown-2/drilling.md:46: plate = extrude(p,6) reference/partdown-2/drilling.md:64: plate = extrude(p,6) reference/partdown-2/drilling.md:80: plate = e
+[#016] chat: The end face is confirmed: face 1961, normal +Y, y=-17.5, area 1605.35 mm² (π(40²−33²)). The build only failed on comment syntax, so I'll look that up.
+[#017] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rniE "comment|down:true" reference | head -12; grep -rnE "extrude\(.*x[yz]\(|= *sketch|on x|sketch on" reference | head -8; sed 
+[#017]   <- Exit code 1 reference/CHEATSHEET.md:36:- **Plane normal reminder**: `xy` normal is `+Z`; `yz` normal is `+X`; **`xz` normal is `-Y`** (so `cut` on `xz` travels along `-normal = +Y` unless `down:true` / reversed). Always 
+[#018] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rnE "sketch \w+ on|sketch\w*\(" reference/partdown-2/{features,profiles,paths,surfaces}.md | head -12; sed -n 1,60p reference/pa
+[#018]   <- reference/partdown-2/features.md:33: sketch p on xz(2) { r = rect(10,6) } reference/partdown-2/features.md:35: sketch q on yz { disk = circle(r:1,center:[-2,0]) } reference/partdown-2/features.md:49: sketch p on xy { e =
+[#019] chat: The ring on its own lands exactly at Y -17.5 to -7.5, centred on the bore. Next, both versions build and diff against the original in parallel.
+[#020] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup for l in 0 1; do sed 's|^ // Smaller| stock = import("input.step")\n&|' _scratch/rim$l.part > v$l.part; done; cat v0.part time ( for l
+[#020]   <- partdown 2 part "RaisedBoreRim" { stock = import("input.step") // Smaller principal bore: axis along file Y; annular rim at y = -17.5 param raise: length = 10 param lap: length = 0 let cx = -96.51449146895 let cz = -4.77
+[#021] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step _scratch/c1.step --json > _scratch/df.json & $P audit _scratch/c1.step --json > _scratch/af.json & $P render _scrat
+[#022] . Read: after1.png
+[#022]   <- Exit code 1 {'command': 'diff', 'errors': [{'code': 'E_INPUT', 'column': None, 'file': '_scratch/c1.step', 'line': None, 'message': 'No such file or directory (os error 2)'}], 'file': 'input.step', 'ok': False, 'warnings
+[#023] . Bash: ls -la . _scratch; cat _scratch/e1; python3 -c " import json;d=json.load(open('_scratch/b1.json'));print(d['output'],d.get('errors'),d['rend
+[#023]   <- _scratch: total 29384 drwxr-xr-x@ 24 paul staff 768 27 Dec 10:30 . drwx------@ 19 paul staff 608 27 Dec 10:27 .. -rw-r--r--@ 1 paul staff 204 27 Dec 10:30 af.json -rw-r--r--@ 1 paul staff 5664 27 Dec 10:29 b0.json -rw-r-
+[#024] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp v1.part model.part time $P build model.part --json --force -o $PWD/_scratch/candidate.step | cut -c1-900; ls -l _scratch/candidate.
+[#024]   <- {"bbox_max_mm":[224.23840012744,177.5,123.801055877913],"bbox_min_mm":[-225.268302631063,-177.5,-131.972046214163],"centroid_mm":[30.280213601501597,-32.58336351007969,-4.441497996114995],"command":"build","dimensions_mm
+[#025] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup time ( $P diff input.step _scratch/healed.step --json > _scratch/ctl.json & $P diff _scratch/healed.step _scratch/candidate.step --jso
+[#026] . Read: after_back.png
+[#027] . Read: after_sheet.png
+[#027]   <- ( $P diff input.step _scratch/healed.step --json > _scratch/ctl.json & $P dif) 243.04s user 1.12s system 173% cpu 2:20.88 total ctl {'changed_region_bbox_mm': [[-197.62748969080897, -167.50248345346563, -116.7381746016],
+[#028] chat: That settles it: the unedited round trip shows the same 23 patches. With that noise removed, the only changes are the end face and the two cylinders that meet it. Promoting the verified file.
+[#029] . Bash: cp model.part model.good.part && cp _scratch/candidate.step output.step && mv v0.part v1.part vA.part vB.part _scratch/ && cmp _scratch/cand
+[#030] chat: The rim of the smaller bore is now 10 mm higher, and the edited part is in `output.step`, with its source in `model.part`. The file still fails `partup`'s validity check, because of defects that were already in `input.step`. **Axis:** in th
+[RESULT] success duration=1237s turns=25 in=26 out=9211 partup_cmds=12 mcp_calls=0

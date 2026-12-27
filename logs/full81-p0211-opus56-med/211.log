@@ -1,0 +1,38 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -40; $P audit input.step --json | head -c 3000; $P info input.step --json | head -c 3000; $P survey
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md | head -c 24000; cat reference/partdown-2/imports.md | head -c 8000
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you n
+[#007] chat: Target confirmed: the top face at z = 90.4636, a web block with four corner bosses and internal pockets. Next I'll get its exact outline and bank the baseline, running both in parallel.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part ($P build model
+[#008]   <- Exit code 1 {"audit":{"faces":560,"min_wall":{"faces":[259,548],"method":"inward_raycast","min_thickness_mm":0.26381211140542987,"points_mm":[[156.63176701615956,97.32336306001326,-21.544625815752962],[156.6648382407381,
+[#009] chat: Pockets and walls are all vertical at the top. My edge parser hit a formatting difference, so I'll check that.
+[#010] . Bash: grep -n -A2 '^ *#288 *=' input.step; grep -m3 -n ADVANCED_FACE input.step; grep -m2 EDGE_CURVE input.step; grep -m2 "=CIRCLE\|= CIRCLE" inpu
+[#011] . Read: before_top.png
+[#012] . Read: before_sec.png
+[#013] chat: The outline resolves to R10 bosses, R6 blends and R5 pocket corners. The side segments at y≈5.6–19.3 are where the rib crown fillet reaches the top face, so I need to know whether they bulge.
+[#014] . Bash: cat >> _scratch/s.py <<'E' print('=====') def desc(c,depth=0): n,a=e[c] print(' '*depth,c,n,a[:300].replace('\n','')) if n in('CIRCLE',): pr
+[#014]   <- Traceback (most recent call last): File "/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.rNXyxS/_scratch/s.py", line 35, in <module> v1,v2,c=R(a)[:3]; p,q=vp(v1),vp(v2) ~~^^^^ File "/private/var/f
+[#015] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/gen.py <<'E' import sys ov=sys.argv[1] print(f'''partdown 2 part "Raised top face" {{ // Measured top face of the web b
+[#016] partup #4: sleep 20; ls -la _scratch m*.part; ps aux | grep '[b]in/partup' ; for v in 0 0.5; do echo "== $v"; head -c 900 _scratch/b$v.json; done; sed -n '14,32p' m0.part
+[#017] . Bash: sed -n '14,24p' m0.part python3 -I - <<'E' import json def L(p): t=open(p).read(); return json.loads(t[t.index('{"'):]) def codes(d): return
+[#017]   <- outer = path([cx - 41.857864376269, cy + 40.000000000000], arc([cx - 46.100505063388, cy + 41.757359312881], center:[cx - 41.857864376269, cy + 46.000000000000], way:cw), line([cx - 48.339812008926, cy + 43.996666258418]
+[#018] . Read: a0.png
+[#019] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ($P inspect _scratch/c0.step --json > _scratch/insp0.json 2>/dev/null)& ($P render _scratch/c0.step --json --force -o _scratch/after_i
+[#020] . Read: after_iso.png
+[#021] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ($P diff output.step _scratch/c0.step --json > _scratch/dB.json 2>_scratch/dB.err)& ($P diff input.step output.step --json > _scratch/
+[#022] . Bash: cat > _scratch/ds1.py <<'E' import json,math t=open('_scratch/d0.json').read(); d=json.loads(t[t.index('{"'):]) print({k:v for k,v in d.item
+[#022]   <- {'changed_region_bbox_mm': [[-288.113518442, -76.91865900639, -24.53638554668], [281.3353274387475, 101.81301488273, 100.463614479276]], 'command': 'diff', 'delta_bbox_max_mm': [0.0, 0.0, 10.0], 'delta_bbox_min_mm': [0.0
+[#023] chat: Three of the four far NURBS/plane entries are identical-area bookkeeping. The fourth is a flange plane at z=−24.536 whose face area changed by 13.5 mm², so I'll look closer at that one.
+[#024] . Bash: cat > _scratch/r.py <<'E' import json t=open('_scratch/d0.json').read(); d=json.loads(t[t.index('{"'):]) for k in('added_surfaces','removed_
+[#025] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp m0.5.part model.part sed 's/length = 10 in/length = 20 in/' m0.5.part > m20.part ($P check m20.part --json > _scratch/k20.json 2>/d
+[#026] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I _scratch/ds.py _scratch/dB.json _scratch/dN.json | cut -c1-900 grep -v 'stock = import' m0.part > _scratch/prism.part print
+[#026]   <- == _scratch/dB.json {'changed_region_bbox_mm': [[-288.113518442, -76.91865900639, -24.53638554668], [80.71362172797214, 101.81301488273, 100.463614479276]], 'command': 'diff', 'delta_bbox_max_mm': [0.0, 0.0, 10.0], 'delt
+[#027] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "s" {\n stock = import("c0.5.step")\n t = cut(below:xy(90.463614479276))\n}\n' > _scratch/slab.part printf 'p
+[#027]   <- slab "bbox_max_mm":[80.713415640137,72.44717796762299,100.463614479276] "bbox_min_mm":[-59.28658435986205,-47.55282203237625,90.463614479276] "faces":50 "solids":1 "volume_mm3":55231.93563634084 rest "bbox_max_mm":[309.5
+[#028] chat: The top face now sits 10 mm higher, at z = 100.4636 instead of 90.4636, and nothing else on the part moved. The edited solid is in `output.step`, built from `model.part`. **What I edited:** the furthest +Z surface is the flat top of the cen
+[RESULT] success duration=621s turns=24 in=28 out=13427 partup_cmds=9 mcp_calls=0

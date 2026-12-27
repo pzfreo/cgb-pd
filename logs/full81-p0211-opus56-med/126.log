@@ -1,0 +1,62 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Read: input.png
+[#002] . Bash: cat reference/CHEATSHEET.md; ls -R . | head -40; sips -g pixelWidth -g pixelHeight input.png
+[#002]   <- # Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you n
+[#003] . Bash: c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out /tmp/c$5.png >/dev/null; } c 170 270 620 800 1; c 270 1150 620 850 2;
+[#003]   <- description: > Reproduce the geometry as accurately as possible from the drawing. input_files: - input.png input_type: text+image # Planes and solid operations A solid feature names an operation in an ordered history. St
+[#004] . Bash: cat reference/partdown-2/{profiles,drilling,export}.md reference/partdown-3/index.md
+[#005] . Read: c1.png
+[#006] . Read: c2.png
+[#007] . Read: c3.png
+[#008] . Read: c4.png
+[#009] . Read: c5.png
+[#010] . Read: c6.png
+[#011] . Bash: grep -n -A30 -i "draft\|two-distance" reference/partdown-3/index.md | head -150; grep -n -A25 -i "hole(" reference/partdown-2/drilling.md | 
+[#012] . Bash: z(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 --resampleHeightWidth $5 $6 input.png --out /tmp/z$7.png >/dev/null; sips -g pixelWid
+[#013] . Bash: z(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out /tmp/t$6.png >/dev/null; sips --resampleWidth $5 /tmp/t$6.png --out /
+[#014] chat: I've read the main dimensions off the drawing. Now I'm zooming in on the unclear spots (hole counts, bore depths, foot shape) before writing the model.
+[#015] . Read: z1.png
+[#016] . Read: z2.png
+[#017] . Read: z3.png
+[#018] . Read: z4.png
+[#019] . Read: z5.png
+[#020] . Read: z6.png
+[#021] . Read: z7.png
+[#022] partup #1: cat > model.part <<'E' partdown 2 part "Gearbox housing" { // origin: rim plane z=0, body left edge x=0, symmetric about y=0 param L: length = 780 // 860 - 2*40 param boss_out: len
+[#022]   <- {"bbox_max_mm":[779.9999999999999,340.00000000000006,40.00000000000001],"bbox_min_mm":[-1.0658141036401503e-14,-250.00000000000003,-330.00000000000006],"centroid_mm":[356.9375648942952,11.950562636794736,-155.90152343639
+[#023] partup #2: cat > gen.txt <<'E' E rm gen.txt P=/Users/paul/repos/cgb-pd/.partup/bin/partup awk '/sketch plan on xy/{exit}{print}' model.part > head.txt cat > feet.txt <<'E' // ---- mounting fe
+[#023]   <- == head.txt feet.txt {"bbox_max_mm":[707.2793164118555,340.00000000000006,40.000000000000014],"bbox_min_mm":[32.22068358814448,-340.0000000000001,-49.65014264065511],"centroid_mm":[339.56190380968974,6.702667198104657e-1
+[#024] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup (cat head.txt feet.txt; echo "}")>t.part; $P inspect t.part --json --planes --near 349,338.7,15 --radius 4 | head -c 2500; echo for r 
+[#024]   <- {"bbox_max_mm":[707.2793164118555,340.00000000000006,40.000000000000014],"bbox_min_mm":[32.22068358814448,-340.0000000000001,-49.65014264065511],"centroid_mm":[339.56190380968974,6.702667198104657e-14,-7.8460466786534315
+[#025] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > ff.txt <<'E' fv = fillet(edges(foot1.sides, foot1.sides) + edges(foot2.sides, foot2.sides), r_typ) E cat > fu.txt <<'E' fu = fil
+[#025]   <- == head.txt feet.txt ff.txt fu.txt {"bbox_max_mm":[705.3649110026477,340.0000000000001,40.00000000000001],"bbox_min_mm":[34.13508899735217,-340.0000000000001,-48.8288950792403],"centroid_mm":[339.23532486250133,-8.227095
+[#026] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > cav.txt <<'E' // ---- cavity sketch cs on xy { o = polygon([[0,-W1/2],[xa,-W1/2],[xb,-W2/2],[L,-W2/2],[L,W2/2],[xb,W2/2],[xa,W1/
+[#026]   <- 32 == head.txt feet.txt ff.txt fu.txt led.txt {"bbox_max_mm":[705.3649110026477,340.0000000000001,40.00000000000001],"bbox_min_mm":[34.13508899735217,-340.0000000000001,-48.8288950792403],"centroid_mm":[339.2270230061397
+[#027] chat: The outside is built: body, feet, bosses, base pad and nearly all fillets. The remaining snag is one fillet that fails, so I'm finding out which one and building the cavity and bores around it.
+[#028] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -n 97p t.part try(){ (cat "$@"; echo "}") > t.part; echo "== $*"; $P check t.part --json | head -c 600; echo; } sed 's/^ cv = .*//
+[#028]   <- cv = fillet(edges(cav.walls, cav.walls), r_int) == head.txt feet.txt ff.txt fu.txt led.txt body.txt bj.txt {"bbox_max_mm":[779.9999999999999,340.0000000000001,40.00000000000001],"bbox_min_mm":[-1.0658141036401503e-14,-34
+[#029] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('cav.txt').read().split('\n') s=[l for l in s if 'i = offset' not in l] i=[k for k,l in enumerate(s) if 'o = po
+[#029]   <- == head.txt feet.txt ff.txt fu.txt led.txt body.txt bj.txt boss.txt bf.txt cav.txt {"bbox_max_mm":[820.0,340.0000000000001,40.00000000000001],"bbox_min_mm":[-40.0,-340.0000000000001,-360.0000000000001],"centroid_mm":[353
+[#030] chat: Everything compiles as a single solid, 860 × 680 × 400. Next I'm building it, auditing it and looking at the renders.
+[#031] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp t.part model.part $P build model.part --json --force -o output.step --verify --render preview_sheet.png --view sheet | head -c 1500
+[#031]   <- {"audit":{"faces":463,"min_wall":{"faces":[306,261],"method":"analytic_hole_to_plane","min_thickness_mm":8.799999999999972,"points_mm":[[132.2,-74.5,-356.0],[140.99999999999997,-74.5,-356.0]]},"passed":false,"solid_valid
+[#032] chat: Only the pocket-floor fillet is flagged: 5 mm is too large for its corner radius. I'll reduce it to 3 mm, then run the build and the renders at the same time.
+[#033] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/edges(pocket.floor, pocket.walls), 5)/edges(pocket.floor, pocket.walls), 3)/' model.part time $P build model.part --json 
+[#033]   <- $P build model.part --json --force -o output.step --verify --render --view 28.33s user 0.47s system 125% cpu 22.925 total {"audit":{"faces":463,"min_wall":{"faces":[306,261],"method":"analytic_hole_to_plane","min_thickne
+[#034] chat: Audit passes with no warnings. Now the visual check.
+[#035] . Bash: cp model.part model.good.part; ls *.png
+[#036] . Read: preview_sheet.png
+[#037] . Read: s1.png
+[#038] . Read: s2.png
+[#039] . Read: s3.png
+[#040] . Read: s4.png
+[#041] chat: The form matches all the views. The `y=0` clip kept the wrong half, so I'll redo that section and run the slice check alongside it.
+[#042] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render output.step --json --force -o s1.png --view back --clip y=0 >/dev/null & $P info output.step --json --slices z > i.json & ti
+[#043] . Read: s1.png
+[#043]   <- {"bbox_max_mm":[820.0,340.0000000000001,40.00000000000001],"bbox_min_mm":[-40.0,-340.0000000000001,-360.0000000000001],"centroid_mm":[357.7538861730718,0.0034813924447757564,-177.98782509181004],"dimensions_mm":[860.0,68
+[#044] chat: The section shows a real error: the Ø120 × 8 recess is missing at the x = −40 end, because that cut went outward into empty space. I'm fixing it and repeating all the checks.
+[#045] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/sketch ea on yz(-boss_out)/sketch ea on yz(-boss_out+8)/' model.part $P build model.part --json --force -o output.step --
+[#046] . Read: s1.png
+[#046]   <- {"audit":{"faces":465,"min_wall":{"faces":[306,261],"method":"analytic_hole_to_plane","min_thickness_mm":8.799999999999972,"points_mm":[[132.2,-74.5,-356.0],[140.99999999999997,-74.5,-356.0]]},"passed":true,"solid_valid"
+[#047] chat: The gearbox housing is modelled and exported to `output.step` (16 MB). It is one valid solid measuring 860 × 680 × 400 mm, and the final audit found no errors or warnings. The section and outside views match the drawing. **From the printed 
+[RESULT] success duration=426s turns=41 in=40 out=26838 partup_cmds=11 mcp_calls=0

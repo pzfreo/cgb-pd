@@ -1,0 +1,66 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json | head -c 3000; $P survey input.step --json | head -c 7000; $P info
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md reference/partdown-2/imports.md | head -c 28000
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you n
+[#007] chat: Target confirmed: this is a 4 mm plate (z 13.077 to 17.077) with a downturned rear flange and a V-shaped gusset. Next I need the exact outline of the top face.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --planes --cylinders --cones --tori > _scratch/i.json 2>/dev/null python3 - <<'E' import json d=json.load
+[#009] . Bash: cat reference/partdown-2/paths.md reference/partdown-2/features.md | head -c 26000
+[#009]   <- dict_keys(['bbox_max_mm', 'bbox_min_mm', 'centroid_mm', 'command', 'cones', 'counts', 'cylinders', 'dimensions_mm', 'errors', 'file', 'matched_faces', 'name', 'ok', 'planes', 'solids', 'tori', 'total_faces', 'volume_mm3'
+[#009]   <- # Paths, strokes and placement patterns A path starts at a local point. Each segment begins at the last endpoint. PartUp closes a remaining gap with a straight edge. A stroke follows an open centreline with a round pen. 
+[#010] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part $P build model.
+[#010]   <- {"audit":{"faces":118,"min_wall":null,"passed":false,"solid_valid":false,"solids":1,"warnings":[{"bbox_mm":null,"code":"step_rejected","count":1,"edges":[],"faces":[],"feature":null,"location_mm":null,"measured_mm":null,
+[#011] chat: The input is already a non-strict B-rep: the plain import/export round trip reports the same underside edge defect. That means it's a baseline condition, not something my edit causes. Next, the cap.
+[#012] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -n 1,400p reference/partdown-2/finishes.md | head -c 9000 cat > _scratch/gen.py <<'E' # text generator for the Partdown outline (c
+[#012]   <- # Edge selection and finishing `fillet(edges(...),radius)` rolls a round along the selected edges. `chamfer(edges(...),distance)` cuts a bevel. The current body determines which edges survive. Choose a radius that fits e
+[#013] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('_scratch/gen.py').read() s=s.replace('''def seg(e,c,w): ''','''def fix(a,b,c): # project the rounded centre on
+[#013]   <- {"bbox_max_mm":[160.000000000125,37.321805885892424,19.57681027013001],"bbox_min_mm":[-160.00000000012466,-48.044391798945995,13.176694134496868],"centroid_mm":[1.2699623940947416e-14,-3.3150842714526654,17.9980800344958
+[#014] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' n42=(0.406138466,0.913811549);zt=17.07681027013 y=(12.510226395802-n42[1]*10)/n42[0] k=7.72283863003/.529812942826; b=
+[#014]   <- Exit code 1 {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"valley.part","line":11,"message":"rounds: no edge at [6.226321945, 8.302860202, 10.0]"}],"file":"valley.part","ok":false,"warnings":[]} {"comm
+[#015] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/13.690151\]/13.690159945]/' valley.part python3 -c "print(12.510226395802169/0.913811549)" $P inspect input.step --json -
+[#015]   <- 13.690160087703346 {'bbox_max_mm': [42.262174653575, 39.870303030450856, 16.401342628360535], 'bbox_min_mm': [0.7095845192222059, -5.21555548797023, -3.63681671021354], 'face_count': 1, 'face_ids': [45], 'normal': [-0.52
+[#016] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup t(){ sed "s/ rounds = .*/ $1/" valley.part > v2.part; echo "$1"; $P check v2.part --json | cut -c1-330; } t 'rounds = fillet(edges(nea
+[#016]   <- rounds = fillet(edges(near:[4.115488792359668,3.553486234336863,12.11083273060332]),2) {"bbox_max_mm":[80.0,79.11085502216054,99.8298547764935],"bbox_min_mm":[-80.0,-61.43029124188202,-12.593428399498514],"centroid_mm":[
+[#017] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' import re,math a,b=.5298129428258421,.6622661785328026 s=80*a/math.hypot(a,b) v=open('valley.part').read().rstrip().rs
+[#017]   <- {"bbox_max_mm":[80.0,79.11085427520406,99.82985384281466],"bbox_min_mm":[-80.0,-61.43029124194737,-12.13910744335922],"centroid_mm":[1.6203535842726698e-15,13.476235509910094,44.22295671559131],"command":"check","dimensi
+[#018] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup rm -f c1.part c2.part c3.part t.part v2.part v3.part gen.py python3 - <<'E' s=open('cap.part').read() s=s.replace('part "Cap"','part "
+[#019] . Read: cap.png
+[#019]   <- == a {"bbox_max_mm":[160.000000000125,44.218887678345,19.57681027013],"bbox_min_mm":[-160.00000000012466,-48.044391798945995,-24.80988728862],"centroid_mm":[2.1391629025890138e-7,3.1208499320885688,11.823014967945165],"c
+[#020] chat: The sharp-edged fuse works. Only the valley cut fails, because the cutter runs down through untouched, already imperfect faces. I'll clip it to just the new material.
+[#021] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp valley.part _scratch/valley_full.part for zc in 13.1 13.3; do python3 - $zc <<'E' import sys v=open('_scratch/valley_full.part').re
+[#021]   <- === zc 13.1 {"bbox_max_mm":[80.00000000000001,78.20153825675273,24.0],"bbox_min_mm":[-80.0,-15.423461743262218,13.099999999999998],"centroid_mm":[3.760386032405057e-15,44.72952048698335,18.55071807748651],"command":"chec
+[#022] chat: The full build now works with `zc 13.1`, and its only verify error is the one already in the baseline. Next: check the diff, compare audits, and look for leftover slivers.
+[#023] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/xy(13.3)/xy(13.1)/' valley.part $P build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/
+[#024] . Read: after_sheet.png
+[#024]   <- Exit code 1 == input 118 1 fine_tessellation_failed error 1 [1] [41.9854236061675, 32.905818167403, 12.250458447797001] fine tessellation (tol 0.0336 mm) failed: numerical failure: face boundary touches itself (face 1 in
+[#025] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ls -la *.step _scratch $P build model.good.part --json --force -o _scratch/base.step | cut -c1-900 $P build model.part --json --force 
+[#025]   <- -rw-r--r--@ 1 paul staff 606662 27 Dec 10:26 input.step _scratch: total 3240 drwxr-xr-x@ 13 paul staff 416 27 Dec 10:30 . drwx------@ 22 paul staff 704 27 Dec 10:30 .. -rw-r--r--@ 1 paul staff 43169 27 Dec 10:26 back.png
+[#026] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup for f in model.good.part model.part; do echo "== $f"; $P audit $f --json 2>/dev/null | python3 -c " import json,sys d=json.load(sys.st
+[#027] . Bash: sleep 1; ls _scratch/*.png; python3 - <<'E' import re t=open('_scratch/base.step').read() e={int(a):b for a,b in re.findall(r'#(\d+)\s*=\s*(
+[#027]   <- == model.good.part 118 1 [] fine_tessellation_failed error 1 [1] [] [41.9854236061675, 32.905818167403, 12.250458447797001] fine tessellation (tol 0.0336 mm) failed: numerical failure: face boundary touches itself (face 
+[#028] partup #15: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/19\.9/23.0/g' _scratch/gen.py && python3 _scratch/gen.py python3 - <<'E' s=open('cap.part').read().replace('part "Cap"','
+[#028]   <- Traceback (most recent call last): File "<string>", line 1, in <module> import json,sys;d=json.load(sys.stdin);print('cap',d['ok'],d['faces'],d['volume_mm3'],d['errors']) ~^^^^^^^^^ KeyError: 'faces' {"command":"build","
+[#029] partup #16: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mkdir -p _scratch/v && cp valley.part _scratch/v/ python3 - <<'E' import re s=open('cap.part').read() m=re.search(r" rounds = fillet\(
+[#030] chat: My `valley` test variant overwrote its own copy of `valley.part` in the scratch folder. The real one is untouched. I'll rename the variant and rerun.
+[#031] partup #17: W=/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.WsT6G0 P=/Users/paul/repos/cgb-pd/.partup/bin/partup cd $W/_scratch/v && mv valley.part valleyonly.part &&
+[#032] partup #18: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' import re,math a,b=.5298129428258421,.6622661785328026 n,c=.17364817766693,.98480775301221 s=a/math.hypot(a,b); T=19.5
+[#032]   <- == valley {"bbox_max_mm":[80.0,135.3334085550738,170.10804669271016],"bbox_min_mm":[-116.2225542798723,-71.94208088889096,-12.139107443359222],"centroid_mm":[-15.181533339490066,27.44050461697465,63.41198405130597],"comm
+[#033] chat: Fixed: every stage builds, and the face count is down to 122. Now the full verification, run in parallel.
+[#034] partup #19: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ($P build model.part --json --force -o _scratch/candidate.step > _scratch/b.json 2>/dev/null) & ($P audit model.part --json > _scratch
+[#034]   <- fine_tessellation_failed error 1 [1] [41.99, 32.91, 12.25] fine tessellation (tol 0.0336 mm) failed: numerical failure: face boundary touches itself (face 1 stock.face_1) untriangulated_faces error 122 [1] [41.99, 32.91,
+[#035] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.WsT6G0 grep -n "ADVANCED_FACE\|EDGE_LOOP" _scratch/base.step | he
+[#036] partup #20: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mkdir -p _scratch/h for m in 0.0001 0.005 0.05 0.5 2; do for t in 0.00001 0.001 0.02 0.1; do ( $P heal input.step -o _scratch/h/h_${m}
+[#037] . Read: after_sheet.png
+[#038] . Read: a_back.png
+[#039] . Read: a_bot.png
+[#040] partup #21: P=/Users/paul/repos/cgb-pd/.partup/bin/partup # clean-meshing preview of only the new material: same features without the stock grep -v 'stock = import' model.part > addition.part 
+[#041] . Bash: sleep 4; ls -la /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.WsT6G0/_scratch/{in_sheet,add}.png
+[#041]   <- :77896.03190110234,"warnings":["STEP import healed 1 entity/entities","preview fallback: triangulated 117/118 faces individually after kernel tessellation failed (skipped 1 face(s): 12; numerical failure: face boundary t
+[#042] . Read: in_sheet.png
+[#043] . Read: add.png
+[#044] chat: The plate is now 2.5 mm thicker in +Z (4.0 to 6.5 mm), and `output.step` is written. However, **`output.step` fails `partup`'s own check, and `partup` can't re-open it.** That comes from the input: an unedited import and re-export of `input
+[RESULT] success duration=388s turns=38 in=46 out=37584 partup_cmds=21 mcp_calls=0

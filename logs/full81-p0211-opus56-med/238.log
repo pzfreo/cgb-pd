@@ -1,0 +1,50 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls . reference renders; $P audit input.step --json | head -c 5000; $P survey input.step --json | head -c 9000; ech
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --planes --cylinders --cones --tori | python3 -c " import json,sys d=json.load(sys.stdin);print(json.dum
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- .: _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl reference: CHEATSHEET.md partdown-2 partdown-3 PROVENANCE.
+[#007] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; wc reference/CHEATSHEET.md; cat reference/CHEATSHEET.md; ls reference/partdown-2 reference/partdown-3; grep -rniE "push|move.?face|of
+[#007]   <- 68 862 7133 reference/CHEATSHEET.md # Partdown 2 & PartUp 0.2.8 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/p
+[#008] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part ( time $P build
+[#008]   <- {"bbox_max_mm":[71.92096771994503,66.250351952577,27.500000000000007],"bbox_min_mm":[-72.34931642802,-66.24964804742002,-27.500000000000007],"centroid_mm":[-19.303511074879122,-6.011785484089357,-0.004260602037527931],"c
+[#009] . Bash: cat reference/partdown-2/finishes.md | head -170; python3 -I -c " import json d=json.load(open('_scratch/insp.json')) print(d['planes'][0]) 
+[#010] . Read: before_bot.png
+[#011] chat: Everything between z=21 and 26.5 is prismatic, so trimming and re-finishing should give exactly the same face set. I'll try the edge selections as parallel variants.
+[#012] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/gen.py <<'E' import math,sys def pts(): o={'left':(-72.34931642802,7.5),'back':(-36.51,56.250351952577),'front':(-49.85
+[#012]   <- v0 {"bbox_max_mm":[71.92096771994503,66.250351952577,25.000000000000014],"bbox_min_mm":[-72.34931642802,-66.24964804742002,-25.000000000000007],"centroid_mm":[-18.598964770500967,-6.3783373656013405,-0.004590457634880652
+[#013] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "s" {\n stock = import("input.step")\n t = cut(above:xy(26.4))\n b = cut(below:xy(22))\n}\n' > sec.part print
+[#014] . Read: v0.png
+[#014]   <- == sec error: sec.part:5:3: invalid result: the edge through (-0.214174, -204.163067, 22.000000) would be used by 1 faces; the edge through (-0.214174, 204.163771, 22.000000) would be used by 1 faces; the edge through (-
+[#015] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; sysctl -n hw.ncpu mk(){ # name zstart sign python3 -I - "$@" <<'E' import sys n,z,s=sys.argv[1],float(sys.argv[2]),sys.argv[3] base =
+[#015]   <- 18 {"actions":[],"changed":true,"clean":true,"command":"heal","defects_after":{"defects":[{"bbox_mm":[[1.24089394383,-58.99975822437,-8.734406115078],[9.061799393573,-55.16338927252,-6.0]],"count":1,"edge_ids":[381],"fac
+[#016] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp _scratch/v0h.step v0h.step; sed -i '' 's#_scratch/##' t_v0h.part cat > rim_top.part <<'E' partdown 2 part "Top rim cutter" { // Neg
+[#016]   <- $P build model.part --json --force -o _scratch/candidate.step --verify > 88.97s user 0.54s system 136% cpu 1:05.62 total {"command":"check","errors":[{"code":"E_MODEL","column":3,"file":"t_v0h.part","line":4,"message":"u
+[#017] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/g2.py <<'E' for z in (23.99,23.98,23.95,23.9,23.8,24.0): n=str(z).replace('.','_') open(f'q_{n}.part','w').write(f'''pa
+[#018] chat: Only the rounded hole coordinates failed, so I'm switching to full precision.
+[#019] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/-67.526941,/-67.52694128499,/; s/-60.453457,-18.400655/-60.45345668895,-18.40065513606/; s/-29.849316,46.250352,25/-29.84
+[#019]   <- ( for f in u_23_98 u_23_95 u_23_9 u_23_8 u_23_6 u_24_0; do; ( perl -e $P ) 301.75s user 1.92s system 652% cpu 46.508 total u_23_98 False None ['invalid result: the 3 faces round the edge through (-22.977946, -40.120361, 
+[#020] chat: Starting exactly at the tangent (z=24.0) now works, since the outer-only cutter avoids the earlier failure, and the ledge slivers are gone. Now I'll do both sides.
+[#021] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup R='rect(200,200) - circle(r:39.5,center:[-29.849316,15.000352]) - rect(11.5,26,center:[-62.75,-23.8])' for s in top bottom; do if [ $s
+[#021]   <- Exit code 1 $P build model.part --json --force -o _scratch/candidate.step --verify > 71.84s user 0.46s system 132% cpu 54.438 total {'command': 'build', 'errors': [{'code': 'E_MODEL', 'column': 3, 'file': 'model.part', '
+[#022] chat: The top is clean. The bottom's lobe blend is slightly different, and the cut there is marginal. I'll try several bottom variants in parallel.
+[#023] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/g3.py <<'E' R='rect(200,200) - circle(r:39.5,center:[-29.849316,15.000352]) - rect(11.5,26,center:[-62.75,-23.8])' pre=
+[#023]   <- ( for f in a b c d e f g h i; do; ( perl -e 'alarm 115; exec @ARGV' $P audit ) 383.21s user 2.53s system 816% cpu 47.245 total a False None ['invalid result: faces 324 and 149 share no edge but meet at (-28.681957, -40.8
+[#024] chat: The kernel depends on operation order here: the top cut succeeds only after the native finishes. I'll test orderings.
+[#025] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/g4.py <<'E' def tr(s): return f' t{s} = cut({"above:xy(25)" if s=="t" else "below:xy(-25)"})\n' Z={'t':'25','b':'-25'} 
+[#025]   <- ( for f in a b c d e f g h; do; ( perl -e 'alarm 115; exec @ARGV' $P audit ) 515.11s user 3.13s system 725% cpu 1:11.40 total a False None [(7, 'invalid result: faces 337 and 149 share no edge but meet at (-28.681074, -4
+[#026] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/g5.py <<'E' R='rect(200,200) - circle(r:39.5,center:[-29.849316,15.000352]) - rect(11.5,26,center:[-62.75,-23.8])' def 
+[#026]   <- ( for f in a b c d e f g h; do; ( perl -e 'alarm 115; exec @ARGV' $P audit ) 385.24s user 2.48s system 669% cpu 57.870 total a True 333 [] [('edge_gap', [-16.201, 36.54, -6.188], 0.015212370706438062), ('corner_gap', [-1
+[#027] chat: Mirroring the top rim cut works on both sides, and the only new warnings are two natural slivers where the lobe blend tip is trimmed. Next I'll add the hole chamfers, build and check everything.
+[#028] partup #15: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Thickness 55 to 50" { // Overall Z thickness 55 -> 50, taken equally from both faces so z=0 st
+[#028]   <- $P build model.part --json --force -o _scratch/candidate.step --verify > 52.88s user 0.36s system 144% cpu 36.863 total {'bbox_max_mm': [71.92096771994503, 66.250351952577, 25.000000000000014], 'bbox_min_mm': [-72.349316
+[#029] chat: Every rim, fillet and chamfer has moved by exactly 2.5 mm per side, with the same sizes. Last steps are the visual check, promoting the file, and tidying up my trial files.
+[#030] . Read: a_iso.png
+[#031] . Read: a_bot.png
+[#032] . Read: after_sheet.png
+[#033] partup #16: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mkdir -p _scratch/trials mv v[0-5].part v0h.step t_*.part r_*.part q_*.part u_*.part w_*.part x_*.part y_*.part yq_*.part cap_g.part c
+[#033]   <- {"bbox_max_mm":[71.92096771994503,66.250351952577,25.000000000000014],"bbox_min_mm":[-72.34931642802,-66.24964804742002,-25.000000000000007],"centroid_mm":[-18.58959380514305,-6.388270449483168,-0.0045890296255998745],"c
+[#034] chat: The part is now 50 mm thick instead of 55 mm, and the result is in `output.step`. It is one valid solid with no fatal errors in the audit. **What changed** - I took 2.5 mm off each of the two outer faces, moving them from z = ±27.5 to z = ±
+[RESULT] success duration=855s turns=27 in=32 out=22038 partup_cmds=16 mcp_calls=0
