@@ -59,6 +59,12 @@ def _compact_audit(aud: dict) -> dict:
 def _compact_diff(d: dict) -> dict:
     if "error" in d and "command" not in d:
         return d
+    an = d.get("analysis")
+    if isinstance(an, list):
+        an = an[:6]
+    elif isinstance(an, dict):
+        # Trim any long lists inside analysis dict while preserving summary keys
+        an = {k: (v[:6] if isinstance(v, list) else v) for k, v in an.items()}
     return {
         "ok": d.get("ok"),
         "unchanged": d.get("unchanged"),
@@ -68,7 +74,7 @@ def _compact_diff(d: dict) -> dict:
         "delta_bbox_min_mm": d.get("delta_bbox_min_mm"),
         "delta_bbox_max_mm": d.get("delta_bbox_max_mm"),
         "changed_region_bbox_mm": d.get("changed_region_bbox_mm"),
-        "top_analysis": (d.get("analysis") or [])[:6],
+        "analysis": an,
     }
 
 
