@@ -1,0 +1,10 @@
+# Targeted 8-fixture evaluation split for partup 0.2.13 + updated prompts
+# 4 generation (genus/render/interface gaps) + 4 editing (axis/finish/pocket gaps)
+104
+120
+148
+150
+201
+204
+209
+218
