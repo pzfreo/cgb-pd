@@ -182,11 +182,21 @@ def build_submission_zip(
         if commit and commit != "unknown"
         else REPO_URL
     )
+    pose_meta = rm.get("pose_canonicalization")
+    pose_note = ""
+    if isinstance(pose_meta, dict):
+        pmode = pose_meta.get("mode", "bbox-xyz")
+        pgen = pose_meta.get("generation_transformed", 0)
+        pose_note = (
+            f" Post-run rigid pose canonicalization ({pmode}, det=+1, pure STEP) "
+            f"applied to {pgen} generation fixtures; editing untouched."
+        )
+
     notes = (
         f"Model {model_desc} via {driver_label} ({agent_mode}) "
         f"+ Partdown / PartUp {partup_version}{partup_rev} (no build123d MCP). "
         f"Harness + prompts: cgb-pd @ {commit[:12]}. "
-        f"{n_out}/{len(ids)} fixtures produced ({task_family})."
+        f"{n_out}/{len(ids)} fixtures produced ({task_family}).{pose_note}"
     )[:500]
 
     meta = {

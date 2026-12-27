@@ -70,6 +70,16 @@ tail -n0 -f work/<run_name>/<id>_run/stream.jsonl \
   | python3 harness/stream_filter_agy.py work/<run_name>/<id>_run
 ```
 
+## Post-run generation pose canonicalization (optional)
+
+CADGenBench's aligner (`cadgenbench.eval.alignment`) uses a least-rotation tie-breaker over coarse PCA candidates and ICP-refined poses, and CADGenBench's own cheat sheet recommends keeping generation parts centered near the origin with the longest axis along X. Because `partup` itself should not arbitrarily relocate a user's coordinate frame, `cgb-pd` provides a strictly blind, deterministic, proper rigid-body (`det = +1`) post-run tool for **generation fixtures only** (editing fixtures `>= 200` are copied byte-for-byte untouched):
+
+```sh
+python3 tools/canonicalize_pose.py results/<src_run> results/<dst_run> --mode bbox-xyz
+```
+
+It transforms 3D `CARTESIAN_POINT` and `DIRECTION` entities directly in ISO-10303-21 STEP text (preserving native `springrep` STEP files without OCCT re-export), verifies exact volume, face/solid count, genus, and centered bounding box via `.partup/bin/partup info`, and stamps `pose_canonicalization` provenance into `run_meta.json` and `canonicalize_meta.json`.
+
 ## Validate & package a submission
 
 Run `package_submission.py` after a sweep. It checks every `output.step` locally using the OCCT/mesh-manifold proxy gate (the same `build123d-mcp` BRepCheck + watertightness + 50 MB ceiling gate used in `cadgenbench-build123d`, invoked strictly at packaging time — never during generation) and writes `results/<run_name>/manifest.json`:
@@ -127,6 +137,8 @@ cgb-pd/
 ├── splits/                      # all.txt, generation49.txt, dev.txt, test.txt, smoke3.txt
 ├── tools/
 │   ├── install_partup.sh        # builds pinned partup into .partup/bin/partup + syncs reference/
+│   ├── canonicalize_pose.py     # blind rigid-body (det=+1) pose canonicalizer for generation STEPs
+│   ├── score_local.py           # post-hoc local scorer against near-GT references
 │   └── fetch_leaderboard.py     # fetches & diffs CADGenBench leaderboard results.jsonl
 ├── logs/                        # committed filtered session logs for submission audit
 └── work/, results/, submit/, .partup/  # gitignored runtime/build artifacts
