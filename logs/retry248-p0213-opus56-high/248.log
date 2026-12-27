@@ -1,0 +1,66 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -50; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json | head -c 3000; $P survey input.step --json | head -c 6000; $P info
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md | head -c 14000; cat reference/partdown-2/imports.md | head -c 6000
+[#006]   <- [… earlier output omitted; full output: /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-VDxIxC/e0cc7988-b484-4881-9c9c-9cd971a6b6d9/tasks/b5u7h5cfq.output] thread 'main' (2
+[#006]   <- # Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] chat: The part is heavy at 1197 faces, so I'll run independent queries in parallel, each writing to its own file. The background `inspect` is still running, so I won't start another copy.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; sysctl -n hw.ncpu; uptime ( time $P render input.step --json --force -o _scratch/before_bottom.png --view bottom ) > _scratch/r1.log 
+[#009] . Bash: F=/private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-VDxIxC/e0cc7988-b484-4881-9c9c-9cd971a6b6d
+[#009]   <- 18 19:51 up 13 days, 21:37, 10 users, load averages: 8.38 6.86 7.43 ==> _scratch/r1.log <== {"bbox_max_mm":[565.35031819291,471.95810124245,54.425098423431],"bbox_min_mm":[-565.350318192901,-470.4750416371,-50.5749015765
+[#009]   <- -rw-r--r--@ 1 paul wheel 26583 27 Dec 19:51 /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-VDxIxC/e0cc7988-b484-4881-9c9c-9cd971a6b6d9/tasks/b5u7h5cfq.output _scratch atte
+[#010] . Read: before_bottom.png
+[#011] . Read: before_isob.png
+[#012] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part ( time $P inspect i
+[#012]   <- ==> _scratch/audit0.err <== $P audit input.step --json 65.90s user 0.39s system 100% cpu 1:05.79 total ==> _scratch/build0.err <== $P build model.part --json --force -o output.step --verify 82.26s user 0.44s system 102% 
+[#013] chat: The target is the rectangular block on the underside near (-85, 169), where two cylindrical runs meet it. I'll measure it from the saved inspection data and render close-ups in parallel.
+[#014] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ( time $P render input.step --json --force -o _scratch/b_zoom.png --view bottom --focus -85,165,-20 --radius 100 ) > _scratch/z1.log 2
+[#015] . Read: b_zoom.png
+[#016] . Read: b_zoomiso.png
+[#017] . Read: b_sec.png
+[#018] . Bash: cat reference/partdown-2/finishes.md | head -c 7000; grep -n "place(" reference/partdown-2/features.md | head python3 - <<'E' import re t=op
+[#019] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' import json,math n=json.load(open('_scratch/near.json')) c={f['face_id']:f['center_mm'] for f in n['cylinders'] if f['
+[#019]   <- {1005: [-132.7802960588, 127.46260532922, -30.574901576560002], 943: [-98.13927990747, 107.46260532922, -30.574901576560002], 1014: [-72.78029605885, 231.38565378335, -30.574901576560002], 1008: [-38.13927990747, 211.385
+[#020] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; uptime python3 - <<'E' b=open('_scratch/a.part').read() def w(n,t): open(f'_scratch/{n}.part','w').write(t) bur=lambda t,v:t.replace(
+[#020]   <- 19:55 up 13 days, 21:42, 10 users, load averages: 9.21 10.39 9.01 == c1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/c1.part","line":13,"message":"block: invalid result: the edge through (-1
+[#021] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/crop.part <<'E' partdown 2 part "crop" { stock = import("input.step") sketch keep on xy(-70) { r = rect(170, 180, cente
+[#021]   <- {"command":"build","errors":[{"code":"E_MODEL","column":24,"file":"_scratch/crop.part","line":5,"message":"unknown function or wrong argument count: xy"}],"file":"_scratch/crop.part","ok":false,"warnings":[]} $P build _s
+[#022] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/crop.part <<'E' partdown 2 part "crop" { stock = import("input.step") sketch keep on xy { r = rect(170, 180, center:[-8
+[#023] . Read: w1.png
+[#024] . Read: w2.png
+[#025] . Read: w3.png
+[#025]   <- Exit code 1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/crop.part","line":5,"message":"far: invalid result: the edge through (-0.000000, 149.107780, -24.075181) would be used by 1 faces; th
+[#026] chat: The crop failed along an unlucky seam at x=0. I'll retry with two offset boxes and test footprint offsets and a half-block probe in the same batch, capped at 7 jobs on 18 cores.
+[#027] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; uptime python3 - <<'E' b=open('_scratch/a.part').read() def v(n,L,W,bury,center=None,corner=5): t=b.replace('let bury = 5',f'let bury
+[#027]   <- 19:58 up 13 days, 21:44, 10 users, load averages: 11.49 10.82 9.41 == d1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/d1.part","line":13,"message":"block: invalid result: the edge through (-
+[#028] chat: Two useful results: the exact footprint works on the east (rib) half, so only the west boss junction is a problem, and `crop2` gives a valid 97-face coupon. I'll iterate on that now.
+[#029] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp _scratch/cand_crop2.step _scratch/coupon.step python3 - <<'E' b=open('_scratch/a.part').read().replace('input.step','coupon.step') 
+[#029]   <- == e0 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/e0.part","line":13,"message":"block: invalid result: the edge through (-104.009646, 187.294834, -40.574902) would be used by 1 faces; the e
+[#030] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cd _scratch python3 - <<'E' H='partdown 2\npart "p" {\n stock = import("coupon.step")\n' def w(n,s): open(f'{n}.part','w').write(H+s+
+[#030]   <- pz25.json True 73 pz33.json True 81 pz35.json True 86 pz37.json True 88 pz39.json True 90 pz41.json True 100 pz42.json True 101 pz44.json True 101 pz45.3.json False invalid result: the edge through (-113.620255, 160.6487
+[#031] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cd _scratch python3 - <<'E' import json,math n=json.load(open('near.json')) b=[f for f in n['cylinders'] if f['face_id']==1015][0]; d
+[#032] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VDxIxC/_scratch cat > gen.py <<'E' import json,math,iterto
+[#032]   <- y_z sign 0.999999984925 h_44_105_14.json True (117, 1, 1187751.2, -55.57490157656) h_44_105_40.json True (117, 1, 1187751.2, -55.57490157656) h_44_65_14.json True (116, 1, 1187751.2, -55.57490157656) h_44_65_40.json True
+[#033] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VDxIxC/_scratch python3 - <<'E' from gen import gen for z 
+[#033]   <- k_43.5.json True (118, 1, 1187931.4) k_43.9.json True (116, 1, 1187792.8) k_43.json False boss: numerical failure: face split: a region's boundary does not close, on the plane face 3 of solid 0 of input 1 about (-102.712
+[#034] partup #15: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VDxIxC/_scratch python3 - <<'E' from gen import gen import
+[#035] . Read: left445.png
+[#036] partup #16: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VDxIxC/ sed -n 1,30p _scratch/m_44.0_38_bk.part python3 - 
+[#036]   <- partdown 2 part "t" { stock = import("coupon.step") sketch ts on xy(-44) { r = polygon([[-123.753281, 172.404479], [-63.466346, 186.878092], [-70.002816, 214.10445], [-130.289751, 199.630837]]) } trim = cut(ts, depth:20)
+[#037] chat: The -44.5 candidate builds on the full part: +10 mm downward, 1 solid, genus still 16. Next, audit, diff and close-up renders, all in parallel.
+[#038] partup #17: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp _scratch/cand_F44.5.step _scratch/candidate.step; S=_scratch/candidate.step $P audit $S --json > _scratch/fa.json 2>_scratch/fa.er
+[#038]   <- baseline build Counter({'sliver_face': 4, 'edge_gap': 1, 'corner_gap': 1, 'step_roundtrip_unstrict': 1, 'step_roundtrip_tolerant': 1}) cand audit True Counter({('sliver_face', 'warning'): 4, ('edge_gap', 'warning'): 1, (
+[#039] partup #18: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp output.step _scratch/baseline.step $P diff input.step _scratch/baseline.step --json > _scratch/d_ctl.json 2>/dev/null & $P diff _s
+[#040] . Read: after_sheet.png
+[#041] . Read: after_zoom.png
+[#042] . Read: after_tip.png
+[#043] . Read: after_left.png
+[#044] . Read: after_right.png
+[#045] . Read: after_bottom.png
+[#045]   <- d_ctl {'changed_region_bbox_mm': [[-545.3503181929, -156.6059617965, -45.374903689636255], [413.28493866697, 275.9848499905, 15.837471470619]], 'delta_bbox_max_mm': [0.0, 0.0, 0.0], 'delta_bbox_min_mm': [0.0, 0.0, 0.0], 
+[#046] partup #19: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cmp input.step _scratch/input.step && cp _scratch/F44.5.part model.part $P build model.part --json --force -o _scratch/final.step --v
+[#047] chat: The rectangular block is now 40 mm tall instead of 30 mm. The verified result is in `output.step`, with the source in `model.part`. **What I edited:** the 50 × 130 mm rounded block on the underside, near (-85, 169), where the R25 cylindrica
+[RESULT] success duration=1293s turns=42 in=42 out=32574 partup_cmds=19 mcp_calls=0
