@@ -42,14 +42,14 @@ Examples:
 # 3-fixture smoke test (disjoint from dev 102)
 ./run_sweep.sh splits/smoke3.txt smoke3-neon-high gemini-4-neon-high 3
 
-# Full 48-fixture disjoint generation test split
-./run_sweep.sh splits/test.txt gen48-neon-high gemini-4-neon-high 4
+# 3-fixture smoke test with Claude Code (Opus 5.6 medium, subscription + quota gate)
+./run_sweep.sh splits/smoke3.txt smoke3-opus56-med claude-opus-5-6:medium 3
 
-# All 49 generation fixtures
-./run_sweep.sh splits/generation49.txt gen49-neon-high gemini-4-neon-high 4
+# Full 81-fixture sweep (49 generation + 32 editing)
+./run_sweep.sh splits/all.txt full81-opus56-med claude-opus-5-6:medium 4
 ```
 
-- `model` defaults to `gemini-4-neon-high` (run `agy models` to see available model IDs; optional `agy/` prefix or `:effort` suffix is accepted and normalized).
+- `model` defaults to `gemini-4-neon-high` (`agy` driver; run `agy models` to see available model IDs; optional `agy/` prefix or `:effort` suffix is accepted and normalized). Models prefixed with `claude-` (e.g. `claude-opus-5-6:medium`) route automatically to Claude Code (`harness/run_fixture_claude.sh`) with strict zero-MCP / zero-plugin isolation (`--setting-sources "" --strict-mcp-config`), subscription auth by default (set `CGB_CLAUDE_USE_API_KEY=1` to bill `ANTHROPIC_API_KEY`), and automatic quota pause/resume (`harness/quota_gate_claude.sh`).
 - `jobs` defaults to `4` (each fixture runs in an isolated temporary workspace outside this repo so concurrent workers cannot collide or discover prior attempts).
 - `partup_bin` defaults to `.partup/bin/partup` (or `partup` on `PATH` if `.partup/bin/partup` is absent).
 

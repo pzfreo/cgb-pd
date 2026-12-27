@@ -24,6 +24,21 @@ if [[ "${1:-}" == "--one" ]]; then
   WORKROOT="$HERE/work/$RUN"; RESULTS="$HERE/results/$RUN"
   IN="$WORKROOT/${fid}_in"; WORK="$WORKROOT/${fid}_run"
   mkdir -p "$WORKROOT" "$RESULTS/$fid"
+
+  case "$MODEL" in
+    claude-*)
+      DRIVER="run_fixture_claude.sh"
+      FILTER="stream_filter_claude.py"
+      if [[ "${CGB_DISABLE_QUOTA_GATE:-0}" != "1" && "${CGB_CLAUDE_USE_API_KEY:-0}" != "1" ]]; then
+        "$HERE/harness/quota_gate_claude.sh" "$fid" "$WORKROOT" >> "$WORKROOT/quota_gate.log" 2>&1
+      fi
+      ;;
+    *)
+      DRIVER="run_fixture_agy.sh"
+      FILTER="stream_filter_agy.py"
+      ;;
+  esac
+
   echo "[$fid] start"
   if ! uv run --with huggingface_hub python "$HERE/harness/fetch_fixture.py" "$fid" "$IN" \
         > "$WORKROOT/${fid}.fetch.log" 2>&1; then
@@ -31,14 +46,14 @@ if [[ "${1:-}" == "--one" ]]; then
     exit 0
   fi
 
-  "$HERE/harness/run_fixture_agy.sh" "$IN" "$WORK" "$MODEL" "$PARTUP_BIN" \
-        > "$WORKROOT/${fid}.driver.log" 2>&1 || echo "[$fid] run_fixture_agy returned nonzero"
+  "$HERE/harness/$DRIVER" "$IN" "$WORK" "$MODEL" "$PARTUP_BIN" \
+        > "$WORKROOT/${fid}.driver.log" 2>&1 || echo "[$fid] $DRIVER returned nonzero"
 
   # Save a readable, committable run log as verification evidence.
   if [[ -f "$WORK/stream.jsonl" ]]; then
     mkdir -p "$HERE/logs/$RUN"
     rm -f "$WORK/filtered.log"
-    python3 "$HERE/harness/stream_filter_agy.py" "$WORK" < "$WORK/stream.jsonl" >/dev/null 2>&1 || true
+    python3 "$HERE/harness/$FILTER" "$WORK" < "$WORK/stream.jsonl" >/dev/null 2>&1 || true
     [[ -f "$WORK/filtered.log" ]] && cp "$WORK/filtered.log" "$HERE/logs/$RUN/${fid}.log"
   fi
   if [[ -f "$WORK/model.part" ]]; then
@@ -61,7 +76,6 @@ JOBS="${4:-4}"
 PARTUP_BIN="${5:-}"
 
 [[ -f "$LIST" ]] || { echo "ERROR: fixtures file not found: $LIST" >&2; exit 1; }
-command -v agy >/dev/null || { echo "ERROR: 'agy' not on PATH" >&2; exit 1; }
 command -v uv  >/dev/null || { echo "ERROR: 'uv' not on PATH" >&2; exit 1; }
 command -v jq  >/dev/null || { echo "ERROR: 'jq' not on PATH" >&2; exit 1; }
 
@@ -78,17 +92,44 @@ fi
 }
 PARTUP_BIN="$(cd "$(dirname "$PARTUP_BIN")" && pwd)/$(basename "$PARTUP_BIN")"
 
-# Normalize model + effort for provenance.
+# Route driver + normalize model + effort for provenance.
 MODEL_CLEAN="${MODEL#agy/}"
 REASONING_EFFORT="model-default"
 MODEL_ID="$MODEL_CLEAN"
+MODEL_PASS="$MODEL_CLEAN"
 case "$MODEL_CLEAN" in
-  *:*) REASONING_EFFORT="${MODEL_CLEAN##*:}"; MODEL_ID="${MODEL_CLEAN%%:*}-$REASONING_EFFORT" ;;
-  *-xhigh)  REASONING_EFFORT="xhigh" ;;
-  *-low)    REASONING_EFFORT="low" ;;
-  *-medium) REASONING_EFFORT="medium" ;;
-  *-high)   REASONING_EFFORT="high" ;;
-  *-max)    REASONING_EFFORT="max" ;;
+  claude-*)
+    AGENT_DRIVER="claude-code"
+    AGENT_MODE="single-turn-quota-resumable"
+    case "$MODEL_CLEAN" in
+      *:*) REASONING_EFFORT="${MODEL_CLEAN##*:}"; MODEL_ID="${MODEL_CLEAN%%:*}" ;;
+    esac
+    MODEL_PASS="$MODEL_CLEAN"
+    CLAUDE_BIN="$(command -v claude 2>/dev/null || true)"
+    [[ -z "$CLAUDE_BIN" && -x "$HOME/.local/bin/claude" ]] && CLAUDE_BIN="$HOME/.local/bin/claude"
+    [[ -n "$CLAUDE_BIN" && -x "$CLAUDE_BIN" ]] || {
+      echo "ERROR: 'claude' (Claude Code) not found on PATH or ~/.local/bin/claude" >&2
+      exit 1
+    }
+    DRIVER_VERSION="$("$CLAUDE_BIN" --version 2>/dev/null | head -n1 | tr -d '\r' || echo unknown)"
+    CREDENTIAL_SOURCE="$([[ "${CGB_CLAUDE_USE_API_KEY:-0}" == "1" ]] && echo "anthropic-api-key" || echo "claude-subscription")"
+    ;;
+  *)
+    AGENT_DRIVER="antigravity-cli"
+    AGENT_MODE="plan-then-accept-edits"
+    command -v agy >/dev/null || { echo "ERROR: 'agy' not on PATH" >&2; exit 1; }
+    case "$MODEL_CLEAN" in
+      *:*) REASONING_EFFORT="${MODEL_CLEAN##*:}"; MODEL_ID="${MODEL_CLEAN%%:*}-$REASONING_EFFORT" ;;
+      *-xhigh)  REASONING_EFFORT="xhigh" ;;
+      *-low)    REASONING_EFFORT="low" ;;
+      *-medium) REASONING_EFFORT="medium" ;;
+      *-high)   REASONING_EFFORT="high" ;;
+      *-max)    REASONING_EFFORT="max" ;;
+    esac
+    MODEL_PASS="$MODEL_ID"
+    DRIVER_VERSION="$(agy --version 2>/dev/null | head -n1 | tr -d '\r' || echo unknown)"
+    CREDENTIAL_SOURCE="google-antigravity"
+    ;;
 esac
 
 FIXES="$(sed 's/#.*//' "$LIST" | awk 'NF{print $1}')"
@@ -106,7 +147,6 @@ if [[ -n "$(git -C "$HERE" status --porcelain 2>/dev/null)" ]]; then
   git -C "$HERE" diff HEAD > "$HERE/results/$RUN/uncommitted.patch" 2>/dev/null || true
 fi
 TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-AGY_CLI_VERSION="$(agy --version 2>/dev/null | head -n1 | tr -d '\r' || echo unknown)"
 PARTUP_VERSION="$("$PARTUP_BIN" --version 2>/dev/null | awk '{print $NF}' || echo unknown)"
 PARTUP_SHA256="$(shasum -a 256 "$PARTUP_BIN" | awk '{print $1}')"
 PARTUP_GIT_COMMIT="unknown"
@@ -132,15 +172,17 @@ restore_mcps() {
 }
 trap restore_mcps EXIT
 
-while IFS= read -r srv; do
-  [[ -n "$srv" ]] || continue
-  echo "temporarily disabling agy MCP server '$srv' for pure Partdown/PartUp isolation (will restore on exit)"
-  if agy mcp disable "$srv" >/dev/null 2>&1; then
-    DISABLED_MCPS+=("$srv")
-  else
-    echo "WARNING: failed to disable MCP server '$srv'" >&2
-  fi
-done < <(agy mcp list 2>/dev/null | awk 'NR>1 && $3=="enabled" {print $1}')
+if [[ "$AGENT_DRIVER" == "antigravity-cli" ]]; then
+  while IFS= read -r srv; do
+    [[ -n "$srv" ]] || continue
+    echo "temporarily disabling agy MCP server '$srv' for pure Partdown/PartUp isolation (will restore on exit)"
+    if agy mcp disable "$srv" >/dev/null 2>&1; then
+      DISABLED_MCPS+=("$srv")
+    else
+      echo "WARNING: failed to disable MCP server '$srv'" >&2
+    fi
+  done < <(agy mcp list 2>/dev/null | awk 'NR>1 && $3=="enabled" {print $1}')
+fi
 
 FIX_JSON="$(printf '%s\n' "$FIXES" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
 DISABLED_JSON="$(printf '%s\n' "${DISABLED_MCPS[@]:-}" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
@@ -159,9 +201,10 @@ cat > "$HERE/results/$RUN/run_meta.json" <<JSON
   "task_family": "$TASK_FAMILY",
   "model": "$MODEL_ID",
   "reasoning_effort": "$REASONING_EFFORT",
-  "agent_driver": "antigravity-cli",
-  "agy_cli_version": "$AGY_CLI_VERSION",
-  "agent_mode": "plan-then-accept-edits",
+  "agent_driver": "$AGENT_DRIVER",
+  "driver_cli_version": "$DRIVER_VERSION",
+  "credential_source": "$CREDENTIAL_SOURCE",
+  "agent_mode": "$AGENT_MODE",
   "cad_stack": "partdown-partup",
   "partup_version": "$PARTUP_VERSION",
   "partup_git_commit": "$PARTUP_GIT_COMMIT",
@@ -185,11 +228,11 @@ if [[ "$TASK_FAMILY" == "editing" ]] && (( JOBS > EDIT_MAX_JOBS )); then
   JOBS="$EDIT_MAX_JOBS"
 fi
 
-echo "sweep '$RUN': $n fixtures, $JOBS in parallel, model=$MODEL_ID, effort=$REASONING_EFFORT, agy=$AGY_CLI_VERSION, partup=$PARTUP_VERSION@$PARTUP_GIT_COMMIT"
+echo "sweep '$RUN': $n fixtures, $JOBS in parallel, driver=$AGENT_DRIVER ($DRIVER_VERSION), model=$MODEL_ID, effort=$REASONING_EFFORT, partup=$PARTUP_VERSION@$PARTUP_GIT_COMMIT"
 echo "provenance: $GIT_COMMIT ($GIT_BRANCH, dirty=$GIT_DIRTY) -> results/$RUN/run_meta.json"
 echo
 
-printf '%s\n' "$FIXES" | xargs -P "$JOBS" -I{} bash "$HERE/run_sweep.sh" --one {} "$RUN" "$MODEL_ID" "$PARTUP_BIN"
+printf '%s\n' "$FIXES" | xargs -P "$JOBS" -I{} bash "$HERE/run_sweep.sh" --one {} "$RUN" "$MODEL_PASS" "$PARTUP_BIN"
 
 echo
 collected="$(find "$HERE/results/$RUN" -name output.step 2>/dev/null | wc -l | tr -d ' ')"

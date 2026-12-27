@@ -145,7 +145,13 @@ def build_submission_zip(
         if effort and effort not in {"model-default", "config-default"}
         else model
     )
-    agy_version = rm.get("agy_cli_version", "unknown")
+    agent_driver = rm.get("agent_driver", "antigravity-cli")
+    driver_version = rm.get("driver_cli_version") or rm.get("agy_cli_version", "unknown")
+    driver_label = (
+        f"Claude Code {driver_version}"
+        if agent_driver == "claude-code"
+        else f"Google Antigravity CLI {driver_version}"
+    )
     agent_mode = rm.get("agent_mode", "plan-then-accept-edits")
     partup_version = rm.get("partup_version", "unknown")
     partup_commit = rm.get("partup_git_commit", "unknown")
@@ -177,7 +183,7 @@ def build_submission_zip(
         else REPO_URL
     )
     notes = (
-        f"Model {model_desc} via Google Antigravity CLI {agy_version} ({agent_mode}) "
+        f"Model {model_desc} via {driver_label} ({agent_mode}) "
         f"+ Partdown / PartUp {partup_version}{partup_rev} (no build123d MCP). "
         f"Harness + prompts: cgb-pd @ {commit[:12]}. "
         f"{n_out}/{len(ids)} fixtures produced ({task_family})."
