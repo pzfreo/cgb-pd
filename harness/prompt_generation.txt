@@ -9,7 +9,7 @@ The grader aligns your part to the reference by rotation and translation ONLY �
 - You MUST author the CAD model in **Partdown** (primary file: `model.part`) and compile/inspect/render/export it ONLY with `{PARTUP}`.
 - Do **NOT** call any MCP tools (especially not `build123d`).
 - Do **NOT** write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.) to build or export STEP geometry. (Short `python3 -c` math snippets to solve tangency/trigonometry coordinates are fine.)
-- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** for PartUp 0.2.8 CLI flags and Partdown 2 syntax/gotchas, and open individual chapters under `reference/partdown-2/` (`index.md`, `profiles.md`, `paths.md`, `features.md`, `drilling.md`, `finishes.md`, `sweeps.md`, `surfaces.md`, `export.md`) or `reference/partdown-3/index.md` only when you need detailed signatures.
+- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** for PartUp CLI flags and Partdown 2 syntax/gotchas, and open individual chapters under `reference/partdown-2/` (`index.md`, `profiles.md`, `paths.md`, `features.md`, `drilling.md`, `finishes.md`, `sweeps.md`, `surfaces.md`, `export.md`) or `reference/partdown-3/index.md` only when you need detailed signatures.
 
 ## Priorities (resolve trade-offs in this order)
 1. **Absolute size** — every printed dimension reproduced exactly; a correctly-shaped part at the wrong scale scores almost nothing.
@@ -24,7 +24,7 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
 
 1. **Build a dimension table (read the drawing once).** Inspect every drawing image (`{DRAWINGS}`) with `read_file` at high resolution.
    - If fine callouts or dense details need zooming: note that Python **`PIL` is not installed**; on macOS use built-in `sips` (`sips -g pixelWidth -g pixelHeight input.png`, then `sips --cropOffset Y X --cropToHeightWidth H W input.png --out /tmp/crop.png`) and **batch your initial view/detail crops into 1–2 shell commands** rather than many serial calls, then read the crops in parallel with `read_file`.
-   - Write out: the overall envelope; every diameter and bolt circle; the full through-thickness profile from the section view (each thickness step, hub/boss height, counterbore, and pocket depth); the count and positions of holes/pockets; and fillet/chamfer sizes.
+   - Write out: the overall envelope; every diameter and bolt circle; the full through-thickness profile from the section view (each thickness step, hub/boss height, counterbore, and pocket depth); an explicit **through-opening vs blind-hole count** (separating holes/slots that clearly go all the way through from blind tapped/counterbored holes and pockets); and fillet/chamfer sizes.
    - **Classify every stacked dimension** as either an overall span or a component span and write one arithmetic chain per affected axis (for example `overall_height = base_height + body_height + boss_height`, so `body_height = overall_height - base_height - boss_height`). Determine each span from both extension-line endpoints in the view where it is dimensioned. Do not double-count a protruding boss already inside an overall span. If an endpoint is visually ambiguous, write both candidate chains and reject any candidate whose final bounding box conflicts with another orthographic view.
    - Do NOT trace or extract pixels from the image (edge/contour detection, flood-fill, thresholding) — dimension and leader lines pollute it and it burns budget; reconstruct geometry parametrically from the printed dimensions.
    - **Encode the table as named `param` / `let` bindings at the top of `model.part`**, never inline magic numbers scattered through sketches and operations. Derive dependent values by formula (`let hole_r = hole_d / 2`) so every printed dimension is checkable in one place.
@@ -43,13 +43,13 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
      ```
    - Whenever you start a risky edit (booleans, shells, lofts, fillets/chamfers), update `model.good.part` first so you can roll back cleanly if `partup` rejects a change. Never overwrite `{OUTPUT}` with a failed or degraded build.
 
-4. **Dominant form correction gate & multi-view / section verification.**
-   - Inspect `preview_sheet.png` (2×2 labeled `iso`, `front`, `top`, `right` views) with `read_file` against each orthographic view on the drawing.
-   - Whenever the part has **internal cavities, stepped bores, section relief, or back/underside features**, inspect them directly with native `partup` CLI tools (no scratch `.part` files needed!):
+4. **Mandatory visual verification gate & multi-view / section check.**
+   - **Never finalize a part without rendering and visually inspecting it.** Every finished part MUST be rendered to `preview_sheet.png` (`--view sheet`) and inspected with `read_file` against each orthographic view on the drawing.
+   - Whenever the drawing includes a **section view, internal cavity, stepped bore, underside feature, or folded sheet-metal bends**, you MUST also render and inspect the matching view directly with native `partup` CLI tools (no scratch `.part` files needed!):
      - Clipped section render: `{PARTUP} render model.part --json --force -o section.png --view iso --clip y=0` (or `--clip x=0` / `--clip z=<mm>`, `--view front --clip y=0`, `--view bottom`, `--view iso-back`, `--view iso-bottom`).
      - Quantitative cross-section area profile: `{PARTUP} info model.part --json --slices z` (verify stepped hubs, pockets, and wall thickness along Z/X/Y against the section view!).
-     - Analytic feature inventory: `{PARTUP} inspect model.part --json --cylinders --planes` (confirm exact bore diameters, hole positions, and step Z-heights against your dimension table!).
-   - Identify the largest semantic mismatch between your model and the drawing — validity is not fidelity. Classify the body family first (thin-walled cover/housing, cored annular flange, axisymmetric stepped revolve, open spoked/ribbed frame, swept tube/elbow, cast bracket with bosses, or prismatic plate). If the body family is wrong, rebuild the primary representation from your named parameters rather than polishing a wrong mass.
+     - Analytic feature inventory: `{PARTUP} inspect model.part --json --cylinders --planes` and `{PARTUP} survey model.part --json` (confirm exact bore diameters, hole positions, step Z-heights, and through-hole vs blind-hole counts against your dimension table!).
+   - Identify the largest semantic mismatch between your rendered views and the cropped drawing views — validity is not fidelity. Check mating interfaces first (every bore/boss diameter, bolt-circle pitch, flange/bend direction, and step depth), because mating-interface errors and wrong through-hole counts cost far more than cosmetic fillets. Classify the body family first (thin-walled cover/housing, cored annular flange, axisymmetric stepped revolve, open spoked/ribbed frame, swept tube/elbow, cast bracket with bosses, or prismatic plate). If the body family is wrong, rebuild the primary representation from your named parameters rather than polishing a wrong mass.
 
 5. **Iterate to fidelity (several passes).**
    - Add remaining steps, bosses, cored pockets, bolt-hole patterns (`repeat`, `spin`, `spread`, `hole(...)`), ribs, and finally cosmetic fillets/chamfers (`fillet`, `chamfer`, `edges(...)`).
@@ -60,9 +60,10 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
      4. Update `model.good.part` after every clean improvement.
    - If one finishing feature (such as a complex fillet/chamfer or difficult boolean) keeps failing after ~6 focused attempts, stop burning turns on it: restore from `model.good.part`, try a simpler valid representation (or apply the fillet earlier before an intersecting cut, or omit that cosmetic fillet), verify clean build, and move on.
 
-6. **Accuracy pass before finishing.**
-   - Run `{PARTUP} info model.part --json --slices z` and `{PARTUP} inspect model.part --json --cylinders`: confirm every printed overall X/Y/Z span, bore diameter, hole count, and through-thickness step matches your dimension table.
-   - Audit every through-opening in `model.part`: cut through ONLY when marked `THRU` / `UNTIL NEXT` or when a view/section clearly shows daylight through it; make blind pockets strictly blind to the printed depth (leaving a floor if a depth nearly breaks through).
+6. **Accuracy, topology & final visual pass before finishing.**
+   - Run `{PARTUP} info model.part --json --slices z`, `{PARTUP} inspect model.part --json --cylinders`, and `{PARTUP} survey model.part --json`: confirm every printed overall X/Y/Z span, bore diameter, hole count, and through-thickness step matches your dimension table.
+   - **Through-hole / genus check**: Audit every opening in `model.part` against the drawing and section views. Cut all the way through ONLY when marked `THRU` / `UNTIL NEXT` or when a view/section clearly shows daylight through the wall; make blind/tapped holes and pockets strictly blind to their printed depth (leaving a floor if a depth nearly breaks through). Confirm the final count of through-openings (and topological genus, if reported by `partup info`) matches the drawing — accidentally cutting blind holes through (or leaving through-holes blind) heavily penalizes topology score.
+   - Build, verify, and render your final candidate (`{PARTUP} build model.part --json --force -o "{OUTPUT}" --verify --render final_sheet.png --view sheet`, plus a matching `--clip` / `--view bottom` render if interior or underside geometry changed) and visually inspect `final_sheet.png` with `read_file` side-by-side against your drawing crops to catch any flipped bend, missing boss/hole, or misplaced mating interface before stopping.
    - Run `{PARTUP} audit "{OUTPUT}" --json`: confirm **zero fatal B-rep or mesh errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`). If any fatal defect appears (e.g. a pinched tangent seam or failed fillet face), adjust the offending feature (overlap fused bodies by `0.5–1 mm` or simplify/reorder the fillet) and rebuild until `audit` is clean.
    - Confirm `{OUTPUT}` exists, is non-empty, is under 50 MB (CADGenBench rejects STEP files > 50 MB unread), and matches the latest `model.part` build.
 
@@ -79,7 +80,7 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
 - Always pass `--json` to `partup` commands and read `line`/`column`/`code`/`message`/`warnings`.
 - Prefer single-pass `{PARTUP} build model.part --json --force -o "{OUTPUT}" --render preview_sheet.png --view sheet` instead of separate `check` + `info` + `build` + `render` calls once a pass is ready to bank.
 - Do NOT write PMI (`datum`, `tolerance`) unless needed — CADGenBench scores B-Rep geometry in standard AP214 STEP, so stick to clean default AP214 output (no `--ap242`).
-- Read `reference/partdown-2/export.md` if you hit a puzzling geometry or selection error. Remember `.floor` selectors require a finite blind cut, and `xz` plane normal points along `-Y`.
+- Read `reference/partdown-2/export.md` if you hit a puzzling geometry or selection error. Remember `.floor` selectors require a finite blind cut, `xz` plane normal points along `-Y`, `arc(...)` uses `through:` (not `via:`), and for `arc(end, center: ...)` either compute tangent/center coordinates to ≥9 decimal digits in `python3` or prefer `arc(end, radius: R)` / `arc(end, through: pt)` to avoid `unequal arc radii` errors.
 - Work efficiently: consolidate related sketch and feature edits into clean updates to `model.part` rather than tiny one-line churn. Only re-render after geometry changes.
 
 ## Final Deliverable
