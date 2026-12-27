@@ -1,0 +1,44 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls; $P audit input.step --json | head -c 3000; $P survey input.step --json | head -c 9000; $P info input.step --js
+[#002] . Read: iso.png
+[#003] . Read: top.png
+[#004] . Bash: cat reference/CHEATSHEET.md | head -c 14000
+[#004]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl {"command":"audit","errors":[],"faces":435,"file":"input.step
+[#004]   <- # Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#005] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/before_bot.png --view bottom >/dev/null 2>&1 & $P render input.step --json --force -o 
+[#005]   <- Exit code 1 {"audit":{"faces":435,"min_wall":{"faces":[364,91],"method":"inward_raycast","min_thickness_mm":0.0019863492631757972,"points_mm":[[-70.48007465146395,136.21036647294767,13.748442540001095],[-70.4782497780706
+[#006] . Read: before_bot.png
+[#007] . Read: before_sec.png
+[#008] . Bash: python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) f=lambda v:[round(x,3) for x in v] for k in('planes','cylinders','tori',
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/b_front.png --view front --clip y=10 >/dev/null 2>&1 & $P render input.step --json --f
+[#010] . Bash: cat reference/partdown-2/finishes.md reference/partdown-2/imports.md | head -c 24000; grep -n "offset\|thicken\|surface" reference/partdown-
+[#010]   <- # Edge selection and finishing `fillet(edges(...),radius)` rolls a round along the selected edges. `chamfer(edges(...),distance)` cuts a bevel. The current body determines which edges survive. Choose a radius that fits e
+[#011] . Bash: cd reference; grep -rn -B3 -A22 "difference(\|intersection(" partdown-2/features.md partdown-2/drilling.md | head -150; grep -rln "differenc
+[#011]   <- partdown-2/features.md-9-cut(sketch, depth: length [, from: length] [, down: bool], draft: angle) partdown-2/features.md-10-revolve(sketch, axis: x|y|pair [, at: length] [, angle: angle]) partdown-2/features.md-11-cut(sk
+[#012] . Bash: python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) for p in d['planes']: if set(p['face_ids'])&{378,380,393,385,382,422,346
+[#012]   <- Exit code 1 Traceback (most recent call last): File "<stdin>", line 2, in <module> FileNotFoundError: [Errno 2] No such file or directory: '_scratch/insp.json'
+[#013] . Read: b_pk.png
+[#014] chat: I'm building the edit: fill the four pockets on the underside, then re-cut each with both Y-running walls moved in 6 mm and the original floor, corner and rim fillets restored.
+[#015] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.rmJtab P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/gen.py <<'E' import json,math d=json.
+[#015]   <- Traceback (most recent call last): File "/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.rmJtab/_scratch/gen.py", line 6, in <module> c=cy(392); C=c['origin_mm'][:2]; R0=c['radius_mm'] ~^^^^^^^^^^
+[#016] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -c " import json;d=json.load(open('_scratch/insp.json'));print([p for p in d['cylinders'] if p['face_id']==392])" sed -i '' "s
+[#016]   <- [{'area_mm2': 2442.0853345689457, 'axial_span_mm': [-43.1756471169, 13.789533095265], 'axis': [0.0, 0.0, 1.0], 'bbox_max_mm': [132.96528246657, 39.769950577482, 13.789533095265], 'bbox_min_mm': [121.78958721343, -2.34842
+[#017] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('_scratch/gen.py').read() s=s.replace("' sketch old_plan on","' // Empty the running body so the tool solids ar
+[#017]   <- partdown 2 part "Pocket walls inward" { // Both Y-running walls of each +X underside pocket move 6 mm into the pocket: // bore-side arc R117.538 -> R123.538; outer wall x=166.239 -> 160.239 (large), end round apex 6 mm i
+[#018] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('_scratch/gen.py').read() s=s.replace("' clear_a = cut(above:xy(-100))'","' sketch far_plan on xy(500) { r = re
+[#018]   <- {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":38,"message":"unsupported: a rolling-ball fillet on a body with local tolerances; with its sections square to the centres' path instead
+[#019] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('_scratch/gen.py').read() i=s.index("' filled = union(stock, fill)'"); j=s.index("open('model.part'") s=s[:i]+'
+[#019]   <- {"audit":{"faces":435,"min_wall":{"faces":[300,91],"method":"inward_raycast","min_thickness_mm":0.0019863492631757972,"points_mm":[[-70.48007465146395,136.21036647294767,13.748442540001095],[-70.47824977807068,136.210366
+[#020] chat: The build is clean and keeps the original 435 faces. I'm running the audit, the diff, wall measurements and close-up renders in parallel.
+[#021] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; C=_scratch/candidate.step $P audit $C --json > _scratch/a.json 2>/dev/null & $P diff input.step $C --json > _scratch/d.json 2>/dev/nu
+[#022] . Read: after_sheet.png
+[#022]   <- audit [('edge_gap', 'warning'), ('corner_gap', 'warning'), ('thin_wall', 'warning')] [] True added_surfaces : [{"area_mm2": 32.068444303194255, "bbox_max_mm": [-80.77027411186404, 90.659462294057, 24.47772436866525], "bb
+[#023] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step output.step --json > _scratch/d0.json 2>/dev/null & $P diff output.step _scratch/candidate.step --json > _scratch/d
+[#024] . Read: after_bot.png
+[#025] . Read: after_pk.png
+[#026] . Read: after_sec.png
+[#027] chat: The spline-face entry also appears in the unedited baseline, so it comes from the STEP re-export and not from this edit. Promoting the result.
+[#028] partup #11: cp model.part model.good.part && cp _scratch/candidate.step output.step && cmp _scratch/candidate.step output.step && ls -l output.step model.part && /Users/paul/repos/cgb-pd/.part
+[#028]   <- -rw-r--r--@ 1 paul staff 8172 27 Dec 17:08 model.part -rw-r--r--@ 1 paul staff 4937396 27 Dec 17:10 output.step {"bbox_max_mm":[215.7393171712,136.26691816312723,45.82435288309901],"bbox_min_mm":[-215.2706263279,-127.411
+[#029] chat: The edit is done: all four underside pockets on the +X side of the bore now have both of their Y-running walls 6 mm further in. The result is in `output.step`, with the source in `model.part`. **How I read the request:** I took "walls with 
+[RESULT] success duration=373s turns=26 in=28 out=16115 partup_cmds=11 mcp_calls=0

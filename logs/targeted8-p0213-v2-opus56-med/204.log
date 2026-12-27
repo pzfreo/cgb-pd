@@ -1,0 +1,27 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls; $P audit input.step --json | head -c 5000; echo; $P survey input.step --json | head -c 14000; echo; $P info in
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 16000
+[#003] . Read: iso.png
+[#004] . Read: top.png
+[#005] . Read: front.png
+[#006] . Read: right.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl {"command":"audit","errors":[],"faces":186,"file":"input.step
+[#006]   <- # Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] chat: The only end pair so far is the Ø5 holes at x=61.26, z=±12, which are 24 mm apart, not 20. I'll check every other hole for a true 20 mm pair before choosing a target.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P survey input.step --json >_scratch/s.json; $P inspect input.step --json --planes --cylinders --cones --tori >_scratch/i.json; $P i
+[#009] . Bash: python3 - <<'E' import json s=json.load(open('_scratch/s.json')) for f in s['features']: if f['category'] not in('fillet','body'): print(f['
+[#010] . Bash: head -c 5000 _scratch/n.json; echo; cat description.yaml edit_description.txt | head -c 1500; ls -la output.step model.part
+[#010]   <- {"bbox_max_mm":[70.257216092248,31.247475000308356,25.235220263233],"bbox_min_mm":[-70.24300479086,-31.252525,-25.23536797206],"centroid_mm":[-15.553456479778418,21.237295927349358,-0.0024657673268206476],"command":"insp
+[#011] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Bracket - end hole spacing" { // Measured: O5 through holes, axis Y, X=61.257216, Z = zc +/- 1
+[#011]   <- {"command":"check","errors":[{"code":"E_SYNTAX","column":13,"file":"model.part","line":16,"message":"expected \"(\""}],"file":"model.part","ok":false,"warnings":[]} reference/partdown-2/drilling.md:28: sketch p on xy { b
+[#012] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('model.part').read() i=s.index(' // xz normal') s=s[:i]+''' // xz normal is -Y, so xz(-y) sits at world +y; ext
+[#012]   <- {"audit":{"faces":186,"min_wall":{"faces":[80,80],"method":"inward_raycast","min_thickness_mm":0.01440112090717413,"points_mm":[[-61.35639074083173,25.281944957784233,-18.004668898405694],[-61.34924713552469,25.273502392
+[#013] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp output.step _scratch/baseline.step $P diff _scratch/baseline.step _scratch/candidate.step --json >_scratch/d2.json & $P diff input.
+[#014] . Read: after_sheet.png
+[#015] . Read: after_front.png
+[#016] . Read: zoom.png
+[#016]   <- == d {'changed_region_bbox_mm': [[-69.76343795145249, -6.252525000000001, -20.79776020751], [63.757216092248, 31.247475, 25.221343564593]], 'command': 'diff', 'delta_bbox_max_mm': [0.0, 3.552713678800501e-15, 0.0], 'delt
+[#017] chat: The distant differences also appear in the untouched re-export. Measured against that baseline, my edit changes only the two holes, so I'm promoting it.
+[#018] . Bash: cp model.part model.good.part && cp _scratch/candidate.step /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.CSA3fz/output.s
+[#019] chat: I moved the two end holes 10 mm further apart, but they now sit **34 mm** apart, not 30. In `input.step` they measure 24 mm apart, not the 20 mm in your request. **Target:** the two Ø5 mm through holes at the far end (x = 61.257, z = ±12). 
+[RESULT] success duration=110s turns=17 in=16 out=5516 partup_cmds=5 mcp_calls=0
