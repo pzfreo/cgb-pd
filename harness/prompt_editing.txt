@@ -32,11 +32,11 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      {PARTUP} inspect input.step --json --planes --cylinders --cones --tori
      ```
    - Use `survey` to immediately identify named features (holes, bosses, pockets, slots, fillets, chamfers, and patterns with exact sizes & centers), and narrow down any target region with `{PARTUP} inspect input.step --json --near X,Y,Z --radius R` (or inspect cross-sections via `{PARTUP} info input.step --json --slices z`).
-   - **Pre-flight repair if `input.step` has fatal geometry/mesh defects**:
+   - **Pre-flight audit & automatic healing of `input.step`**:
+     - `import("input.step")` automatically runs `partup`'s tolerant import healing (collapsing degenerate slivers, snapping tangent-circle cusps, and zipping crossed fillet tips).
      - Check `audit` warnings with `severity == "error"` — specifically fatal B-rep or mesh defects (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`). Ignore cosmetic warnings (`edge_gap`, `corner_gap`, `sliver_face`) and horn-torus `suspect_fillet` (`minor == major`) on untouched imported faces.
-     - If `input.step` has fatal defects (`open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `solid_invalid`, `self_intersection`):
-       1. Run `{PARTUP} heal input.step -o _scratch/healed.step --force --json`. If `clean` is `true` (or it reduces fatal defects with small `max_displacement_mm` and negligible `delta_volume_mm3`), base `model.part` on `stock = import("_scratch/healed.step")`.
-       2. If fatal defects remain (with 3D `location_mm` / `bbox_mm` / `faces` in `defects_after`), inspect that localized region with `{PARTUP} inspect ... --near X,Y,Z --radius R` and `{PARTUP} render ... --clip ...`. If the defect is a tiny localized seam pinch, sliver, or un-meshable patch that can be cleaned with a **minimal local Partdown fix** (e.g. a tiny overlapping patch or local cleanup cut confined strictly to that defect without changing unrelated geometry or overall dimensions), apply that repair first and confirm `{PARTUP} audit _scratch/repaired.step --json` clears the fatal defect. Do **not** distort unrelated faces or burn more than 2–3 attempts on an unfixable pre-existing defect.
+     - If `input.step` still reports fatal defects, you may run `{PARTUP} heal input.step -o _scratch/healed.step --force --json` and base `model.part` on `stock = import("_scratch/healed.step")` **only** if `clean` is `true` (or it strictly reduces fatal defects with negligible `delta_volume_mm3`).
+     - **Never add ad-hoc Partdown pins, patches, or cleanup cuts onto unrelated faces of `input.step`** to silence pre-existing `audit` warnings — that violates Priority 3 (preserving untouched geometry) and can introduce new B-rep defects. Leave unrelated pre-existing `input.step` regions untouched and focus strictly on ensuring your edit introduces **zero new** defects.
    - Bank a baseline through `partup`:
      ```text
      partdown 2
@@ -77,7 +77,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      {PARTUP} diff input.step _scratch/candidate.step --json
      ```
    - **Check STEP validity (`--verify` + `partup audit`) rigorously**:
-     - Confirm your edit introduces **ZERO new fatal errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`) compared to the baseline audit — and aim for **zero fatal errors overall** whenever achievable.
+     - Confirm your edit introduces **ZERO new fatal errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`) compared to the baseline audit. Do **not** add ad-hoc Partdown patches on unrelated faces to silence pre-existing baseline warnings.
      - If your edit introduces a new mesh or B-rep defect (e.g. a coplanar kiss, grazing tangent cut, or thin sliver leaving `non_manifold_mesh_edges` or `open_mesh_edges`), adjust overlap/clearance (`+0.5–1.0 mm` into stock or past entry faces) and re-verify before promoting!
    - **Check `partup diff` rigorously**:
      - `unchanged` must be `false` (verify the edit actually took!).
