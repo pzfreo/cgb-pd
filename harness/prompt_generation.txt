@@ -29,8 +29,9 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
    - Do NOT trace or extract pixels from the image (edge/contour detection, flood-fill, thresholding) — dimension and leader lines pollute it and it burns budget; reconstruct geometry parametrically from the printed dimensions.
    - **Encode the table as named `param` / `let` bindings at the top of `model.part`**, never inline magic numbers scattered through sketches and operations. Derive dependent values by formula (`let hole_r = hole_d / 2`) so every printed dimension is checkable in one place.
 
-2. **Choose the right Partdown version and body family.**
+2. **Choose the right Partdown version, coordinate frame, and body family.**
    - Default to `partdown 2`. Use `partdown 3` only when you specifically need a Partdown 3 preview feature documented in `reference/partdown-3/index.md` (such as vertical cap `draft`, two-distance chamfers, closed inward shells, or inch literals).
+   - **Match the drawing's native coordinate frame:** place the primary plan/top view flat in `XY` (`+X` to the right, `+Y` up as drawn in the top view) with the base resting on `z = 0` and extruding along `+Z` (and primary symmetry/datum centered cleanly near `x = 0, y = 0`). Do not model a flat or plate-like part standing upright on `XZ` when the drawing shows a flat plan view, and match the drawing's top-view orientation rather than rotating it 180°.
    - **Build the side profile / Z-profile and primary body family first, then plan features and hole patterns.** Do NOT extrude the plan outline at one uniform thickness unless the section genuinely shows a flat plate of constant thickness. Covers, housings, brackets, and castings are often thin-walled shells (`shell(...)`), revolves (`revolve(...)`), lofts (`loft(...)`), sweeps (`sweep(...)` / `tube(...)`), or cored bodies — model the true body family as part of primary construction before adding bolt holes and finishes.
    - You can also run `{PARTUP} example <name>` to see concise working Partdown 2 idioms (`blank`, `jig`, `bearing`, `hub`, `roller`, `flange`, `elbow`, `bushing`, `coupon`, `mount`, `rail`, `fin`, `pin`).
 
@@ -82,6 +83,7 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
 - Always pass `--json` to `partup` commands and read `line`/`column`/`code`/`message`/`warnings`.
 - Prefer single-pass `{PARTUP} build model.part --json --force -o "{OUTPUT}" --render preview_sheet.png --view sheet` instead of separate `check` + `info` + `build` + `render` calls once a pass is ready to bank.
 - Do NOT write PMI (`datum`, `tolerance`) unless needed — CADGenBench scores B-Rep geometry in standard AP214 STEP, so stick to clean default AP214 output (no `--ap242`).
+- Prefer native `chamfer(...)` and `fillet(...)` finishes over manual drafted-cut workarounds when they compile cleanly — they keep face structure and triangulation symmetric and compact.
 - Read `reference/partdown-2/export.md` if you hit a puzzling geometry or selection error. Remember `.floor` selectors require a finite blind cut, `xz` plane normal points along `-Y`, `arc(...)` uses `through:` (not `via:`), and for `arc(end, center: ...)` either compute tangent/center coordinates to ≥9 decimal digits in `python3` or prefer `arc(end, radius: R)` / `arc(end, through: pt)` to avoid `unequal arc radii` errors.
 - Work efficiently: consolidate related sketch and feature edits into clean updates to `model.part` rather than tiny one-line churn. Only re-render after geometry changes.
 

@@ -72,13 +72,13 @@ tail -n0 -f work/<run_name>/<id>_run/stream.jsonl \
 
 ## Post-run generation pose canonicalization (optional)
 
-CADGenBench's aligner (`cadgenbench.eval.alignment`) uses a least-rotation tie-breaker over coarse PCA candidates and ICP-refined poses, and CADGenBench's own cheat sheet recommends keeping generation parts centered near the origin with the longest axis along X. Because `partup` itself should not arbitrarily relocate a user's coordinate frame, `cgb-pd` provides a strictly blind, deterministic, proper rigid-body (`det = +1`) post-run tool for **generation fixtures only** (editing fixtures `>= 200` are copied byte-for-byte untouched):
+CADGenBench's aligner (`cadgenbench.eval.alignment`) tests `identity = (I, 0)` alongside coarse PCA candidates using a least-rotation tie-breaker (`0.005 * diag` Chamfer tolerance). Controlled A/B testing showed that shifting parts already resting on `z = 0` down to `z_ctr = 0` hurts `(I, 0)` alignment, while laying clearly upright `XZ`-built parts (`dim_Y < 0.75 * min(dim_X, dim_Z)`) flat onto `XY` via `Rx(-90°)` recovers large alignment wins. Because `partup` itself should not arbitrarily relocate a user's coordinate frame, `cgb-pd` provides a strictly blind, deterministic, proper rigid-body (`det = +1`) post-run tool for **generation fixtures only** (editing fixtures `>= 200` and already-flat generation fixtures are copied byte-for-byte untouched):
 
 ```sh
-python3 tools/canonicalize_pose.py results/<src_run> results/<dst_run> --mode bbox-xyz
+python3 tools/canonicalize_pose.py results/<src_run> results/<dst_run> --mode lay-flat-z0
 ```
 
-It transforms 3D `CARTESIAN_POINT` and `DIRECTION` entities directly in ISO-10303-21 STEP text (preserving native `springrep` STEP files without OCCT re-export), verifies exact volume, face/solid count, genus, and centered bounding box via `.partup/bin/partup info`, and stamps `pose_canonicalization` provenance into `run_meta.json` and `canonicalize_meta.json`.
+It transforms 3D `CARTESIAN_POINT` and `DIRECTION` entities directly in ISO-10303-21 STEP text (preserving native `springrep` STEP files without OCCT re-export), verifies exact volume, face/solid count, genus, and resulting bounding box via `.partup/bin/partup info`, and stamps `pose_canonicalization` provenance into `run_meta.json` and `canonicalize_meta.json`.
 
 ## Validate & package a submission
 

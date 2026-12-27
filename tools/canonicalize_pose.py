@@ -92,10 +92,21 @@ def _rot_angle_deg(R: list[list[float]]) -> float:
 
 def choose_transform(
     bmin: list[float], bmax: list[float], mode: str
-) -> tuple[list[list[float]], list[float]]:
-    """Choose proper rigid transform (R, t) mapping x -> R @ x + t."""
+) -> tuple[list[list[float]], list[float]] | None:
+    """Choose proper rigid transform (R, t) mapping x -> R @ x + t, or None to skip."""
     dims = [bmax[i] - bmin[i] for i in range(3)]
     ctr = [(bmin[i] + bmax[i]) / 2.0 for i in range(3)]
+
+    if mode == "lay-flat-z0":
+        # Only rotate clearly upright XZ-built parts (dim_Y < 0.75 * min(dim_X, dim_Z))
+        # flat onto XY via Rx(-90 deg) and center them; leave parts already resting
+        # flat on XY untouched so z_min = 0 parts keep identity (I, 0) alignment.
+        if dims[1] >= 0.75 * min(dims[0], dims[2]):
+            return None
+        R = [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]]
+        Rc = _mat_vec(R, ctr)
+        t = [-Rc[0], -Rc[1], -Rc[2]]
+        return R, t
 
     if mode == "center-only":
         R = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
@@ -249,9 +260,9 @@ def main() -> int:
     ap.add_argument("dst_run", type=Path, help="Destination results/<run> directory")
     ap.add_argument(
         "--mode",
-        choices=("bbox-xyz", "center-only"),
-        default="bbox-xyz",
-        help="Canonical pose rule for generation fixtures (default: bbox-xyz)",
+        choices=("lay-flat-z0", "bbox-xyz", "center-only"),
+        default="lay-flat-z0",
+        help="Canonical pose rule for generation fixtures (default: lay-flat-z0)",
     )
     ap.add_argument(
         "--partup",
@@ -307,7 +318,14 @@ def main() -> int:
         src_step = fdir / "output.step"
         dst_step = dst_fdir / "output.step"
         before = partup_info(args.partup, src_step)
-        R, t = choose_transform(before["bbox_min_mm"], before["bbox_max_mm"], args.mode)
+        chosen = choose_transform(before["bbox_min_mm"], before["bbox_max_mm"], args.mode)
+        if chosen is None:
+            records[fid] = {
+                "action": "copied_unchanged",
+                "reason": f"already_canonical_under_{args.mode}",
+            }
+            continue
+        R, t = chosen
         stats = transform_step_file(src_step, dst_step, R, t)
         after = partup_info(args.partup, dst_step)
 
