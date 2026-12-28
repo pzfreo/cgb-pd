@@ -40,24 +40,30 @@ part "Name" {
 - Path outlines (auto-closed):
   `path([x0,y0], line([x1,y1]), arc([x2,y2], center:[cx,cy], way:ccw|cw), arc([x3,y3], through:[mx,my]), arc([x4,y4], radius:R, way:ccw|cw))`
   - Endpoints of `arc(..., center:..., way:...)` must lie at the same radius from `center` (use ≥9 decimal digits from `python3` or prefer `radius:` / `through:`); `way` is viewed from `+local Z`.
-- Region operators: `a + b` (union), `a - b` (difference), `a * b` (intersection), `round(region, r)`, `offset(region, dist)` (`+` expand, `-` inset), `move(r, [dx,dy])`, `turn(r, A deg)`, `mirror(r, across:x|y)`.
+- Region operators: `a + b` (union), `a - b` (difference), `a & b` (intersection), `round(region, r)`, `offset(region, dist)` (`+` expand, `-` inset), `move(r, [dx,dy])`, `turn(r, A deg)`, `mirror(r, across:x|y)`.
 - 2D Patterns: `repeat(region, at:[[x,y], ...])`, `spin(region, count:N, around:[cx,cy])`, `spread(...)`, `spline([[x,y], ...])`.
 
 ## 3D Solid Features (`partdown-2/features.md`, `partdown-2/drilling.md`, `partdown-2/sweeps.md`, `partdown-2/imports.md`)
-- `stock = import("input.step")` (or `import("input.step", origin:place(...))` for rotated `.step` stock; unlimited STEP file size by default).
+- `stock = import("input.step")` (or `import("input.step", origin:place(...), scale:[sx,sy,sz])` for placed/scaled `.step` or `.part` stock; additive sibling `import(...)` on non-empty stock unions cleanly into the running body; `cut(import: ...)` subtracts an imported tool).
+- **Direct face edits (official Partdown 2/3, works directly on `stock.near([x,y,z])` or `+`-joined face sets)**:
+  - `offset(stock.near([x,y,z]) + ..., by: d)` (offset planar/cylindrical/bent faces outward `+d` or inward `-d` along face normals, preserving adjacent tangencies)
+  - `move(stock.near([x,y,z]) + ..., by: [dx, dy, dz])` (translate selected faces rigidly)
+  - `delete(stock.near([x,y,z]) + ...)` (defeature/remove selected fillet, chamfer, or boss faces and heal adjacent faces)
+  - `draft(faces, angle: A deg, from: xy(z) | frame)` (apply draft tilt to selected planar/cylindrical faces)
 - `extrude(sketch, height[, down:true, both:true, draft:A deg])`
 - `cut(sketch, depth:D[, from:F, draft:A deg, outside:true])`, through `cut(sketch)`, or planar trim `cut(above:xy(z0))` / `cut(below:xy(z0))`
 - `revolve(sketch, axis:x|y|[u,v][, angle:A deg])` (keep profile on one side of axis)
-- `hole(face_or_plane, at:[[x,y], ...], d:D[, depth:H, counterbore_d:CD, counterbore_depth:CH, countersink_d:CSD])`
-- `shell(open:[face, ...], wall:T)` (open shells; Partdown 3 adds closed inward shells)
+- `hole(face_or_plane, at:[[x,y], ...], d:D[, depth:H, counterbore_d:CD, counterbore_depth:CH, countersink_d:CSD, countersink_angle:A deg])`
+- `shell(open:[face, ...], wall:T)` or closed inward `shell(wall:T)` (both Partdown 2 and 3)
 - `loft([sk1, sk2, ...])` / `cut(loft:[sk1, sk2])` (monotonically ordered parallel sections)
 - `tube(along:[[x,y,z], ...] | spline(...) | helix(...), d:OD[, wall:W, bend:R])`
 - `sweep(sketch, along:[[x,y,z], ...][, bend:R])`
-- Named booleans: `union(a, b)`, `difference(a, b)`, `intersection(a, b)`, `split(by:xy|xz|yz|plane, half:0|1)`.
-- Feature patterns: `repeat(feat, ...)`, `mirror(feat, across:xy|xz|yz)`, `spin(feat, ...)`.
+- `split(by:xy|xz|yz|plane, half:0|1)` and feature patterns: `repeat(feat, ...)`, `mirror(feat, across:xy|xz|yz)`, `spin(feat, ...)`.
 
 ## Edge Selection & Finishes (`partdown-2/finishes.md`)
-- `fillet(edges(...), r)` and `chamfer(edges(...), d)` (Partdown 3 adds two-distance chamfers & vertical cap `draft`).
+- `fillet(edges(...), r)`, variable-radius `fillet(edges(...), [r0, r1, ...], at: [p0, p1, ...])`, full-round `fillet(between: [f1, f2], full: f_mid)`.
+- `chamfer(edges(...), d)`, two-distance `chamfer(edges(...), [d1, d2], along: face)`, distance-angle `chamfer(edges(...), d, angle: A deg, along: face)`.
+- Reusable edge-set bindings: `let e = edges(...) + edges(...)`.
 - Selectors: `edges(feat)`, `edges(feat, vertical|circular)`, `edges(feat.top)`, `edges(feat.left, feat.sides)`, `edges(featA, featB)`, `edges(near:[x,y,z])`.
 - **Gotchas**:
   - `.floor` requires a **finite blind cut** (`E_MODEL: ... requires a finite cut` if cut is through).
