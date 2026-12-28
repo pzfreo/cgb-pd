@@ -1,0 +1,34 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json | head -c 3000; $P info input.step --json | head -c 2500; $P survey input.step --js
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 14000
+[#003] . Read: iso.png
+[#004] . Read: top.png
+[#004]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl {"command":"audit","errors":[],"faces":286,"file":"input.step
+[#004]   <- # Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#005] . Read: before_bottom.png
+[#006] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.json')) print(d.keys()) for k in('planes','cylinders','cones','tori'): v=d
+[#006]   <- <persisted-output> Output too large (43.3KB). Full output saved to: /Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-kPGY64/a7c9d626-8b46-4515-b446-b324b81ad7d5/tool-re
+[#007] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part $P build model.
+[#007]   <- {"audit":{"faces":286,"min_wall":{"faces":[109,109],"method":"inward_raycast","min_thickness_mm":0.00038893233982744763,"points_mm":[[-18.827725904016322,-38.182589846018374,4.009695927025779],[-18.82771939210794,-38.182
+[#008] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.json')) r=lambda b:[round(x,2) for x in b] for k in('planes','cylinders','
+[#009] . Read: before_sec.png
+[#010] . Read: before_ib.png
+[#011] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.json')) r=lambda b:[round(x,4) for x in b] for k in('cylinders','cones','t
+[#012] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup i=0; for p in -18.8,-25.7,-32.5 20,-7,-32.5 60,-25.7,-32.5; do i=$((i+1)); $P inspect input.step --json --near $p --radius 6 > _scratc
+[#013] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > a.part <<'E' partdown 2 part "Shortened interior bosses" { // Three freestanding D16/D10 bosses inside the shell let base_z = 29
+[#013]   <- === a errs [{"code": "E_SYNTAX", "column": 7, "file": "a.part", "line": 10, "message": "expected \"=\""}] None None None {"command": "diff", "errors": [{"code": "E_INPUT", "column": null, "file": "_scratch/a.step", "line
+[#014] . Bash: grep -rnE "^\s*(\w+ = )?(cut|move|offset)\(" reference/partdown-2/*.md | head -40; grep -rnE "stock.near" reference | head -20; grep -n -A12
+[#015] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/^ move(/ shortened = move(/' a.part cat > b.part <<'E' partdown 2 part "Shortened interior bosses" { // Three freestandin
+[#015]   <- === a errs [{"code": "E_MODEL", "column": 3, "file": "a.part", "line": 10, "message": "unsupported: moving a seam that is not a circle"}] None None None {"command": "diff", "errors": [{"code": "E_INPUT", "column": null, 
+[#016] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ls -la output.step _scratch/*.step 2>&1 ( $P heal input.step -o _scratch/healed.step --force --json > _scratch/heal.json 2>&1 ) & ( $P
+[#016]   <- (eval):2: no matches found: _scratch/*.step errs [] 99863.69178710585 286 1 {"added_surfaces": [{"area_mm2": 3.0627929054690246, "bbox_max_mm": [-62.19800189356, 21.790040143493332, -19.49824851076], "bbox_min_mm": [-64.
+[#017] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P build model.good.part --json --force -o _scratch/base.step > _scratch/base_build2.json 2>&1 $P diff _scratch/base.step _scratch/b.s
+[#018] . Read: b.ib.png
+[#019] . Read: b.sheet.png
+[#019]   <- ## bb {'changed_region_bbox_mm': [[-27.540111477570004, -34.182979348260005, -32.49824851076], [65.709502345523, 0.328905276009865, 32.501751489234]], 'command': 'diff', 'delta_bbox_max_mm': [0.0, 0.0, 0.0], 'delta_bbox_
+[#020] chat: The unedited round trip gives the same NURBS noise, and against it the only differences are the three bosses. I'll promote the build and look at the section view.
+[#021] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp b.part model.part && cp model.part model.good.part && rm a.part b.part $P build model.part --json --force -o output.step > _scratch
+[#022] . Read: b.sec.png
+[#022]   <- -rw-r--r--@ 1 paul staff 1889726 28 Dec 01:53 output.step identical {"added_surfaces":[],"analysis":{"aligned":true,"alignment_note":null,"differences":[],"max_deviation_point_mm":null,"max_surface_deviation_mm":0.0,"oth
+[#023] chat: The three freestanding bosses inside the shell are now 30 mm long, measured from the shell's inner surface to their ends, and nothing else on the part changed. One defect already in `input.step` carries through to `output.step`: face 50, a 
+[RESULT] success duration=337s turns=22 in=22 out=8362 partup_cmds=8 mcp_calls=0

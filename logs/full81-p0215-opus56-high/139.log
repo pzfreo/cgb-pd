@@ -1,0 +1,55 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Read: input.png
+[#002] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; ls -R . | head -50; sips -g pixelWidth -g pixelHeight inp
+[#002]   <- attempt.1.main.stream.jsonl description.yaml input.png mcp_config.json prompt.txt reference stream.jsonl ./reference: CHEATSHEET.md partdown-2 partdown-3 PROVENANCE.json ./reference/partdown-2: assemblies.md drilling.md 
+[#003] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 in
+[#004] chat: The shared `/tmp` is crowded with other runs' files, so I'll put my crops in a private directory from here on.
+[#005] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; mkdir -p crops; c(){ sips --cropOffset $1 $2 --cropToHeig
+[#006] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 in
+[#007] . Read: top.png
+[#008] . Read: secA.png
+[#009] . Read: side.png
+[#010] . Read: secB.png
+[#011] . Read: front.png
+[#012] . Read: iso.png
+[#013] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 in
+[#014] . Read: isoN.png
+[#015] . Read: isoS.png
+[#016] . Read: topUL.png
+[#017] . Read: lip.png
+[#018] . Read: fins.png
+[#019] . Read: frontL.png
+[#020] . Read: isoW.png
+[#021] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out crops/$5.png >/dev/null; s
+[#022] . Read: finL.png
+[#023] . Read: sideF.png
+[#024] . Read: sideT.png
+[#025] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; cat reference/partdown-2/finishes.md; grep -n -i -A12 "lo
+[#025]   <- # Edge selection and finishing `fillet(edges(...),radius)` rolls a round along the selected edges. `chamfer(edges(...),distance)` cuts a bevel. The current body determines which edges survive. Choose a radius that fits e
+[#026] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; cat > model.part <<'E' partdown 2 part "Pump housing" { // ---- printed dimensions (mm) ---- para
+[#026]   <- {"bbox_max_mm":[164.0,157.0,270.00000000000006],"bbox_min_mm":[-157.0,-157.0,0.0],"centroid_mm":[0.0032915284291532565,-0.09726340527864236,104.18338237536443],"command":"check","dimensions_mm":[321.0,314.0,270.000000000
+[#027] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; cat > /tmp/cgb_LEsbOU_edit.py <<'E' import re,sys p=sys.argv[1]; t=open(p).read() a=t.index(" // 
+[#027]   <- {"audit":{"faces":289,"min_wall":{"faces":[104,102],"method":"inward_raycast","min_thickness_mm":4.9999999999999964,"points_mm":[[159.76563013660484,35.1,10.983333333333334],[159.76563013660484,30.1,10.983333333333334]]}
+[#028] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; cp model.part model.good.part; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render model.part
+[#029] . Read: preview_sheet.png
+[#029]   <- {"bbox_max_mm":[164.0,157.0,270.00000000000006],"bbox_min_mm":[-164.0,-157.0,0.0],"centroid_mm":[0.000034914755331547456,-0.006477584439266401,102.5387378502963],"dimensions_mm":[328.0,314.0,270.00000000000006],"faces":2
+[#030] chat: The sheet shows an error the size checks couldn't catch: the rounded fin tops sweep down into the fins instead of up. The revolve angle has the wrong sign, so I'll fix that and rebuild.
+[#031] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; sed -i '' 's/angle: -59 deg/angle: 59 deg/; s/angle: -90 deg/angle: 90 deg/' model.part P=/Users/
+[#032] . Read: preview_sheet.png
+[#033] . Read: v_bb.png
+[#034] . Read: v_front.png
+[#035] . Read: v_iso.png
+[#035]   <- {"audit":{"faces":285,"min_wall":{"faces":[102,100],"method":"inward_raycast","min_thickness_mm":4.9999999999999964,"points_mm":[[159.76563013660484,35.1,14.257839290173942],[159.76563013660484,30.1,14.257839290173942]]}
+[#036] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; cp model.part model.good.part sed -i '' 's/\[body_r, wedge_z\], \[140, wedge_z\]\]/[body_r - 0.5,
+[#036]   <- 96: p = polygon([[140, base_t - 5], [bulge - 0.2, base_t - 5], [bulge - 0.2, base_t], [body_r - 0.5, wedge_z + 0.5 * (wedge_z - base_t) / (bulge - 0.2 - body_r)], [140, wedge_z]]) {"command":"build","errors":[{"code":"E_
+[#037] . Read: final_sheet.png
+[#038] . Read: v_secA.png
+[#039] . Read: v_w.png
+[#040] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU sed -i '' 's/\[body_r - 0.5, wedge_z + 0.5 \*/[body_r - over, wedge_z + over */; s/^ let bulge_shi
+[#040]   <- {"audit":{"faces":281,"min_wall":{"faces":[98,96],"method":"inward_raycast","min_thickness_mm":4.9999999999999964,"points_mm":[[159.76563013660484,35.1,14.257839290173942],[159.76563013660484,30.1,14.257839290173942]]},"
+[#041] . Read: final_sheet.png
+[#042] . Read: v_secA.png
+[#043] . Read: v_w.png
+[#044] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.LEsbOU; cp model.part model.good.part; rm -f /tmp/cgb_LEsbOU_edit
+[#045] chat: The housing is modelled in `model.part` and exported to `output.step` (1.4 MB). It is one valid solid, and the audit found no errors or warnings. I compared renders with the front, side, top and isometric views and with section B-B. For sec
+[RESULT] success duration=307s turns=46 in=38 out=30631 partup_cmds=7 mcp_calls=0

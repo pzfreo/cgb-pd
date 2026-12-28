@@ -1,0 +1,47 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -la . renders reference; $P audit input.step --json | head -c 3000; echo; $P info input.step --json | head -c 3
+[#002] . Bash: cat reference/CHEATSHEET.md reference/partdown-2/imports.md
+[#003] . Read: iso.png
+[#004] . Read: top.png
+[#005] . Read: front.png
+[#006] . Read: right.png
+[#006]   <- .: total 8672 drwxr-xr-x@ 2 paul staff 64 28 Dec 01:44 _scratch drwx------@ 13 paul staff 416 28 Dec 01:44 . drwx------@ 6170 paul staff 197440 28 Dec 01:44 .. -rw-r--r--@ 1 paul staff 4268 28 Dec 01:44 attempt.1.main.st
+[#006]   <- # Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] chat: Next I'll bank the baseline and look at the underside and hub section, running the independent steps in parallel.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part sysctl -n hw.ncpu (
+[#009] . Bash: cat reference/partdown-2/features.md | head -c 22000; ls reference/partdown-2 reference/partdown-3; grep -n "ADVANCED_FACE" input.step | tai
+[#009]   <- 18 {"audit":{"faces":156,"min_wall":{"faces":[86,147],"method":"inward_raycast","min_thickness_mm":3.3881685699622626,"points_mm":[[80.43014383598889,157.65958833986753,16.884354813936778],[80.40582876507514,161.04317030
+[#010] . Read: before_bot.png
+[#011] . Read: before_sec.png
+[#012] partup #3: cat _scratch/t?|grep real; python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.json')) print([ (f['face_id'],f['sense'],f['radius_mm'],f['axial_span_mm']) for f in d[
+[#012]   <- [(82, 'convex', 2.000249977876, [41.268149120638476, 42.2323005709958]), (70, 'convex', 2.000249977882, [41.26814912099104, 42.232300570980996]), (141, 'convex', 2.000249977906, [41.268149120907026, 42.23230057097935]), 
+[#013] chat: The 7 blades are confirmed on a Ø360 hub: concave torus R171.61/r140, 1 mm corner fillet, Ø30 bore. Next I'll measure the extent of one blade, so I can isolate it cleanly from its neighbours.
+[#014] . Bash: cat > _scratch/meas.py <<'E' import numpy as np d=np.load('input.mesh.npz',allow_pickle=False) print({k:d[k].shape for k in d.files}) E pyth
+[#014]   <- Exit code 1 Traceback (most recent call last): File "/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.Kw1hB9/_scratch/meas.py", line 1, in <module> import numpy as np ModuleNotFoundError: No module
+[#015] . Bash: grep -n -i "body\|bodies\|lump\|component\|largest\|disjoint" -r reference | head -40; sed -n 1,200p reference/partdown-3/index.md | head -c
+[#016] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.json')) for f in d['cylinders'][-2:]+d['planes']+d['tori'][:1]+d['tori'][7
+[#017] chat: No numpy here, so I'll parse the mesh in pure Python. This is measurement only.
+[#018] . Bash: cat > _scratch/meas.py <<'E' import zipfile,struct,re,math,ast,sys from collections import defaultdict def load(p): out={} with zipfile.ZipF
+[#019] partup #4: cat > _scratch/mask.py <<'E' import json,math d=json.load(open('_scratch/blade.json'));cut=d['cut'];S=d['S'];P7=360/7 def slab(z0,z1,rs): # bounds of theta per r-node, windowed A=[
+[#019]   <- -62 -45 margin in/out mm [17.61, 17.61] -45 -35 margin in/out mm [24.48, 24.48] -35 -25 margin in/out mm [25.21, 25.21] -25 -15 margin in/out mm [10.0, 17.61] -15 0 margin in/out mm [10.09, 11.82] 0 20 margin in/out mm [
+[#020] chat: The mask clears the blade and its neighbours by at least 10 mm everywhere. Now I'll build the single blade and the bare hub as separate parts, testing them in parallel.
+[#021] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup HUB='path([15, -15.12580865889], line([44.367730523462, -15.12580865889]), arc([45.27015904954073, -14.55664825238086], center:[44.367
+[#021]   <- == hub {"audit":{"faces":6,"min_wall":{"faces":[1,3],"method":"inward_raycast","min_thickness_mm":9.825825745203923,"points_mm":[[150.0,-90.0,74.874191341103],[150.0,-90.0,65.04836559589907]]},"passed":true,"solid_valid"
+[#022] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > wedge.part <<E partdown 2 part "Wedge" { stock = import("input.step") one = cut(import:"blade_mask.part", outside:true) } E cat 
+[#022]   <- == wedge {"audit":{"faces":163,"min_wall":{"faces":[9,27],"method":"inward_raycast","min_thickness_mm":0.2712259198063161,"points_mm":[[43.29701662154899,13.066969545378118,-14.639261800651783],[43.07419913617016,12.9997
+[#023] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup for k in 1 2 3 4 5 6; do read c s <<< $(python3 -I -c "import math;a=math.radians($k*360/7);print('%.15f %.15f'%(math.cos(a),math.sin(
+[#024] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup rm -f _scratch_w?.part cat > model.part <<'E' partdown 2 part "Impeller, 5 blades" { // Blade count 7 -> 5: pitch 360/7 deg -> 72 deg 
+[#024]   <- $P build model.part --json --force -o _scratch/candidate.step --verify > 92.13s user 0.85s system 114% cpu 1:20.95 total {"audit":{"faces":114,"min_wall":{"faces":[24,47],"method":"inward_raycast","min_thickness_mm":0.58
+[#025] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; C=_scratch/candidate.step $P audit $C --json > _scratch/ca.json 2>/dev/null & $P diff input.step $C --json > _scratch/diff.json 2>/de
+[#025]   <- audit True {'genus': 1, 'per_solid': [{'faces': 114, 'genus': 1, 'voids': 0}], 'shells': 1, 'solids': 1, 'voids': 0} [] [('edge_gap', 'warning', 0.019485804036005173), ('corner_gap', 'warning', 0.004428448123275541), ('t
+[#026] . Read: after_bot.png
+[#027] . Read: after_sheet.png
+[#028] . Read: after_root.png
+[#029] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' import json,math for w in json.load(open('_scratch/ca.json'))['warnings']: if w['code']=='thin_wall': print(json.du
+[#029]   <- {"bbox_mm": [[-173.12781727712039, -49.262144541828576, 29.874191341103], [-172.5687725991169, -49.10307282148761, 29.874191341103]], "code": "thin_wall", "count": 1, "edges": [], "faces": [24, 47], "feature": null, "loc
+[#030] . Read: tip_before.png
+[#031] . Read: tip_after.png
+[#032] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part && cp _scratch/candidate.step output.step && ls -la output.step model.part blade_mask.part wedge.part &&
+[#032]   <- -rw-r--r--@ 1 paul staff 11097 28 Dec 01:47 blade_mask.part -rw-r--r--@ 1 paul staff 1450 28 Dec 01:49 model.part -rw-r--r--@ 1 paul staff 2052173 28 Dec 01:52 output.step -rw-r--r--@ 1 paul staff 111 28 Dec 01:48 wedge.
+[#033] chat: The impeller now has 5 blades instead of 7, and the result is saved in `output.step`, built from `model.part` with `partup`. **Scope:** I read "from 7 to 5" as a change to the pattern count, so the blades are evenly spaced at 72° rather tha
+[RESULT] success duration=488s turns=29 in=28 out=20601 partup_cmds=11 mcp_calls=0

@@ -1,0 +1,43 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -50; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json | head -c 3000; echo; $P survey input.step --json | head -c 12000; 
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 14000; echo; echo =======; cat reference/partdown-2/imports.md | head -c 14000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- [… earlier output omitted; full output: /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-w2l7Kt/8c96a066-7e41-4d68-9f0d-d919a831e78f/tasks/b5su0zwup.output] thread 'main' (2
+[#006]   <- # Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] chat: The three targets are visible on the -Y end face. I'll check the output from the slow run, and measure the cylinders separately at the same time.
+[#008] partup #2: F=/private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-w2l7Kt/8c96a066-7e41-4d68-9f0d-d919a831e78f/tasks/b5su0zwup.output; ls -la $F . _s
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; time $P inspect input.step --json --cylinders --cones --planes > _scratch/inspect.json; wc -c _scratch/inspect.json; head -c 1500 _sc
+[#010] chat: Each import takes about 50s, so I'll run the baseline build, audit, survey and section render at the same time (separate processes and output files) while I filter the measurements.
+[#011] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part $P build model.
+[#012] . Bash: grep -n -i -A12 "delete(" reference/partdown-2/*.md reference/partdown-3/index.md | head -80
+[#012]   <- {'bbox_max_mm': 3, 'bbox_min_mm': 3, 'centroid_mm': 3, 'command': 'inspect', 'cones': 6, 'counts': {'cones': 6, 'cylinders': 289, 'other': 128, 'planes': 93, 'spheres': 42, 'tori': 79}, 'cylinders': 289, 'dimensions_mm':
+[#013] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; sysctl -n hw.ncpu; uptime cat > del.part <<'E' partdown 2 part "Remove front holes" { let y = -92.51621039888 let z = -31.12434433627
+[#014] . Read: before_sec.png
+[#014]   <- 18 1:53 up 14 days, 3:39, 11 users, load averages: 16.88 13.59 11.10 == heal {"actions":["step_heal"],"changed":true,"clean":false,"command":"heal","defects_after":{"defects":[{"bbox_mm":[[-92.52925721962,-5.282370468026
+[#015] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rn "comment" reference | cut -c1-200 | head -5 sed -i '' -e 's/ *#.*$//' plug.part; cat plug.part $P build plug.part --json --fo
+[#015]   <- reference/partdown-2/expressions.md:3:Read declarations in source order. A name must start with an ASCII letter or underscore. Subsequent characters may also be digits. A period selects a member. Use partdown 2 part "Rem
+[#016] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp del.part model.part sed -e 's/+ stock.near(\[-6,y,z\]).*$/)/' -e 's/ )$/)/' del.part > ctrl.part; grep plugs ctrl.part $P build mod
+[#016]   <- plugs = delete(stock.near([-27.917948958087,y,z]) + stock.near([-21.917948958087,y,z])) {"bbox_max_mm":[100.495170221428,97.51621039888,39.998326135279],"bbox_min_mm":[-100.4951702214,-97.51621039888,-40.00167386472],"ce
+[#017] partup #8: ls -la _scratch/*.step output.step; head -c 400 _scratch/slA.json; echo; cmp _scratch/candidate.step _scratch/del.step && echo same P=/Users/paul/repos/cgb-pd/.partup/bin/partup C=
+[#018] . Read: after_sheet.png
+[#019] . Read: after_sec.png
+[#019]   <- ls: output.step: No such file or directory -rw-r--r--@ 1 paul staff 9492251 28 Dec 01:54 _scratch/del.step -rw-r--r--@ 1 paul staff 9757101 28 Dec 01:55 _scratch/healed.step -rw-r--r--@ 1 paul staff 9492273 28 Dec 01:56 
+[#020] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup r(){ $P render $1 --json --force -o _scratch/$2.png "${@:3}" > _scratch/$2.json 2>&1 & } r input.step b_bottom --view bottom r _scratc
+[#020]   <- ['slice_axis', 'slices'] Traceback (most recent call last): File "/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.w2l7Kt/_scratch/v.py", line 9, in <module> for p,q in zip(s,t): print(a,{k:(round(
+[#021] . Bash: sed -i '' "s/k=\[k for k in A if 'slice' in k or 'section' in k\]; print(k)/k=['slices']/" _scratch/v.py; python3 _scratch/v.py; ls _scratch
+[#022] . Read: after_sheet.png
+[#023] . Read: after_front.png
+[#024] . Read: b_bottom.png
+[#025] . Read: a_bottom.png
+[#026] . Read: b_boss.png
+[#027] . Read: a_boss.png
+[#028] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cmp model.part del.part && cp model.part model.good.part && cp _scratch/del.step output.step && ls -la output.step $P survey output.st
+[#029] . Bash: sleep 1; ls -la _scratch/b_top.png _scratch/a_bore.png
+[#029]   <- -rw-r--r--@ 1 paul staff 9492251 28 Dec 02:03 output.step dict_keys(['command', 'errors', 'face_accounting', 'faces', 'features', 'file', 'hole_summary', 'name', 'ok', 'pmi', 'repeated_features', 'schema_version', 'solid
+[#030] . Read: b_top.png
+[#031] . Read: a_bore.png
+[#032] chat: The three holes on the -Y face are gone, and the edited part is saved as `output.step`. The skin I saw over the central bore is only a preview glitch: `partup` draws the same thing on your untouched `input.step`. **What was removed:** three
+[RESULT] success duration=1052s turns=30 in=24 out=13119 partup_cmds=10 mcp_calls=0

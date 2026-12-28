@@ -1,0 +1,49 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -50; $P audit input.step --json | head -c 3000; $P survey input.step --json | head -c 9000; $P info
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --planes --cylinders --cones --tori | head -c 28000; cat reference/CHEATSHEET.md | head -c 12000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#007] chat: The target is the pair of Ø25 bosses along Y. I'll pull their exact faces from the saved inspect output and check on the background audit/survey without starting a second copy.
+[#008] . Bash: python3 -I - "/Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-eniShb/81a87f2a-0f54-48b7
+[#009] . Bash: head -c 9000 /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-eniShb/81a87f2a-0f54-48b7-aa02-
+[#010] . Bash: head -c 14000 reference/CHEATSHEET.md; cat reference/partdown-2/imports.md | head -c 10000
+[#010]   <- # Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#011] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup uptime cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part; cp model.pa
+[#011]   <- Exit code 1 2:16 up 14 days, 4:02, 11 users, load averages: 18.61 16.84 14.85 [2] running ( time $P inspect input.step --json --planes --cylinders --cones --tori > ; ) [3] - running ( time $P build model.part --json --fo
+[#012] . Bash: for i in $(seq 90); do [ -s _scratch/inspect.json ] && break; sleep 1; done uptime; ls -la _scratch output.step; cat _scratch/t?; ps -axo pi
+[#013] . Bash: tail -c +400 /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-eniShb/81a87f2a-0f54-48b7-aa02-
+[#013]   <- 2:16 up 14 days, 4:03, 11 users, load averages: 18.70 17.00 14.96 ls: output.step: No such file or directory _scratch: total 13072 drwxr-xr-x@ 10 paul staff 320 28 Dec 02:16 . drwx------@ 16 paul staff 512 28 Dec 02:16 .
+[#014] . Bash: cat _scratch/info.json; echo python3 -I - _scratch/inspect.json <<'E' import sys,json d=json.load(open(sys.argv[1])) print(d['planes'][0]); 
+[#014]   <- {"bbox_max_mm":[103.56152475712,60.234214491959,32.693086964067014],"bbox_min_mm":[-100.67235178038,-54.76578550804,-31.427842722230007],"centroid_mm":[-7.01832459273688,-1.793760213846812,6.410363780862617],"dimensions_
+[#015] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/before_sheet.png --view iso-back & $P render input.step --json --force -o _scratch/bef
+[#015]   <- {"bbox_max_mm":[103.56152475712,60.234214491959,32.693086964067014],"bbox_min_mm":[-100.67235178038,-54.76578550804,-31.427842722230007],"centroid_mm":[-7.01832459273688,-1.793760213846812,6.410363780862617],"command":"r
+[#016] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mkdir -p _scratch/A _scratch/B; cp input.step _scratch/A/; cp input.step _scratch/B/ cat > _scratch/A/model.part <<'E' partdown 2 part
+[#017] . Read: before_focus.png
+[#017]   <- Exit code 1 == A == B {"bbox_max_mm":[103.56152475712,60.234214491959,32.693086964067014],"bbox_min_mm":[-100.67235178038,-64.76578550804,-31.427842722230007],"centroid_mm":[-7.270549617757297,-1.9079533301467209,5.43257
+[#018] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup uptime ( $P heal input.step -o _scratch/healed.step --force --json > _scratch/heal.json 2>_scratch/heal.err; echo done > _scratch/heal
+[#019] . Bash: grep -v '^\(\./\|$\)' /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-eniShb/81a87f2a-0f54-4
+[#019]   <- 2:18 up 14 days, 4:05, 11 users, load averages: 23.45 19.21 16.14 == _scratch/base_build.json {'bbox_max_mm': [103.56152475712, 60.234214491959, 32.693086964067014], 'bbox_min_mm': [-100.67235178038, -54.76578550804, -31
+[#020] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp _scratch/base.step output.step ( $P diff input.step _scratch/B/cand.step --json > _scratch/B/diff.json 2>_scratch/B/diff.err; echo 
+[#020]   <- _scratch/B/audit.done _scratch/B/build.done _scratch/B/r.done _scratch/base2.done {"command":"audit","errors":[],"faces":773,"file":"_scratch/B/cand.step","load_warnings":["STEP import healed 1 entity/entities"],"min_wal
+[#021] . Bash: for i in $(seq 40); do [ -f _scratch/B/diff.done ] && break; sleep 1; done T=/private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp2
+[#022] . Read: after_sheet.png
+[#023] . Read: after_focus.png
+[#023]   <- "faces":[486,486] "code":"fine_tessellation_failed","count":1 "faces":[10] "message":"fine tessellation (tol 0.0243 mm) failed: numerical failure: face boundaries cross (face 10 input.face_10)" "code":"non_manifold_mesh_
+[#024] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup hd=' let y_front = -54.76578550804 let y_back = 45.234214491959 let x_left = -88.17235178038 let x_right = 61.061524757121 let z_axis 
+[#025] . Bash: python3 -I - <<'E' import json d=json.load(open('_scratch/B/diff.json')) print({k:v for k,v in d.items() if k not in('added_surfaces','remov
+[#025]   <- reference/partdown-3/index.md:79:Use `pad.top.near([x,y,z])` or `pad.bottom.near([x,y,z])` to select a named cap by a world point. Choose a point strictly inside the surviving face. Supply the drilling centres separately
+[#025]   <- {'changed_region_bbox_mm': [[-100.67235178038, -64.76578550804, -31.42784272223], [98.582318206716, 60.234214491959, 32.693086964067]], 'command': 'diff', 'delta_bbox_max_mm': [0.0, 0.0, 0.0], 'delta_bbox_min_mm': [0.0, 
+[#026] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup mkdir -p _scratch/F _scratch/G; cp _scratch/B/cand.step _scratch/F/; cp input.step _scratch/G/cand.step for v in F G; do printf 'partd
+[#026]   <- == F {'ok': False, 'valid_step': None, 'volume_mm3': None, 'faces': None, 'solids': None, 'bbox_min_mm': None, 'bbox_max_mm': None, 'warnings': []} [{"code": "E_MODEL", "column": 3, "file": "model.part", "line": 4, "mess
+[#027] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup i=0 for spec in 'L|cut(above: yz(-76.5))' 'R|cut(below: yz(56))' 'Y|cut(below: xz(43))' 'L2|cut(above: yz(-85))'; do n=T_${spec%%|*}; 
+[#027]   <- (eval):6: no matches found: _scratch/T_*/build.done (eval):6: no matches found: _scratch/T_*/build.done (eval):6: no matches found: _scratch/T_*/build.done (eval):6: no matches found: _scratch/T_*/build.done (eval):6: no
+[#028] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp _scratch/B/model.part model.part ( $P build model.part --json --force -o _scratch/final.step > _scratch/final.json 2>&1; echo done 
+[#029] . Read: sheet.png
+[#030] . Read: sheet.png
+[#030]   <- {"bbox_max_mm":[103.56152475712,60.234214491959,32.693086964067014],"bbox_min_mm":[-100.67235178038,-64.76578550804,-31.427842722230007],"centroid_mm":[-7.270549617757297,-1.9079533301467209,5.432573516784409],"command":
+[#031] chat: The result is clean and promoted. The heal attempt and the single-face offset test are still running and no longer needed, so I'll stop just those two processes of mine.
+[#032] partup #12: W=/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.eniShb for p in $(pgrep -x partup); do c=$(lsof -a -p $p -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); case 
+[#033] chat: Both 25 mm mounting bosses are now 120 mm long, extended 10 mm at each end. The edited solid is in `output.step`, with the source in `model.part`. **Target:** there are two Ø25 bosses along Y, at x = -88.17 and x = 61.06. Each ran from y = 
+[RESULT] success duration=635s turns=31 in=30 out=14986 partup_cmds=12 mcp_calls=0

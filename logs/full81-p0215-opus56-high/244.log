@@ -1,0 +1,51 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json | head -c 3000; echo; $P survey input.step --json | head -c 9000; e
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --planes --cylinders --cones --tori > _scratch/insp.json; wc -c _scratch/insp.json; head -c 14000 _scrat
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: right.png
+[#006] . Read: top.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- 92910 _scratch/insp.json {"bbox_max_mm":[91.477237176436,49.635502191682015,34.00539019568],"bbox_min_mm":[-93.45380770244002,-50.36449780831,-33.99460980682616],"centroid_mm":[9.922301296499914,15.433800874483605,10.882
+[#007] chat: The R20 candidate is the concave blend at (-54, 27), between the arm and the slanted wall. I'll check that nothing else is R20 and list the faces next to it.
+[#008] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cat > _scratch/ls.py <<'E' import json,sys d=json.load(open(sys.argv[1])) r=lambda v:[round(x,3) for x in v] if isinstance(v,list) el
+[#008]   <- command inspect ## cones 39 ['area_mm2', 'axial_span_mm', 'axis', 'bbox_max_mm', 'bbox_min_mm', 'face_id', 'half_angle_deg', 'origin_mm', 'radius_mm', 'sense'] {'area_mm2': 178.952, 'axis': [-0.0, 0.0, -1.0], 'bbox_max_m
+[#009] . Read: b3.png
+[#010] . Read: b2.png
+[#011] . Read: b4.png
+[#012] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup for v in "iso-back c1 -62,26,7 14" "left c2 -60,28,5 14" "top c3 -58,28,5 16"; do set -- ${=v}; $P render input.step --json --force -o
+[#012]   <- ```text partdown 2 part "Side and wall intersection" { sketch p on xy { blank = rect(24,20) } plate = extrude(p,6) sketch q on xy(6) { notch = rect(8,10,center:[0,9]) } trim = cut(q,depth:6) finish = fillet(edges(plate.s
+[#013] . Read: c1.png
+[#014] . Read: c3.png
+[#015] . Bash: cat > _scratch/geo.py <<'E' import json from math import * d=json.load(open('_scratch/near.json')) for p in d['planes']: if set(p['face_ids'
+[#016] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup OUT=/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.wq1tmc/output.step printf 'partdown 2\npart "Baseline" {\n stock 
+[#016]   <- {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/t1.part","line":25,"message":"rim_bot: no edge at [-54.3, 21.7, -15.9946]"}],"file":"_scratch/t1.part","ok":false,"warnings":[]} {"bbox_max_mm":[
+[#017] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' from math import * c=(-81.4223845241892,-20.364497808318998) for w in(20,10,6,3,1,.2): a=radians(30)+acos((50-w)/50
+[#017]   <- 20 83.13010235415598 -75.44162241065604 29.276518343058545 6.00539019568 10 66.869897645844 -61.78136837281164 25.616264305214155 6.00539019568 6 58.357636576327984 -55.191608844711816 22.20246599288414 6.00539019568 3 4
+[#018] chat: The bottom rim works. The top rim is harder because it runs out to a zero-angle tip where the cove, the wall and the blend are all tangent. I'll try several independent constructions together.
+[#019] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup A='edges(near:[-61.78136837281164,25.616264305,6.00539019568])' B='edges(near:[-56.42238452, 22.93677221, -15.9946098])' w(){ { cat _s
+[#019]   <- u1 False [(25, "unsupported: a rolling-ball fillet along a chain that turns a sharp corner, other than between plane walls meeting at a convex edge, at (-55.192, 22.202, 6.005); a rolling-ball fillet along a chain whose 
+[#020] chat: The cove arc bulged the wrong way (convex), and the inner offset point was off. I'll fix both and retry, with the imports moved into `_scratch` so the paths resolve.
+[#021] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp input.step _scratch/in.step sed -i '' -e 's/r_cove\], way:ccw/r_cove], way:cw/' -e 's/e \* sqrt(3), y_arm/e \/ sqrt(3), y_arm/' _s
+[#021]   <- t0 True [] 9 5324.110658730757 1 [] t1 True [] 10 5312.823935249559 1 [] t2 True [] 11 5317.194300550935 1 [] t3 True [] 11 5317.194300550935 1 [] t4 True [] 11 5317.194300550935 1 [] u1 False [(25, "unsupported: a rolli
+[#022] chat: The rolling-ball rim now builds cleanly right down to the tip. The union with stock is what's failing, so I'll try variants of how the filler embeds in the wall.
+[#023] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup A='edges(near:[-61.78136837281164,25.616264305,6.00539019568])' B='edges(near:[-56.42238452, 22.93677221, -15.9946098])' w(){ { cat _s
+[#023]   <- a True [] 12 5305.907577069738 1 [] b True [] 14 5394.442802580834 1 [] c True [] 13 5351.157404417344 1 [] d True [] 14 5394.442802580834 1 [] ja False [(4, 'web: invalid result: the 3 faces round the edge through (-50.
+[#024] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup run(){ printf '%s\n' "$@" | xargs -P 4 -I{} sh -c "$P build _scratch/{}.part --json --force -o _scratch/{}.step --verify > _scratch/{}
+[#024]   <- 7:extrude(sketch, [height:] length [, from: length] [, down: bool | both: bool] [, draft: angle]) 8:cut(sketch [, depth: length] [, from: length] [, outside: bool] [, down: bool | both: bool]) 9:cut(sketch, depth: length
+[#025] chat: The cut travels along −normal, so it missed. I'll put the sketch plane at the ceiling. Conveniently, the kernel merges same-surface faces (309→272), so no seams should remain.
+[#026] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup run(){ printf '%s\n' "$@" | xargs -P 4 -I{} sh -c "$P build _scratch/{}.part --json --force -o _scratch/{}.step --verify > _scratch/{}
+[#027] chat: That works: one valid solid, the same warnings as the baseline, and +2586 mm³. I'll write the final source, then run audit, diff, an independent volume check and renders together.
+[#028] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rhn "^ *\(#\|//\) \|comment" reference/partdown-2/index.md reference/partdown-2/expressions.md | head -8 sed 's/part "Blend fill
+[#028]   <- 1:# Partdown 2 language reference 1:# Names, types and expressions 3:Read declarations in source order. A name must start with an ASCII letter or underscore. Subsequent characters may also be digits. A period selects a m
+[#029] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff output.step _scratch/candidate.step --json > _scratch/diff2.json & $P diff _scratch/n0.step _scratch/candidate.step --json > _
+[#030] . Read: after_sheet.png
+[#031] . Read: d2.png
+[#032] . Read: d3.png
+[#033] . Read: d4.png
+[#033]   <- ## diff changed_region_bbox_mm [[-92.45380770244, -49.36449780831, -33.99460980432], [90.477237176436, 49.635502191682, 31.00539019568]] command diff delta_bbox_max_mm [0.0, 0.0, 0.0] delta_bbox_min_mm [0.0, 0.0, 0.0] de
+[#034] chat: Renders and numbers agree, and the net surface change is limited to the blend and the faces it touches. Promoting.
+[#035] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; OUT="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.wq1tmc/output.step" cp model.part model.good.part; cp _scratch/
+[#035]   <- -rw-r--r--@ 1 paul staff 1158407 28 Dec 02:23 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.wq1tmc/output.step {"bbox_max_mm":[91.477237176436,49.635502191682015,34.00539019568],"bbox_min_mm":[-93.4538
+[#036] chat: The 20 mm blend is now 50 mm, and the edited part is saved as `output.step`. It's one valid solid with no new audit warnings; the two minor gap warnings that remain were already in `input.step`. **Which blend:** the part has exactly one R20
+[RESULT] success duration=279s turns=29 in=30 out=23731 partup_cmds=14 mcp_calls=0

@@ -1,0 +1,35 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -50; $P audit input.step --json | head -c 3000; echo; $P info input.step --json | head -c 3000; ech
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 16000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: right.png
+[#006] . Read: top.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#007] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) for c in d['cylinders']: if c['radius_mm']>20: print(c['face_id']
+[#007]   <- 122 38.1 [1.0, 0.0, 0.0] [-237.83499999999998, 4.016564939804e-12, 10.465071660435] [-282.515, -193.155] 21391.833227788535 convex 135 38.1 [1.0, 0.0, 0.0] [-146.20499999999998, 4.007461029687e-12, -52.89749753956] [-172
+[#008] chat: The three 76.2 mm off-axis crankpins are confirmed as faces 135, 115 and 97. They have small root blends at each end, so I'll check those and try a direct face offset.
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) for c in d['tori']: if max(c.get('minor_radius_mm',0),0)<2: print
+[#009]   <- {'area_mm2': 242.12943097702833, 'axial_span_mm': [192.34499999999997, 192.985], 'axis': [1.0, 0.0, 0.0], 'bbox_max_mm': [192.985, 38.740000000004, 49.205071660435], 'bbox_min_mm': [192.34499999999997, -38.73999999999601
+[#010] chat: Direct edits seem to need a binding, so I'll check the syntax.
+[#011] . Bash: grep -rn -B3 -A6 "= *offset(\|offset(.*by:" reference/partdown-2 reference/partdown-3 | head -90
+[#012] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup i=0; perl -pi -e 'if(/^ offset\(/){$n++; s/^ offset/ pin${n}_new = offset/}; $_="" if /let pin\d/ || /Pin axes/' model.part; cat model
+[#012]   <- partdown 2 // Crankshaft: the three offset crankpins go from dia 76.2 to dia 60. // Main journals (on y=0, z=10.465) stay at 76.2. part "Crankshaft" { param pin_d_old: length = 76.2 param pin_d_new: length = 60 let dr = 
+[#013] chat: The direct offset fails at the 0.64 mm root blends, so I'll use a coaxial annular cut that recreates those blends at the new diameter.
+[#014] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rn "cut(revolve\|revolve:" reference | head; grep -n -A8 "place(" reference/partdown-2/features.md | head -40 cat > model.part <
+[#014]   <- 6:xy|xz|yz [(offset)] | face | frameName | place(origin: triple, z: triple [, x: triple]) 7-extrude(sketch, [height:] length [, from: length] [, down: bool | both: bool] [, draft: angle]) 8-cut(sketch [, depth: length] [
+[#015] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup perl -pi -e 's/let (pin\d)/frame $1/; s/cut\(revolve: (s\d), axis: x\)/cut($1, axis:x)/' model.part $P build model.part --json --force
+[#015]   <- {"command":"build","errors":[{"code":"E_SYNTAX","column":50,"file":"model.part","line":21,"message":"expected \")\""}],"file":"model.part","ok":false,"warnings":[]} {"command":"diff","errors":[{"code":"E_INPUT","column":
+[#016] chat: `let` can't hold a path, so I'll inline the profile in each sketch.
+[#017] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' import re s=open('model.part').read() m=re.search(r" let ring = (path\(.*?clear_r\]\)\))\n\n",s,re.S) p=m.group(1); s=
+[#017]   <- {"audit":{"faces":141,"min_wall":{"faces":[49,86],"method":"inward_raycast","min_thickness_mm":11.001183332794504,"points_mm":[[173.37066541587834,-88.55034660041986,76.886514861693],[184.27773210020948,-87.5520566349469
+[#018] chat: The volume change is 3183063.219 − 3467048.614 = −283985.394 mm³, which matches my prediction. Next I'll run the candidate audit, a close-up render and the diff summary in parallel.
+[#019] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P audit _scratch/candidate.step --json > _scratch/audit.json & $P audit output.step --json > _scratch/audit_base.json & $P diff input
+[#020] . Read: after_sheet.png
+[#020]   <- audit_base True 141 [('edge_gap', 'warning')] [] audit True 141 [('edge_gap', 'warning')] [] {'changed_region_bbox_mm': [[-173.515, -102.84679965699999, -100.89749753955999], [173.345, 102.84679965701099, 90.046356260435
+[#021] chat: The diff shows only the pins, their root blends and the web faces they sit on. I'll look at the section render, then promote.
+[#022] . Read: close.png
+[#023] . Bash: cp model.part model.good.part && cp _scratch/candidate.step output.step && cmp _scratch/candidate.step output.step && ls -l output.step && c
+[#024] chat: The three off-axis crankpins are now 60 mm in diameter instead of 76.2 mm, and the edited solid is saved in `output.step`. **Target:** only three 76.2 mm cylinders sit off the main centerline (Y=0, Z=10.465): | Crankpin | X centre | Y | Z |
+[RESULT] success duration=122s turns=18 in=22 out=6229 partup_cmds=8 mcp_calls=0

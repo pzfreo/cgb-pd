@@ -1,0 +1,39 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json | head -c 3000; echo; $P survey input.step --json | head -c 9000; e
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --planes --cylinders --cones --tori | head -c 28000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#007] . Bash: cat reference/CHEATSHEET.md reference/partdown-2/imports.md | head -c 28000
+[#007]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#007]   <- {"bbox_max_mm":[502.614153712745,398.436258453684,110.00000009591227],"bbox_min_mm":[-502.614153712714,-417.0669406891,-110.0],"centroid_mm":[15.127724303858637,26.835371817315817,46.633312260465104],"command":"inspect",
+[#007]   <- # Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you 
+[#008] chat: The central bore's axis is at about (98.04, -28.22). Next I'll list everything coaxial with it, and run the baseline build and section renders in parallel.
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part time ( $P inspect i
+[#009]   <- <persisted-output> Output too large (33.2KB). Full output saved to: /Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-h8HTO8/fdadadd3-5f63-4d4a-aa46-c002e1194fba/tool-re
+[#010] . Bash: python3 -I _scratch/coax.py > _scratch/coax.txt; grep -v "^{" _scratch/coax.txt | cut -c1-420 | grep -E "^(cyl|cones|tori|spheres)" ; echo; 
+[#011] . Read: before_sec.png
+[#012] . Read: before_bot.png
+[#013] . Read: before_top.png
+[#014] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > off.part <<'E' partdown 2 part "Bore 310 by offset" { param bore_d: length = 310 let old_d = 298 let cx = 98.03834896772 let cy 
+[#015] . Bash: ps -axo pid,etime,time,command | grep "[p]artup build"; for n in off rev; do echo "== $n"; head -c 900 _scratch/$n.json; echo; done; ls -la 
+[#016] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sysctl -n hw.ncpu; uptime; head -c 300 _scratch/rev.json; echo sed -i '' 's/bore = cut(revolve: prof, axis: y)/bore = cut(prof, axis: 
+[#016]   <- 18 2:28 up 14 days, 4:14, 11 users, load averages: 15.16 15.61 15.69 {"command":"build","errors":[{"code":"E_SYNTAX","column":21,"file":"rev.part","line":20,"message":"expected \")\" in cut(...)"}],"file":"rev.part","ok"
+[#017] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup time ( $P audit _scratch/rev.step --json > _scratch/rev_audit.json 2>/dev/null & $P diff input.step _scratch/rev.step --json > _scratc
+[#017]   <- ( $P audit _scratch/rev.step --json > _scratch/rev_audit.json 2> /dev/null & ) 54.43s user 0.48s system 137% cpu 39.876 total counts {'cones': 2, 'cylinders': 362, 'other': 146, 'planes': 117, 'spheres': 65, 'tori': 334}
+[#018] partup #7: head -c 700 _scratch/off.json; echo; ls -la _scratch/off* ; ps -axo pid,etime,time,command | grep "[o]ff.part --json" | cut -c1-140; grep -rniE "merge|unify|seam|keep_faces|simplif
+[#018]   <- -rw-r--r--@ 1 paul staff 0 28 Dec 02:25 _scratch/off.json 4119 03:26 3:20.88 /Users/paul/repos/cgb-pd/.partup/bin/partup build off.part --json --force -o _scratch/off.step --verify --render reference/partdown-2/finishes.
+[#019] . Read: after_sheet.png
+[#020] . Read: after_bot.png
+[#021] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup lsof -a -p 4119 -d cwd -Fn 2>/dev/null | grep -q cgb_pd_fixture.h8HTO8 && ps -p 4119 -o command= | grep -q "build off.part" && kill 41
+[#021]   <- <persisted-output> Output too large (49.5KB). Full output saved to: /Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-h8HTO8/fdadadd3-5f63-4d4a-aa46-c002e1194fba/tool-re
+[#022] . Bash: python3 -I - <<'E' import json,os def L(p): t=open(p).read(); return json.loads(t[t.index('{'):t.rindex('}')+1]) for p in('base','cand','off
+[#022]   <- base True [] 1026 51113433.71284761 [('corner_gap', 'warning', 'solid 0 has vertex-to-edge corner gap of 0.0071 mm (> 0.001 mm)'), ('sliver_face', 'warning', 'face #698 (sphere) is a sliver or near-degenerate patch (area
+[#023] . Read: before_sec.png
+[#024] . Read: after_sec.png
+[#025] chat: Both round-trip warnings are in the baseline too, so the edit adds no new defects. The offset build failed with `E_MODEL`, which leaves the revolved cut as the version to use. Promoting it now.
+[#026] partup #9: cp model.part model.good.part && cp _scratch/candidate.step output.step && cmp output.step _scratch/candidate.step && ls -la output.step && head -c 700 output.step | grep -i -a SCH
+[#026]   <- -rw-r--r--@ 1 paul staff 5882750 28 Dec 02:30 output.step FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }')); partdown 2 part "Central bore enlarged to 310" { param bore_d: length = 310 let r = bore_d / 2 let c
+[#027] chat: The central bore is now 310 mm in diameter, up from 298 mm. The edited part is in `output.step`, and its source is `model.part`. **What I changed:** I enlarged the main bore inside the Ø358 boss, centred at X 98.04, Y −28.22. The existing R
+[RESULT] success duration=386s turns=25 in=24 out=10858 partup_cmds=9 mcp_calls=0

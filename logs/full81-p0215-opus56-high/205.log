@@ -1,0 +1,23 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json | head -c 3000; echo; $P survey input.step --json | head -c 15000; 
+[#002] . Read: iso.png
+[#003] . Read: right.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#005]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P survey input.step --json >_scratch/survey.json 2>/dev/null; $P inspect input.step --json --planes --cylinders --cones --tori > _sc
+[#007] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; python3 - <<'E' import json s=json.load(open('_scratch/survey.json')) for f in s['features']: if f['category'] not in('fillet','body'
+[#007]   <- {"category": "hole", "evidence_status": "verified", "faces": [34], "family": "holes", "id": "holes/0", "parameters": {"axis": [0.0, -1.0, 0.0], "bore_faces": [34], "bottom": "flat", "cbore": null, "csink": null, "depth":
+[#008] . Read: left.png
+[#009] . Read: clip.png
+[#010] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; OUT="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.8KF2mq/output.step" printf 'partdown 2\npart "Baseline" {\n sto
+[#010]   <- {"audit":{"faces":212,"min_wall":{"faces":[27,7],"method":"inward_raycast","min_thickness_mm":1.966847942486501,"points_mm":[[71.813614794586,65.83333333333334,3.6739403974420594e-16],[69.84676685209949,65.83333333333334
+[#011] chat: The volume change matches the prediction exactly (+1178.097 mm³), and only the two bores are gone. Next, a visual check from both sides.
+[#012] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P render _scratch/candidate.step --json --force -o _scratch/after_front.png --view front | head -c 300; $P render _scratch/candidate
+[#013] . Read: after_sheet.png
+[#013]   <- {"bbox_max_mm":[84.813614794586,85.0,54.08326913196],"bbox_min_mm":[-89.26965433737,-85.0,-54.08326913196],"centroid_mm":[-28.656965249075792,0.5465845342745494,-2.605249563491016e-6],"command":"render","dimensions_mm":[
+[#014] . Read: after_inner.png
+[#015] partup #6: cp model.part model.good.part; cp _scratch/candidate.step output.step; ls -l output.step; cmp _scratch/candidate.step output.step && /Users/paul/repos/cgb-pd/.partup/bin/partup inf
+[#015]   <- -rw-r--r--@ 1 paul staff 1850566 28 Dec 01:47 output.step {"bbox_max_mm":[84.813614794586,85.0,54.08326913196],"bbox_min_mm":[-89.26965433737,-85.0,-54.08326913196],"centroid_mm":[-28.656965249075792,0.5465845342745494,-
+[#016] chat: I removed the two small holes beside the single large bore, and the compiled result is in `output.step`, with its source in `model.part`. **Which holes:** the request's axes don't match the file. No wall parallel to the file's YZ plane has 
+[RESULT] success duration=54s turns=15 in=14 out=3838 partup_cmds=6 mcp_calls=0
