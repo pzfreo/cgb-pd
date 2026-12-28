@@ -87,7 +87,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      ```sh
      {PARTUP} build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_sheet.png --view sheet
      {PARTUP} audit _scratch/candidate.step --json
-     {PARTUP} diff input.step _scratch/candidate.step --json
+     {PARTUP} diff input.step _scratch/candidate.step --json --render _scratch/diff_sheet.png --view sheet --force
      ```
    - **Check STEP validity (`--verify` + `partup audit`) rigorously**:
      - Confirm your edit introduces **ZERO new fatal errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`) compared to the baseline audit. Do **not** add ad-hoc Partdown patches on unrelated faces to silence pre-existing baseline warnings.
@@ -98,7 +98,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      - `delta_bbox_min_mm` / `delta_bbox_max_mm` must change ONLY on the axis(es) and by the exact amount implied by your chosen scope.
      - `changed_region_bbox_mm` must be tightly localized around the target feature(s) — if unrelated coordinates changed, fix your cutter/patch bounds!
      - `delta_volume_mm3`, `added_surfaces` / `removed_surfaces`, and the ranked `"analysis"` feature diff must match your analytical prediction, with **zero unintended orphaned/added features** (such as wiped-out fillets, chamfers, or holes) unless explicitly requested.
-   - **Mandatory visual before/after inspection**: Never promote `{OUTPUT}` without visually inspecting `_scratch/after_sheet.png` (plus a matching `--view bottom`, `--clip ...`, or zoomed close-up `--focus X,Y,Z --radius R` render whenever the edit touches a small, underside, back, or interior feature) with `read_file` alongside `renders/*.png` and `_scratch/before*.png` to confirm the exact delta, preserved adjacent fillets/chamfers/flanges, and zero unintended artifacts.
+   - **Mandatory visual before/after inspection**: Never promote `{OUTPUT}` without visually inspecting `_scratch/after_sheet.png` and `_scratch/diff_sheet.png` (neutral gray = unchanged, emerald green = added, coral-red = removed — confirms at a glance that ONLY the requested region changed and adjacent geometry stayed clean!), plus a matching `--view bottom`, `--clip ...`, or zoomed close-up `--focus X,Y,Z --radius R` render whenever the edit touches a small, underside, back, or interior feature, with `read_file` alongside `renders/*.png` and `_scratch/before*.png` to confirm the exact delta, preserved adjacent fillets/chamfers/flanges, and zero unintended artifacts.
    - Only when `build` succeeds cleanly, `partup diff` proves the exact localized change, and visual inspection confirms no artifacts, promote to `{OUTPUT}`:
      ```sh
      cp model.part model.good.part

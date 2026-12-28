@@ -1,16 +1,16 @@
-# Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet
+# Partdown 2 & PartUp 0.2.17 Quick-Reference Cheat Sheet
 
 Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you need detailed options or edge cases.
 
-## PartUp 0.2.15 CLI Commands (all accept `--json`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
+## PartUp 0.2.17 CLI Commands (all accept `--json`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
 - **Check**: `partup check model.part --json` (returns `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `centroid_mm`, `volume_mm3`, `faces`, `solids`, `topology` (`solids`, `shells`, `genus`, `voids`, `per_solid`), and 1-based `line`/`column` on `E_SYNTAX` & `E_MODEL` errors).
 - **Audit (B-rep + mesh validity & defect localization)**: `partup audit FILE --json [--strict]` (checks `solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`, `edge_gap`, `corner_gap`, `sliver_face`, `thin_wall`, and reports `topology` plus 3D `location_mm` / `bbox_mm` / `faces` for each finding).
 - **Heal dirty STEP inputs**: `partup heal INPUT.step -o OUTPUT.step --force --json [--strict] [--tolerance MM] [--max-move MM]` (runs opt-in STEP repair passes, writes healed AP214 STEP, and emits `defects_before`, `defects_after`, `actions`, `max_displacement_mm`, and `clean`).
 - **Info + cross-sections**: `partup info FILE --json [--slices x|y|z[:N]]` (default 11 stations; reports `topology` (`genus`, `voids`) plus section areas & 2D extents along an axis).
 - **Feature survey (semantic feature recognition)**: `partup survey FILE --json [--part N]` (recognizes holes, counterbores, bosses, pockets, slots, fillets, chamfers, repeated patterns, and PMI with exact dimensions & locations, plus top-level `hole_summary` with `through_count`, `blind_count`, and grouped diameters/axes).
 - **Analytic B-rep inspection**: `partup inspect FILE --json [--planes] [--cylinders] [--cones] [--tori] [--near X,Y,Z --radius R]` (grouped planes, cylinders, cones, tori with trimmed bounds, axial spans, and `convex`/`concave` sense).
-- **Geometric & ranked feature diff**: `partup diff A.step B.step --json` (accepts `.step` or `.part`; reports `unchanged`, volume/bbox/face/solid deltas, `changed_region_bbox_mm`, added/removed analytic surfaces, and ranked `"analysis"` feature/spatial diffs largest first).
-- **Multi-view, close-up & section rendering**: `partup render FILE --json --force -o out.png [--view iso|iso-back|iso-bottom|front|back|right|left|top|bottom|sheet] [--clip [+-]x|y|z[=<mm>]] [--focus X,Y,Z --radius R | --box X0,Y0,Z0,X1,Y1,Z1] [--edges|--no-edges]` (`sheet` writes a 2×2 labeled iso/front/top/right contact sheet with crisp feature edges; `--clip` is repeatable and renders warm-shaded section caps; `--focus`/`--radius` zooms tightly onto a target region).
+- **Geometric, ranked feature & visual diff**: `partup diff A.step B.step --json [--render diff_sheet.png --view sheet [--clip ...] [--focus X,Y,Z --radius R] [--hidden-lines] [--grid] [--mm-per-px VAL] --force]` (accepts `.step` or `.part`; reports `unchanged`, volume/bbox/face/solid deltas, `changed_region_bbox_mm`, added/removed analytic surfaces, ranked `"analysis"` feature diffs, and pixel-exact Z-buffer visual diff renders where neutral gray = unchanged, emerald green = added, coral-red = removed).
+- **Multi-view, line-art, close-up & section rendering**: `partup render FILE --json --force -o out.png [--view iso|iso-back|iso-bottom|front|back|right|left|top|bottom|sheet] [--line-art] [--hidden-lines] [--grid] [--mm-per-px VAL] [--clip [+-]x|y|z[=<mm>]] [--focus X,Y,Z --radius R | --box X0,Y0,Z0,X1,Y1,Z1] [--edges|--no-edges]` (`sheet` writes a 2×2 labeled iso/front/top/right contact sheet; `--line-art --hidden-lines --grid` renders white-background technical drawing silhouettes with dashed occluded edges and a calibrated mm scale bar; `--clip` is repeatable and renders warm-shaded section caps; `--focus`/`--radius` zooms tightly onto a target region).
 - **Single-pass build + verify + render**: `partup build model.part --json --force -o output.step [--verify] [--render preview.png --view sheet [--clip ...] [--focus X,Y,Z --radius R]]` (compiles once, writes STEP and optional PNG, and with `--verify` round-trip audits the written STEP file immediately).
 
 ## Structure, Parameters & Expressions (`partdown-2/expressions.md`)
@@ -31,8 +31,8 @@ part "Name" {
 
 ## Planes & Frames (`partdown-2/features.md`, `partdown-2/drilling.md`)
 - Principal planes: `xy`, `xz`, `yz`; signed offset along normal: `xy(10)`, `xz(-5)`, `yz(20)`.
-- Explicit frame: `place(origin:[x,y,z], z:[nx,ny,nz], x:[ux,uy,uz])` (right-handed; `y = z × x`).
-- Named feature caps: `plate.top`, `plate.bottom`, `plate.front`, `plate.back`, `plate.left`, `plate.right`, `pocket.floor` (finite blind cuts only!).
+- Explicit frame: `place(origin:[x,y,z], z:[nx,ny,nz], x:[ux,uy,uz])` (right-handed; `y = z × x`) or point-selected planar face frame `place(base.near([x,y,z]), at: ...)`.
+- Named feature caps: `plate.top`, `plate.bottom` (resolve world `±Z` planar faces independently of extrusion plane, including revolution caps), `plate.start`, `plate.end`, `plate.front`, `plate.back`, `plate.left`, `plate.right`, `pocket.floor` (finite blind cuts, `cut(above:/below:)`, and `split` floors).
 - **Plane normal reminder**: `xy` normal is `+Z`; `yz` normal is `+X`; **`xz` normal is `-Y`** (so `cut` on `xz` travels along `-normal = +Y` unless `down:true` / reversed). Always confirm direction via `partup check` / `partup render --view sheet`.
 
 ## 2D Sketch Profiles & Boolean Regions (`partdown-2/profiles.md`, `partdown-2/paths.md`)

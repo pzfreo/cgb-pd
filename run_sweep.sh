@@ -60,9 +60,12 @@ if [[ "${1:-}" == "--one" ]]; then
     python3 "$HERE/harness/$FILTER" "$WORK" < "$WORK/stream.jsonl" >/dev/null 2>&1 || true
     [[ -f "$WORK/filtered.log" ]] && cp "$WORK/filtered.log" "$HERE/logs/$RUN/${fid}.log"
   fi
-  if [[ -f "$WORK/model.part" ]]; then
-    cp "$WORK/model.part" "$RESULTS/$fid/model.part"
-  fi
+  for pfile in "$WORK"/*.part; do
+    [[ -f "$pfile" ]] || continue
+    bname="$(basename "$pfile")"
+    [[ "$bname" == "model.good.part" ]] && continue
+    cp "$pfile" "$RESULTS/$fid/$bname"
+  done
   if [[ -f "$WORK/output.step" ]]; then
     cp "$WORK/output.step" "$RESULTS/$fid/output.step"
     echo "[$fid] DONE ($(wc -c < "$WORK/output.step" | tr -d ' ') bytes)"

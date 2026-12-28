@@ -152,13 +152,14 @@ def review_one(
             else:
                 shutil.copy2(p, dst_p)
 
-        # Stage anonymous candidates
+        # Stage anonymous candidates (including any sibling helper .part files for multi-file imports)
         for label, src_dir in (("cand_a", src_slot_a), ("cand_b", src_slot_b)):
             cdir = tmp_work / label
             cdir.mkdir()
-            for fname in ("output.step", "model.part"):
-                if (src_dir / fname).exists():
-                    shutil.copy2(src_dir / fname, cdir / fname)
+            if (src_dir / "output.step").exists():
+                shutil.copy2(src_dir / "output.step", cdir / "output.step")
+            for pfile in src_dir.glob("*.part"):
+                shutil.copy2(pfile, cdir / pfile.name)
 
         is_edit = (tmp_work / "edit_description.txt").exists()
         task_type = "editing" if is_edit else "generation"
@@ -183,11 +184,20 @@ def review_one(
                  "-o", str(tmp_work / f"{label}_bottom.png"), "--view", "bottom"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
             )
+            if not is_edit:
+                # Orthographic line-art with hidden lines & calibrated grid (partup >= 0.2.17; harmless no-op if unsupported)
+                subprocess.run(
+                    [str(partup_bin), "render", str(step), "--json", "--force",
+                     "-o", str(tmp_work / f"{label}_lineart.png"), "--view", "sheet",
+                     "--line-art", "--hidden-lines", "--grid"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+                )
             cinfo = {
                 "present": True,
                 "dimensions_mm": info.get("dimensions_mm"),
                 "bbox_min_mm": info.get("bbox_min_mm"),
                 "bbox_max_mm": info.get("bbox_max_mm"),
+                "centroid_mm": info.get("centroid_mm"),
                 "volume_mm3": info.get("volume_mm3"),
                 "faces": info.get("faces"),
                 "solids": info.get("solids"),
@@ -195,20 +205,33 @@ def review_one(
                 "audit": audit,
             }
             if is_edit and (tmp_work / "input.step").exists():
-                cinfo["diff_from_input"] = _compact_diff(
-                    _run_json([str(partup_bin), "diff", str(tmp_work / "input.step"), str(step), "--json"])
-                )
+                diff_cmd = [
+                    str(partup_bin), "diff", str(tmp_work / "input.step"), str(step),
+                    "--json", "--render", str(tmp_work / f"{label}_diff.png"), "--view", "sheet", "--force",
+                ]
+                diff_res = _run_json(diff_cmd)
+                if "error" in diff_res and "command" not in diff_res:
+                    # Fallback for partup < 0.2.17 without --render on diff
+                    diff_res = _run_json([str(partup_bin), "diff", str(tmp_work / "input.step"), str(step), "--json"])
+                cinfo["diff_from_input"] = _compact_diff(diff_res)
             bundle["candidates"][label] = cinfo
 
         if (tmp_work / "cand_a/output.step").exists() and (tmp_work / "cand_b/output.step").exists():
-            bundle["diff_a_vs_b"] = _compact_diff(
-                _run_json([
+            ab_cmd = [
+                str(partup_bin), "diff",
+                str(tmp_work / "cand_a/output.step"),
+                str(tmp_work / "cand_b/output.step"),
+                "--json", "--render", str(tmp_work / "diff_a_vs_b.png"), "--view", "sheet", "--force",
+            ]
+            ab_res = _run_json(ab_cmd)
+            if "error" in ab_res and "command" not in ab_res:
+                ab_res = _run_json([
                     str(partup_bin), "diff",
                     str(tmp_work / "cand_a/output.step"),
                     str(tmp_work / "cand_b/output.step"),
                     "--json",
                 ])
-            )
+            bundle["diff_a_vs_b"] = _compact_diff(ab_res)
 
         (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, indent=2) + "\n")
         (tmp_work / "mcp_config.json").write_text('{"mcpServers":{}}\n')
@@ -388,6 +411,8 @@ def main() -> int:
     # Stamp truthful review provenance
     meta_a = json.loads((args.run_a / "run_meta.json").read_text()) if (args.run_a / "run_meta.json").exists() else {}
     meta_b = json.loads((args.run_b / "run_meta.json").read_text()) if (args.run_b / "run_meta.json").exists() else {}
+    partup_meta_path = REPO_ROOT / ".partup" / "partup_meta.json"
+    partup_meta = json.loads(partup_meta_path.read_text()) if partup_meta_path.exists() else {}
     git_commit = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
     git_dirty = bool(subprocess.check_output(["git", "-C", str(REPO_ROOT), "status", "--porcelain"], text=True).strip())
 
@@ -400,9 +425,10 @@ def main() -> int:
         "agent_driver": "claude-code",
         "agent_mode": "2-agent-blind-reviewer",
         "cad_stack": "partdown-partup",
-        "partup_version": meta_a.get("partup_version", "unknown"),
-        "partup_git_commit": meta_a.get("partup_git_commit", "unknown"),
-        "partup_binary_sha256": meta_a.get("partup_binary_sha256", "unknown"),
+        "partup_version": partup_meta.get("partup_version", meta_a.get("partup_version", "unknown")),
+        "partup_git_commit": partup_meta.get("partup_git_commit", meta_a.get("partup_git_commit", "unknown")),
+        "partup_binary_sha256": partup_meta.get("binary_sha256", meta_a.get("partup_binary_sha256", "unknown")),
+        "candidate_partup_version": meta_a.get("partup_version", "unknown"),
         "git_commit": git_commit,
         "git_dirty": git_dirty,
         "fixture_list": str(args.fixtures_file),
