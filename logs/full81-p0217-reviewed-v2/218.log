@@ -1,0 +1,20 @@
+[init] driver=claude-code 2.1.357 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Bash: ls -R . | head -50; cat edit_description.txt; cat cand_a/model.part; echo; echo ------; cat cand_b/model.part; python3 -c " import json;d=js
+[#001]   <- cand_a cand_a_bottom.png cand_a_diff.png cand_a_sheet.png cand_b cand_b_bottom.png cand_b_diff.png cand_b_sheet.png claude.stderr description.yaml diff_a_vs_b.png edit_description.txt input.mesh.npz input.step mcp_config
+[#002] . Read: iso.png
+[#003] . Read: cand_a_diff.png
+[#004] . Read: cand_b_diff.png
+[#005] chat: The candidates are identical, so what matters is whether they targeted the right fillet. The recess and boss look to be on the -Z side, so I'll check every blend in the input, and the 30-face drop.
+[#006] partup #1: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P survey --help | head -30; $P survey input.step --json > /tmp/s218.json; wc -c /tmp/s218.json; python3 -I - <<'E' import json d=jso
+[#006]   <- Usage: partup survey FILE [--part N] [--set NAME=VALUE]... [--json] Recognize holes, bosses, pockets, slots, fillets, chamfers, repeated patterns and AP242 semantic PMI in plain terms for a .step, .part, or .asm file. --
+[#007] . Read: cand_a_bottom.png
+[#008] . Read: cand_b_bottom.png
+[#009] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; for f in input.step cand_a/output.step; do echo "== $f"; $P inspect $f --json > /tmp/i.json; python3 -I - <<'E' import json d=json.lo
+[#010] . Read: in_bottom.png
+[#010]   <- == input.step {'bbox_max_mm': 3, 'bbox_min_mm': 3, 'centroid_mm': 3, 'cones': 35, 'cylinders': 35, 'dimensions_mm': 3, 'errors': 0, 'planes': 11, 'tori': 11, 'warnings': 0} 3417501.0869423724 T {'area_mm2': 41.3236673716
+[#011] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp cand_a/model.part model.part; cp cand_a/output.step output.step cat > decision.json <<'E' { "decision": "PICK_A", "reason": "The o
+[#011]   <- json ok {"command":"audit","errors":[],"faces":63,"file":"output.step","min_wall":{"faces":[9,23],"method":"analytic_hole_to_hole","min_thickness_mm":3.152559491787528,"points_mm":[[131.3932570934699,-48.360009704015745,
+[#012] . Read: clip_a.png
+[#013] . Read: clip_in.png
+[#014] chat: **Decision: `PICK_A`.** Candidates A and B are geometrically identical (0 mm deviation, same volume and genus), and both make the requested edit correctly. I picked A by default, not because it is better. - **Right fillet:** the only fillet
+[RESULT] success duration=31s turns=13 in=10 out=3405 partup_cmds=3 mcp_calls=0
