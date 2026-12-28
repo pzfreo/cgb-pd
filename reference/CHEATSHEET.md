@@ -1,8 +1,8 @@
-# Partdown 2 & PartUp 0.2.13 Quick-Reference Cheat Sheet
+# Partdown 2 & PartUp 0.2.15 Quick-Reference Cheat Sheet
 
 Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you need detailed options or edge cases.
 
-## PartUp 0.2.13 CLI Commands (all accept `--json`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
+## PartUp 0.2.15 CLI Commands (all accept `--json`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
 - **Check**: `partup check model.part --json` (returns `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `centroid_mm`, `volume_mm3`, `faces`, `solids`, `topology` (`solids`, `shells`, `genus`, `voids`, `per_solid`), and 1-based `line`/`column` on `E_SYNTAX` & `E_MODEL` errors).
 - **Audit (B-rep + mesh validity & defect localization)**: `partup audit FILE --json [--strict]` (checks `solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`, `edge_gap`, `corner_gap`, `sliver_face`, `thin_wall`, and reports `topology` plus 3D `location_mm` / `bbox_mm` / `faces` for each finding).
 - **Heal dirty STEP inputs**: `partup heal INPUT.step -o OUTPUT.step --force --json [--strict] [--tolerance MM] [--max-move MM]` (runs opt-in STEP repair passes, writes healed AP214 STEP, and emits `defects_before`, `defects_after`, `actions`, `max_displacement_mm`, and `clean`).

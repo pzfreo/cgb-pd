@@ -182,21 +182,33 @@ def build_submission_zip(
         if commit and commit != "unknown"
         else REPO_URL
     )
+    br_meta = rm.get("blind_review")
+    br_note = ""
+    if isinstance(br_meta, dict):
+        ca = br_meta.get("candidate_run_a") or {}
+        cb = br_meta.get("candidate_run_b") or {}
+        decs = br_meta.get("decisions") or {}
+        n_fix = sum(1 for v in decs.values() if v.get("decision") == "FIX")
+        br_note = (
+            f" 2-agent blind review ({ca.get('model')}:{ca.get('effort')} + "
+            f"{cb.get('model')}:{cb.get('effort')}; reviewer {br_meta.get('reviewer_model')}, "
+            f"{n_fix} FIX)."
+        )
+
     pose_meta = rm.get("pose_canonicalization")
     pose_note = ""
     if isinstance(pose_meta, dict):
         pmode = pose_meta.get("mode", "bbox-xyz")
         pgen = pose_meta.get("generation_transformed", 0)
         pose_note = (
-            f" Post-run rigid pose canonicalization ({pmode}, det=+1, pure STEP) "
-            f"applied to {pgen} generation fixtures; editing untouched."
+            f" Post-run rigid pose ({pmode}, det=+1, pure STEP) on {pgen} gen."
         )
 
     notes = (
         f"Model {model_desc} via {driver_label} ({agent_mode}) "
         f"+ Partdown / PartUp {partup_version}{partup_rev} (no build123d MCP). "
-        f"Harness + prompts: cgb-pd @ {commit[:12]}. "
-        f"{n_out}/{len(ids)} fixtures produced ({task_family}).{pose_note}"
+        f"Harness: cgb-pd @ {commit[:12]}. "
+        f"{n_out}/{len(ids)} ({task_family}).{br_note}{pose_note}"
     )[:500]
 
     meta = {

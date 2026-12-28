@@ -95,6 +95,7 @@ def review_one(
     out_run: str,
     reviewer_model: str,
     partup_bin: Path,
+    resume: bool = False,
 ) -> dict:
     work_root = REPO_ROOT / "work" / out_run
     res_dir = REPO_ROOT / "results" / out_run / fid
@@ -103,6 +104,17 @@ def review_one(
     real_work = work_root / f"{fid}_run"
     for d in (work_root, res_dir, log_dir, real_work):
         d.mkdir(parents=True, exist_ok=True)
+
+    if resume and (res_dir / "decision.json").exists() and (res_dir / "output.step").exists() and (res_dir / "output.step").stat().st_size > 0:
+        prev = json.loads((res_dir / "decision.json").read_text())
+        print(f"[{fid}] RESUMED decision={prev.get('decision')} -> {prev.get('chosen_source')}", flush=True)
+        return {"fixture": fid, "ok": True, **prev}
+
+    if os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
+        qgate = REPO_ROOT / "harness" / "quota_gate_claude.sh"
+        if qgate.is_file():
+            with open(work_root / "quota_gate.log", "a") as qlog:
+                subprocess.run([str(qgate), fid, str(work_root)], stdout=qlog, stderr=qlog)
 
     # Fetch original public fixture inputs (or reuse if already present in run_a work)
     existing_in = REPO_ROOT / "work" / run_a.name / f"{fid}_in"
@@ -286,6 +298,22 @@ def review_one(
         else:
             chosen_source = "UNKNOWN"
 
+        # Fallback if reviewer did not produce output.step: pick cleaner valid candidate
+        if not (tmp_work / "output.step").exists() or (tmp_work / "output.step").stat().st_size == 0:
+            cands_info = bundle.get("candidates", {})
+            ea = cands_info.get("cand_a", {}).get("audit", {}).get("error_count", 99) if cands_info.get("cand_a", {}).get("present") else 999
+            eb = cands_info.get("cand_b", {}).get("audit", {}).get("error_count", 99) if cands_info.get("cand_b", {}).get("present") else 999
+            fb = "cand_a" if ea <= eb else "cand_b"
+            if (tmp_work / fb / "output.step").exists():
+                shutil.copy2(tmp_work / fb / "output.step", tmp_work / "output.step")
+                if (tmp_work / fb / "model.part").exists():
+                    shutil.copy2(tmp_work / fb / "model.part", tmp_work / "model.part")
+                dec_code = "PICK_A" if fb == "cand_a" else "PICK_B"
+                chosen_source = slot_map["A" if fb == "cand_a" else "B"]
+                decision["decision"] = dec_code
+                decision["fallback"] = True
+                decision["reason"] = f"Fallback to {fb} (audit errors A={ea}, B={eb}) after missing reviewer output."
+
         decision["slot_map"] = slot_map
         decision["chosen_source"] = chosen_source
         decision["claude_exit"] = proc.returncode
@@ -330,6 +358,7 @@ def main() -> int:
     ap.add_argument("--reviewer-model", default="claude-opus-5-6:high")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--partup", type=Path, default=REPO_ROOT / ".partup/bin/partup")
+    ap.add_argument("--resume", action="store_true", help="Skip fixtures that already have output.step + decision.json")
     args = ap.parse_args()
 
     fids = []
@@ -348,7 +377,7 @@ def main() -> int:
     summary = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
         futs = [
-            ex.submit(review_one, fid, args.run_a, args.run_b, args.out_run, args.reviewer_model, partup_bin)
+            ex.submit(review_one, fid, args.run_a, args.run_b, args.out_run, args.reviewer_model, partup_bin, args.resume)
             for fid in fids
         ]
         for fut in concurrent.futures.as_completed(futs):
