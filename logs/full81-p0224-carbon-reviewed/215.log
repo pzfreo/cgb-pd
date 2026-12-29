@@ -1,0 +1,34 @@
+[T1 #000] session model=gemini-4-carbon-high mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/edit_descriptio
+[T1 #003] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/renders/iso.png
+[T1 #004] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/renders/front.p
+[T1 #005] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/renders/top.png
+[T1 #006] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/renders/right.p
+[T1 #007] partup #1: ls -la /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n && /Users/paul/repos/cgb-pd/.partup/bin/partup survey /va
+[T1 #009] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/review_bundle.j
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_a/model.pa
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_b/model.pa
+[T1 #012] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_a_sheet.pn
+[T1 #013] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_a_bottom.p
+[T1 #014] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_a_diff.png
+[T1 #015] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_b_sheet.pn
+[T1 #016] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_b_bottom.p
+[T1 #017] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_b_diff.png
+[T1 #018] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/diff_a_vs_b.png
+[T1 #019] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/input.step -
+[T1 #021] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup audit /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/input.step --j
+[T1 #021]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T1 #023] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/input.step -
+[T1 #023]   <- Command exited with code 1.  There were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with 
+[T1 #025] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup inspect /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/input.step -
+[T1 #025]   <- Command exited with code 0.  Command output: Keys: ['blend_chains', 'cavity_pairings', 'coaxial_stacks', 'command', 'cones', 'counts', 'cylinders', 'dimensions_mm', 'errors', 'file', 'matched_faces', 
+[T1 #027] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup render /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/input.step /t
+[T1 #027]   <- Command exited with code 2.  Command output: error: unexpected argument '/tmp/cgb_215_clip_z0.png' Run 'partup --help' for usage.
+[T1 #029] partup #7: /Users/paul/repos/cgb-pd/.partup/bin/partup render /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/input.step -o
+[T1 #031] . read_file: {"Path":"/tmp/cgb_215_clip_z0.png"}
+[T1 #032] . read_file: {"EndLine":300,"Path":"/Users/paul/.gemini/antigravity-cli/brain/c6fd6d02-9eaa-42fa-b887-9bfc2490caf
+[T1 #034] . read_file: {"EndLine":1165,"Path":"/Users/paul/.gemini/antigravity-cli/brain/c6fd6d02-9eaa-42fa-b887-9bfc2490ca
+[T1 #036] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/decision.json"}
+[T1 #037] partup #8: cp /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/cand_a/model.part /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr000
+[T1 #037]   <- Command exited with code 0.  Command output: {"command":"audit","error_count":0,"errors":[],"faces":392,"file":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_215_bxe9az9n/output.step"
+[T1 #037] RESULT SUCCESS turns=1 in=75982 out=9726 thinking=3904 partup_cmds=8 mcp_calls=0

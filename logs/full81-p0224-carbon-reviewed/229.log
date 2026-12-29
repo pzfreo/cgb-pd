@@ -1,0 +1,26 @@
+[T1 #000] session model=gemini-4-carbon-high mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/edit_descriptio
+[T1 #003] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/renders/iso.png
+[T1 #004] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/renders/front.p
+[T1 #005] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/renders/top.png
+[T1 #006] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/renders/right.p
+[T1 #007] partup #1: ls -la /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6 && /Users/paul/repos/cgb-pd/.partup/bin/partup inspect /v
+[T1 #009] . read_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/384c3af9-d946-4860-9c36-8314e87388ed/.system_gene
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/review_bundle.j
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_a/model.pa
+[T1 #012] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_b/model.pa
+[T1 #013] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_a_sheet.pn
+[T1 #014] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_b_sheet.pn
+[T1 #015] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_a_diff.png
+[T1 #016] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_b_diff.png
+[T1 #017] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/diff_a_vs_b.png
+[T1 #018] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_a_bottom.p
+[T1 #019] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_b_bottom.p
+[T1 #021] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup survey /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/input.step --
+[T1 #023] . read_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/384c3af9-d946-4860-9c36-8314e87388ed/.system_gene
+[T1 #025] . run_command: python3 -c ' import math R_main = 23.0 y_c = -4.075374537163 y_top = 58.924625462837 def bore_vol(r):     # in
+[T1 #027] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/decision.json"}
+[T1 #028] . run_command: cp /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/cand_a/model.part /var/folders/
+[T1 #030] partup #3: python3 -c 'import json; d = json.load(open("/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_229_jh3v56g6/decision.json")); a
+[T1 #030]   <- Command exited with code 0.  Command output: decision.json valid: PICK_A {"command":"audit","error_count":0,"errors":[],"faces":120,"file":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_rev
+[T1 #030] RESULT SUCCESS turns=1 in=77705 out=9955 thinking=5700 partup_cmds=3 mcp_calls=0

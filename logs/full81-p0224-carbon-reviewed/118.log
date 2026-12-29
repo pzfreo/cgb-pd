@@ -1,0 +1,45 @@
+[T1 #000] session model=gemini-4-carbon-high mode=always-proceed
+[T1 #002] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #003] . run_command: ls -la /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve
+[T1 #005] . update_steps: {"steps":[{"status":"in_progress","title":"Inspect ground-truth drawing specification"},{"status":"p
+[T1 #006] . run_command: mkdir -p /tmp/cgb_118_crops && sips -g pixelWidth -g pixelHeight /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000g
+[T1 #008] . run_command: cp /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/input.png /tmp/cgb_118_crops/c1
+[T1 #010] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/top_left_and_secA.png"}
+[T1 #011] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/bot_left_holes.png"}
+[T1 #012] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/sec_BC.png"}
+[T1 #013] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/center_dims.png"}
+[T1 #014] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/detail_D.png"}
+[T1 #015] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/iso_views.png"}
+[T1 #017] . update_steps: {"steps":[{"status":"done","title":"Inspect ground-truth drawing specification"},{"status":"in_progr
+[T1 #018] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/review_bundle.j
+[T1 #019] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/cand_a/model.pa
+[T1 #020] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/cand_b/model.pa
+[T1 #021] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #022] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #023] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #024] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #025] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #026] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #027] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/
+[T1 #029] . run_command: cp /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/input.png /tmp/cgb_118_crops/se
+[T1 #031] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/secA_only.png"}
+[T1 #032] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/top_iso_only.png"}
+[T1 #034] . run_command: cp /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/input.png /tmp/cgb_118_crops/pl
+[T1 #036] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/plan_top_only.png"}
+[T1 #037] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/secC_only.png"}
+[T1 #039] . update_steps: {"steps":[{"status":"done","title":"Inspect ground-truth drawing specification"},{"status":"done","t
+[T1 #040] partup #1: /Users/paul/repos/cgb-pd/.partup/bin/partup diff /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/cand_a/output.s
+[T1 #040]   <- Command exited with code 2.  Command output: Diff /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/cand_a/output.step -> /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb
+[T1 #042] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/diff_bottom.png"}
+[T1 #043] partup #2: /Users/paul/repos/cgb-pd/.partup/bin/partup render /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/cand_a/output
+[T1 #045] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/cand_a_secA.png"}
+[T1 #046] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/cand_b_secA.png"}
+[T1 #047] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/cand_a_bot_la.png"}
+[T1 #048] . read_file: {"ImageOptions":{"MediaResolution":"high"},"Path":"/tmp/cgb_118_crops/cand_b_bot_la.png"}
+[T1 #050] . update_steps: {"steps":[{"status":"done","title":"Inspect ground-truth drawing specification"},{"status":"done","t
+[T1 #051] . run_command: cp /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/cand_a/model.part /var/folders/
+[T1 #052] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/decision.json"}
+[T1 #054] . update_steps: {"steps":[{"status":"done","title":"Inspect ground-truth drawing specification"},{"status":"done","t
+[T1 #055] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup audit /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/output.step --
+[T1 #055]   <- Command exited with code 0.  Command output: {"command":"audit","error_count":0,"errors":[],"faces":522,"file":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_118_9pxv_lve/output.step"
+[T1 #055] RESULT SUCCESS turns=1 in=130478 out=31121 thinking=24270 partup_cmds=3 mcp_calls=0
