@@ -1,0 +1,36 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; ls -la . renders reference; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; for
+[#002] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; cat reference/CHEATSHEET.md | head -c 20000; echo; echo =
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup t() { local s=$(date +%s); "${@:2}" > _scratch/$1 2
+[#008] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/bef
+[#008]   <- info0.json exit 0 5s inspect0.json exit 0 5s survey0.json exit 0 7s audit0.json exit 0 7s {"command":"audit","error_count":1,"errors":[],"faces":364,"file":"input.step","load_warnings":["STEP import healed 1 entity/entit
+[#008]   <- {"bbox_max_mm":[66.30518492064499,63.487391468517,29.999999999776],"bbox_min_mm":[-66.30518492064,-63.487391468517,-30.000000000220005],"centroid_mm":[-6.11819807060951,-1.8496083249280093,-8.043025634206009],"command":"
+[#009] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" {
+[#009]   <- {"command":"heal","errors":[{"code":"E_USAGE","column":null,"file":null,"line":null,"message":"unknown or repeated option '--compact' for heal"}],"ok":false,"warnings":[]} {"audit":{"error_count":2,"faces":364,"passed":f
+[#010] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P heal input.step -o _scratch/healed.step --force 
+[#011] . Read: before_axis.png
+[#012] . Read: before_bottom.png
+[#012]   <- {"actions":["step_heal"],"changed":true,"clean":false,"command":"heal","defects_after":{"defects":[{"bbox_mm":null,"count":1,"edge_ids":[],"face_ids":[],"kind":"step_rejected","location_mm":null,"message":"STEP entity re
+[#013] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/bef
+[#014] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Widen centr
+[#015] . Read: before_axis.png
+[#015]   <- ls: _scratch/candidate.step: No such file or directory == build {"audit":{"error_count":2,"faces":364,"passed":false,"solid_valid":false,"solids":1,"topology":{"genus":0,"solids":0,"voids":0},"warning_count":3,"warnings"
+[#016] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P build model.good.part --json --compact --force -
+[#016]   <- -rw-r--r--@ 1 paul staff 2691497 29 Dec 19:12 _scratch/baseline.step -rw-r--r--@ 1 paul staff 2711732 29 Dec 19:12 _scratch/candidate.step -rw-r--r--@ 1 paul staff 2691485 29 Dec 19:11 _scratch/healed.step == audit0 {"co
+[#017] partup #9: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step model.part --json --compact --re
+[#018] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; cat reference/partdown-2/export.md | head -c 7000; echo; 
+[#018]   <- PartUp | Partdown 2 and Partdown 3 preview to STEP Usage: partup <command> [options] example List bundled designs or print their source check Validate a design, run declared checks, and show dimensions audit Warn about t
+[#019] partup #10: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed 's/partdown 2/partdown 3/' model.part > v_pd3.p
+[#020] . Read: diff_sheet.png
+[#021] . Read: after_axis.png
+[#022] . Read: after_sheet.png
+[#022]   <- _scratch/v_pd3.json ok False valid False faces 364 vol 222001.41734405095 ['[step_rejected] STEP entity rejected: #37959: invalid input: invalid input: STEP #2733: the 3 faces at an end of this edge have no common point 
+[#023] partup #11: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gWgG1o; P=/Users/paul/repos/cgb-pd/.partup/bin/partup mv v_pd3.part v_origin.part v_offset.part _scratch/
+[#023]   <- build exit 0 {'ok': True, 'faces': 364, 'solids': 1, 'volume_mm3': 222001.41734405095, 'dimensions_mm': [132.61036984128498, 126.974782937034, 59.99999999999601], 'errors': [], 'topology': {'genus': 9, 'solids': 1, 'void
+[#024] chat: The central bore is widened from Ø12 to Ø14 mm and `output.step` is written, but **the file fails `partup`'s own validity check**. `partup` can't re-open the STEP it exports for this part, and the unedited part fails the same way. **The edi
+[RESULT] success duration=323s turns=24 in=22 out=13360 partup_cmds=11 mcp_calls=0

@@ -1,0 +1,30 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -R . | head -60; $P audit input.step --json --compact | head -c 5000; echo; $P survey input.step --json --compa
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --planes --cylinders --cones --tori | head -c 25000; echo; sed -n 1,200p reference/partdown-2/
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: right.png
+[#006] . Read: top.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- {"command":"inspect","cones":[{"axis":[0.0,0.0,-1.0],"face_id":4,"half_angle_deg":44.999999948580005,"origin_mm":[57.161351756419,11.202940141131,13.0],"radius_mm":12.5,"sense":"concave"},{"axis":[0.0,0.0,-1.0],"face_id"
+[#007] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup O="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.8GJYT6/output.step" cat > model.part <<'E' partdown 2 part "Baseli
+[#007]   <- {"audit":{"error_count":0,"faces":120,"min_wall_mm":0.5100216391284765,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":7,"solids":1,"voids":0},"warning_count":5,"warnings":[{"code":"edge_gap","location_m
+[#008] chat: Baseline is banked. Next I'll try the direct face offset and a sleeve-and-recut fallback side by side, and compute the expected volume independently.
+[#009] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Horizontal bore reduced" { # Lone horizontal bore: axis || Y at X=-25.78987182229, Z=0, measur
+[#010] . Read: before_sec.png
+[#011] . Read: before_back.png
+[#011]   <- expected added mm3 7327.421633494453 new bore start y 16.63694064004498 {"command":"build","errors":[{"code":"E_SYNTAX","column":3,"file":"model.part","hint":"run `partup docs` for canonical Partdown 2/3 syntax topics (e
+[#012] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -n -i "comment" reference/CHEATSHEET.md reference/partdown-2/index.md | head -5; grep -n "circle(" reference/CHEATSHEET.md | head
+[#012]   <- 40:- Primitives: `rect(w, h, center:[x,y], corner:r)`, `circle(d:D, center:[x,y])` or `circle(r:R)`, `ellipse(w, h, center:[x,y])`, `ngon(n, across:W, center:[x,y], turn:A deg)`, `slot(from:[x1,y1], to:[x2,y2], width:W[,
+[#013] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P audit _scratch/candidate.step --json --compact > _scratch/a.txt 2>&1 & $P diff input.step _scratch/candidate.step --json --compact 
+[#013]   <- {"command":"audit","error_count":0,"errors":[],"faces":120,"file":"_scratch/candidate.step","min_wall_mm":0.5100216391284765,"name":"candidate","ok":true,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":7
+[#014] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step output.step --json --compact > _scratch/d0.txt 2>&1 & $P diff output.step _scratch/candidate.step --json --compact 
+[#015] . Read: diff_sheet.png
+[#016] . Read: after_sheet.png
+[#017] . Read: after_sec.png
+[#017]   <- d0 {'unchanged': False, 'delta_volume_mm3': -0.0027880219276994467, 'changed_region_bbox_mm': [[-70.58171110934002, 10.754512563933, -26.66944088187], [8.594356148678, 46.413329342304, 29.920634920635003]], 'added_surfac
+[#018] chat: The control settles it. Exporting the unedited import gives the same NURBS noise, and compared with that baseline only the bore changed. I'm promoting the candidate.
+[#019] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup O="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.8GJYT6/output.step" cp model.part model.good.part && cp _scratch/c
+[#019]   <- -rw-r--r--@ 1 paul staff 1235172 29 Dec 19:14 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.8GJYT6/output.step {"bbox_max_mm":[77.16135175641901,58.924625462837,32.5],"bbox_min_mm":[-70.58171110934002,
+[#020] chat: I reduced the horizontal bore by 5 mm, but it goes from **Ø25 to Ø20**, not from 15 to 10. The verified result is in `output.step`, with the source in `model.part`. **Why Ø20:** the part has no Ø15 bore. Its only horizontal bore measures Ø2
+[RESULT] success duration=91s turns=18 in=16 out=6857 partup_cmds=8 mcp_calls=0

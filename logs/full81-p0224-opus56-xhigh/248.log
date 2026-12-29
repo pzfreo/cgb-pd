@@ -1,0 +1,74 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; ls -la . renders reference; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P 
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; cat reference/CHEATSHEET.md; cat reference/partdown-2/imp
+[#006]   <- [… earlier output omitted; full output: /private/tmp/claude-501/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-5SVSiy/4c5f7752-b991-4454-9dbd-4419241babe9/tasks/bac9dlr7g.output] renders: total 4
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: The survey is the slow step. I'll leave it running and do the independent inspections and underside renders in parallel, writing each to its own file.
+[#008] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sysctl -n hw.ncpu; uptime; ps aux | grep '[p]artup'
+[#008]   <- 18 19:32 up 15 days, 21:18, 12 users, load averages: 38.44 26.69 21.18 paul 49681 111.0 0.4 488906384 603152 ?? R 7:30p.m. 1:15.75 /Users/paul/repos/cgb-pd/.partup/bin/partup build model.part --json paul 52541 65.5 0.3 4
+[#009] . Read: before_bottom.png
+[#010] . Read: before_isobot.png
+[#011] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; head -c 1500 _scratch/inspect.json; python3 -I - <<'E' im
+[#011]   <- {"command":"inspect","counts":{"cones":32,"cylinders":341,"other":456,"planes":130,"spheres":27,"tori":211},"cylinders":[{"axial_span_mm":[-20.57490157656,-17.57490157656],"axis":[0.0,0.0,1.0],"center_mm":[-486.050073807
+[#012] chat: The target looks like the angled rectangular block on the underside, near X≈-86, Y≈170. It joins a cylinder on each side. Measuring it now.
+[#013] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --planes --c
+[#013]   <- {'command': 7, 'cones': 5, 'counts': 6, 'cylinders': 30, 'dimensions_mm': 3, 'edges': 188, 'errors': 0, 'file': 10, 'matched_faces': 106, 'name': 5, 'ok': True, 'planes': 15, 'tori': 13, 'total_edges': 2738, 'total_faces
+[#014] . Read: before_zoom.png
+[#015] . Read: before_zoomb.png
+[#016] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy python3 -I - <<'E' import json,glob f=glob.glob('/private/
+[#016]   <- Exit code 1 audit {'command': 5, 'error_count': 0, 'errors': 0, 'faces': 1197, 'file': 10, 'load_warnings': 1, 'min_wall_mm': 5.0, 'name': 5, 'ok': True, 'passed': False, 'solid_valid': True, 'solids': 1, 'topology': 3, 
+[#017] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" {
+[#018] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; grep -n -i -A12 -E "direct face|move\(|offset\(" referenc
+[#018]   <- {"audit":{"error_count":0,"faces":1197,"min_wall_mm":5.0,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":16,"solids":1,"voids":0},"warning_count":8,"warnings":[{"code":"edge_gap","location_mm":[211.12448
+[#019] chat: The crop gives me a fast test bench. I'll try three constructions on it side by side: a direct face offset, a rigid move of the end cap with its R5 rim, and an overlapping boolean extension.
+[#020] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -n 205,260p reference/partdown-2/drilling.md py
+[#020]   <- sketch window on yz { patch = rect(4,2,center:[0,4]) } pad = offset(wedge.side(outline.edge[1]),by:1,within:window) } ``` ## Offset a whole face To shift one or more complete faces along their outward normals without a m
+[#021] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/gen.py <<'E' from math import sqrt s
+[#021]   <- == a {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/a.part","line":4,"message":"unsupported: moving a corner whose faces' new surfaces do not meet near it"}],"file":"_scratch/a.part","ok":fals
+[#022] chat: Direct moves fail at the pipe and rib junction blends, and the coplanar booleans fail on the same faces. So I need the exact face layout at the two junctions.
+[#023] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render _scratch/crop.step --json --force -o _scr
+[#024] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P docs delete offset fillet edges --json | head -
+[#024]   <- dict_keys(['blend_chains', 'command', 'counts', 'dimensions_mm', 'edges', 'errors', 'file', 'matched_faces', 'name', 'ok', 'total_edges', 'total_faces', 'warnings']) 256 u82.32 w-178.72 z-45.57 line L76.64 dih 0.0 {'radi
+[#024]   <- {"command":"docs","errors":[{"code":"E_USAGE","column":null,"file":null,"line":null,"message":"unknown docs topic 'delete'. Available topics: cheatsheet, sketch, path, extrude, cut, revolve, loft, sweep, tube, hole, shel
+[#025] . Read: j1.png
+[#026] . Read: j2.png
+[#027] partup #9: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect _scratch/crop.step --json --exact --face
+[#027]   <- x1 [('command', 7), ('edge_count', 0), ('edge_tie', False), ('edges', 0), ('face_count', 22), ('face_tie', False), ('faces', 22), ('file', 18), ('kind', 4), ('mode', 5), ('name', 4), ('nearest_edge_distance_mm', None), (
+[#028] chat: Builds on the crop take well under a second, so I'll try a batch of defeature and extend combinations.
+[#029] partup #10: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat >> _scratch/gen.py <<'E' pj=[(-90.4003812
+[#029]   <- Tue 29 Dec 2026 19:39:15 GMT == d1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/d1.part","line":4,"message":"unsupported: closing a gap against a nurbs face"}],"file":"_scratch/d1.part","ok"
+[#030] partup #11: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat > _scratch/gencap.py <<'E' import math s=
+[#030]   <- Tue 29 Dec 2026 19:40:33 GMT == k0 {"bbox_max_mm":[-31.436132690225328,236.38565378334675,30.0],"bbox_min_mm":[-182.4394250684277,102.4626053292155,-55.574901576559995],"command":"build","dimensions_mm":[151.003292378202
+[#031] partup #12: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat > _scratch/genrib.py <<'E' s=0.8660254037
+[#031]   <- Tue 29 Dec 2026 19:41:19 GMT == ra6 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/ra6.part","hint":"rolling-ball fillet could not fit across the varying curvature at this curved junction; try
+[#032] partup #13: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat > _scratch/genfin.py <<'E' import math,sy
+[#032]   <- Tue 29 Dec 2026 19:43:06 GMT == cap36 False None None None None ['placed sketches require finite linear motion, revolution or helix'] [] None == cap34 False None None None None ['placed sketches require finite linear mot
+[#033] chat: Cutting exactly on the rib-side plane works, so the rib stays untouched. The cap clip just needs a finite depth.
+[#034] partup #14: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date sed -i '' 's/cut(zs, outside:true)/cut(zs, de
+[#035] partup #15: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat > _scratch/geng.py <<'E' import sys; sys.
+[#035]   <- Tue 29 Dec 2026 19:44:15 GMT == g36 False None None None None None ['clr: invalid result: the edge through (-104.009646, 187.294834, -36.000000) would be used by 1 faces; the edge through (-117.960058, 174.978714, -42.02
+[#036] chat: Variant `g` won't build, because cutting exactly at the pipe-side plane is non-manifold there. `f36` is the working construction, so I'll look at it closely.
+[#037] . Read: f36_b.png
+[#038] . Read: f36_i.png
+[#039] . Read: f36_l.png
+[#040] partup #16: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat > _scratch/scan.py <<'E' import sys; sys.
+[#041] partup #17: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cat > block_cap.part <<'E' partdown 2 // Rege
+[#042] chat: The crop is proven. I'll tidy the height parameters so the delta is explicit, then run the full-model build. Alongside it I'll diff the crop before and after, which is independent and quick.
+[#043] partup #18: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date python3 -I - <<'E' t=open('model.part').read(
+[#043]   <- Tue 29 Dec 2026 19:45:24 GMT == t True 2138841.4606012264 143 [-201.00000000000105, 54.99999999990533, -55.574901576559995] [29.000000000034923, 285.0000000000075, 14.425098423431] {'genus': 2, 'solids': 1, 'voids': 0} [
+[#044] partup #19: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date $P audit _scratch/candidate.step --json --com
+[#045] . Read: after_sheet.png
+[#046] . Read: diff_crop.png
+[#046]   <- Tue 29 Dec 2026 19:46:42 GMT Tue 29 Dec 2026 19:49:02 GMT {'error_count': 0, 'errors': [], 'faces': 1209, 'solid_valid': True, 'solids': 1, 'topology': {'genus': 16, 'solids': 1, 'voids': 0}, 'min_wall_mm': 5.0} ['edge_g
+[#047] partup #20: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; date cp output.step _scratch/baseline.step $P diff
+[#048] . Read: diff_sheet.png
+[#049] . Read: after_bottom.png
+[#049]   <- Tue 29 Dec 2026 19:49:13 GMT Tue 29 Dec 2026 19:50:57 GMT ctl1 {'ok': True, 'unchanged': False, 'delta_solids': 0, 'delta_faces': 0, 'delta_volume_mm3': -0.5118326097726822, 'delta_bbox_min_mm': [0.0, 0.0, 0.0], 'delta_b
+[#050] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.5SVSiy cp model.part model.good.part cp _scratch/candidate.step "
+[#051] . Read: diff_bottom.png
+[#052] chat: The rectangular block is now 40 mm high instead of 30 mm, and the edited solid is in `output.step`. It's a valid single solid with no errors in the audit. **Feature:** it's the angled 130 × 50 mm block on the underside, near X -85, Y 169. I
+[RESULT] success duration=1269s turns=44 in=50 out=46798 partup_cmds=20 mcp_calls=0

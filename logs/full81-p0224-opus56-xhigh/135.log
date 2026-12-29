@@ -1,0 +1,48 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Bash: ls -la; sips -g pixelWidth -g pixelHeight input.png; wc reference/CHEATSHEET.md
+[#002] . Read: input.png
+[#003] . Bash: cat reference/CHEATSHEET.md
+[#003]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#004] chat: I'll zoom in on the dense areas before I commit to a profile.
+[#005] . Bash: D=$(mktemp -d /tmp/crops.XXXX); echo $D c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out $D/$5.png >/dev/null 2>&1; } 
+[#006] . Read: front_left.png
+[#007] . Read: top_left.png
+[#008] . Read: side.png
+[#009] . Read: section.png
+[#010] . Read: iso.png
+[#011] . Read: front_right.png
+[#012] . Bash: D=/tmp/crops.i4wG z(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out $D/$5.png >/dev/null 2>&1; sips --resampleHeight 10
+[#013] . Read: z_tab.png
+[#014] . Read: z_slot.png
+[#015] . Read: z_plan_ul.png
+[#016] . Read: z_plan_tab.png
+[#017] . Read: z_plan_ll.png
+[#018] partup #1: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P docs cheatsheet | head -5; sed -n 1,200p reference/partdown-2/paths.md; $P example flange | head -40
+[#018]   <- cheatsheet — Compact canonical Partdown 2/3 syntax cheatsheet (~95% of everyday modeling) Syntax: // 1. DOCUMENT HEADER, PARAMETERS & METADATA partdown 2 // or `partdown 3` (adds unit-inferred params, `inch`, inline skin
+[#019] . Bash: D=/tmp/crops.i4wG z(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out $D/$5.png >/dev/null 2>&1; sips --resampleHeight 10
+[#020] partup #2: sed -n 1,140p reference/partdown-2/features.md; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P example mount
+[#021] . Read: zz_x110.png
+[#022] . Read: zz_x90.png
+[#023] . Read: zz_plan110.png
+[#024] . Read: zz_sidetop.png
+[#025] partup #3: cat > model.part <<'EOF' partdown 2 part "Folded frame bracket" { // ---- printed dimensions (mm) ---- param len_x: length = 254 // overall X param len_y: length = 114 // overall Y
+[#025]   <- {"bbox_max_mm":[127.0,57.0,40.0],"bbox_min_mm":[-127.0,-57.0,0.0],"command":"check","dimensions_mm":[254.0,114.0,40.0],"error_count":0,"errors":[],"faces":114,"file":"model.part","name":"Folded frame bracket","ok":true,"
+[#026] chat: It compiles first time: one solid, 254 × 114 × 40, with two through openings. Next I'll check it against each drawing view.
+[#027] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp model.part model.good.part $P render model.part --json --compact --force -o lineart_sheet.png --view sheet --line-art --hidden-lin
+[#027]   <- {"command":"render","errors":[{"code":"E_USAGE","column":null,"file":null,"line":null,"message":"unknown or repeated option '--compact' for render"}],"ok":false,"warnings":[]} {"command":"render","errors":[{"code":"E_USA
+[#028] . Read: preview_sheet.png
+[#029] chat: `render` rejects `--compact`, so those four views didn't get made. I'll rerun them without it.
+[#030] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup r(){ $P render model.part --json --force "$@" | cut -c1-300; } r -o lineart_sheet.png --view sheet --line-art --hidden-lines --grid r 
+[#030]   <- {"bbox_max_mm":[127.0,57.0,40.0],"bbox_min_mm":[-127.0,-57.0,0.0],"centroid_mm":[2.491486377531045e-14,-13.431074994750347,11.588256317591455],"command":"render","dimensions_mm":[254.0,114.0,40.0],"errors":[],"faces":114
+[#031] . Read: lineart_sheet.png
+[#032] . Read: bottom.png
+[#033] . Read: section.png
+[#034] . Read: iso_back.png
+[#035] . Read: corner.png
+[#036] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P survey model.part --json --compact > /tmp/crops.i4wG/survey.json; python3 -I -c " import json;d=json.load(open('/tmp/crops.i4wG/sur
+[#036]   <- {"blind_count": 0, "groups": [{"axis": [1.0, 0.0, 0.0], "count": 2, "diameter_mm": 5.0, "kind": "slot", "through": true}], "through_count": 2, "unknown_count": 0} [{'category': 'slot', 'id': 'slots/0', 'summary': '17 × 5
+[#037] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; W=/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.FvAYXw sed -i '' -e '/param r_in: length/d' -e 's|^ // ---- derive
+[#037]   <- {"audit":{"error_count":0,"faces":114,"min_wall_mm":1.936491673103705,"passed":true,"solid_valid":true,"solids":1,"topology":{"genus":2,"solids":1,"voids":0},"warning_count":0,"warnings":[]},"bbox_max_mm":[127.0,57.0,40.
+[#038] . Read: final_sheet.png
+[#039] chat: The part is modelled and exported to `output.step`. It is a single valid solid measuring 254 × 114 × 40 mm, and the STEP audit found no errors or warnings. **One estimate:** the drawing gives the slot size (5 × 17) but not its height on the
+[RESULT] success duration=173s turns=37 in=30 out=20054 partup_cmds=7 mcp_calls=0

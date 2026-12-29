@@ -1,0 +1,40 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: ls -la . renders reference; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 5000; echo; $P survey input.step --json
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md; cat reference/partdown-2/imports.md
+[#006]   <- .: total 8648 drwx------@ 12 paul staff 384 29 Dec 19:12 . drwx------@ 6421 paul staff 205472 29 Dec 19:12 .. -rw-r--r--@ 1 paul staff 4485 29 Dec 19:12 attempt.1.main.stream.jsonl -rw-r--r--@ 1 paul staff 159 29 Dec 19:
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: The targets are the two top-face bosses, Ø56.87 and Ø65.07, with rounded rims at Z=29. They look hollow underneath, so I'll check the interior before editing.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P survey input.step --json --compact 2>/dev/null | python3 -c " import json,sys d=json.load(sys.stdin) print(d.keys()) for f in d['f
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P render input.step --json --force -o _scratch/before_bottom.png --view iso-bottom; $P render input.step --json --force -o _scratch/
+[#009]   <- dict_keys(['command', 'errors', 'faces', 'features', 'file', 'hole_summary', 'name', 'ok', 'pmi', 'repeated_features', 'solids', 'warnings']) {"category": "boss", "id": "bosses/0", "summary": "\u00d856.87 \u00d7 13 mm bo
+[#009]   <- {"bbox_max_mm":[150.33352004514,99.157648387523,29.0],"bbox_min_mm":[-150.0039512439,-99.15764838752,-24.000000000000007],"centroid_mm":[10.390079552530462,-1.3152026874691962,2.0974473729325185],"command":"render","dime
+[#010] . Read: before_bottom.png
+[#011] . Read: before_secA.png
+[#012] . Read: before_secB.png
+[#013] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --planes --cylinders --cones --tori 2>/dev/null > _scratch/all.json; python3 -c " import json 
+[#013]   <- Exit code 1 Traceback (most recent call last): File "<string>", line 9, in <module> mx=x.get('bbox_max_mm') or (x.get('bounds') or {}).get('max') ^^^^^ AttributeError: 'float' object has no attribute 'get' dict_keys(['co
+[#014] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; for y in 0 -28.5; do $P render input.step --json --compact --force -o _scratch/sec_$y.png --view front --clip -y=$y | head -c 200; do
+[#014]   <- {"command":"render","errors":[{"code":"E_USAGE","column":null,"file":null,"line":null,"message":"unknown or repeated option '--compact' for render"}],"ok":false,"warnings":[]} {"command":"render","errors":[{"code":"E_USA
+[#015] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; W=$PWD for y in 0 -28.5; do $P render input.step --json --force -o _scratch/sec_$y.png --view back --clip y=$y >/dev/null; done cat >
+[#015]   <- {"audit":{"error_count":0,"faces":358,"min_wall_mm":4.114522859109744,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":17,"solids":1,"voids":0},"warning_count":3,"warnings":[{"code":"edge_gap","location_m
+[#016] chat: The direct move fails with `unsupported: moving an edge between faces that come to coincide`. I'll switch to the equivalent clean construction: trim each boss flat at Z=24 and re-apply its R3 rim.
+[#017] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Gearbox cover - boss height reduced" { // Two top-rounded cylindrical bosses: 13 mm tall (Z=16
+[#017]   <- {"audit":{"error_count":0,"faces":286,"min_wall_mm":2.0,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":17,"solids":1,"voids":0},"warning_count":3,"warnings":[{"code":"edge_gap","location_mm":[-10.065080
+[#018] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup hdr=$(sed -n '1,/stock = import/p' model.part) t(){ printf '%s\n%s\n}\n' "$hdr" "$2" > "_scratch_$1.part"; echo "== $1"; $P check "_sc
+[#019] . Read: sec_0.png
+[#020] . Read: diff_sheet.png
+[#020]   <- == cutonly True 284 410904.01039749646 [150.33352004514, 99.157648387523, 24.0] [] == offcap False None None None [(19, "unsupported: moving a corner whose faces' new surfaces do not meet near it")] == movecap False None
+[#021] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect _scratch/candidate.step --json --compact --planes --cylinders --cones --tori 2>/dev/null > _scratch/all2.json for s in inpu
+[#022] . Read: after_sheet.png
+[#022]   <- counts {'cones': 0, 'cylinders': 175, 'other': 26, 'planes': 54, 'spheres': 0, 'tori': 103} {'cones': 0, 'cylinders': 132, 'other': 26, 'planes': 54, 'spheres': 0, 'tori': 74} cyl only in A [] cyl only in B [] cyl span c
+[#023] . Read: after_secA.png
+[#024] . Read: after_secB.png
+[#025] . Read: after_close.png
+[#026] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -c " import math;print('expected dV',-5*math.pi*(28.436780872927**2+32.533098299826**2),'measured',410180.3776216775-439508.23
+[#026]   <- expected dV -29327.59980824127 measured -29327.85934555548 {"bbox_max_mm":[150.33352004514,99.157648387523,24.0],"bbox_min_mm":[-150.0039512439,-99.15764838752,-24.000000000000007],"command":"build","dimensions_mm":[300.
+[#027] chat: Both top-rounded cylindrical bosses are now 5 mm shorter, and nothing else on the part changed shape. The result is in `output.step`, built from `model.part`. **Check this first:** both bosses are hollow underneath, and I left those cavitie
+[RESULT] success duration=170s turns=25 in=20 out=11555 partup_cmds=10 mcp_calls=0

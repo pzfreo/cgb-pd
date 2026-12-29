@@ -1,0 +1,39 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; ls -la . renders reference; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit in
+[#002] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; cat reference/CHEATSHEET.md | head -c 14000; echo ------; cat ref
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- .: total 18776 drwx------@ 12 paul staff 384 29 Dec 19:29 . drwx------@ 6419 paul staff 205408 29 Dec 19:29 .. -rw-r--r--@ 1 paul staff 4572 29 Dec 19:29 attempt.1.main.stream.jsonl -rw-r--r--@ 1 paul staff 140 29 Dec 19
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: Next I'll pin down the bore's exact stack of faces and render it, running the independent commands in parallel.
+[#008] partup #2: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --planes --cylinders
+[#008]   <- {'command': 7, 'cones': 2, 'counts': 6, 'cylinders': 362, 'dimensions_mm': 3, 'errors': 0, 'file': 10, 'matched_faces': 1026, 'name': 5, 'ok': True, 'planes': 58, 'tori': 334, 'total_edges': 2444, 'total_faces': 1026, 'w
+[#009] chat: The central bore is stepped: a Ø298 main bore about 203 mm deep, with a Ø188 lip at the top. I'll list every face coaxial with it and look at cross-sections.
+[#010] partup #3: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/before_secy
+[#010]   <- Exit code 1 cylinders {"axial_span_mm": [101.58389376938, 104.99999999997], "axis": [0.0, 0.0, 1.0], "center_mm": [98.03834896772, -28.21847122665, 103.291946884675], "face_id": 119, "radius_mm": 94.0, "sense": "concave"
+[#011] chat: The bore geometry is clear. The script only failed because torus records have no `axis` key, so I'll fix that and reuse the saved outputs.
+[#012] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK python3 -I - <<'E' import json d=json.load(open('_scratch/inspect.
+[#012]   <- torus {"center_mm": [98.03834896772, -28.21847122665, 101.58389376938], "face_id": 20, "major_radius_mm": 96.0, "minor_radius_mm": 2.0, "sense": "convex"} torus {"center_mm": [98.03834896772, -28.21847122665, 101.5838937
+[#013] . Read: before_secy.png
+[#014] . Read: before_bottom.png
+[#015] . Read: before_isob.png
+[#016] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; sysctl -n hw.ncpu hw.memsize grep -n -i "offset(" reference/partd
+[#017] partup #4: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock =
+[#017]   <- {"audit":{"error_count":0,"faces":1026,"min_wall_mm":2.499999999999963,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":12,"solids":1,"voids":0},"warning_count":5,"warnings":[{"code":"edge_gap","location_
+[#018] partup #5: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; P=/Users/paul/repos/cgb-pd/.partup/bin/partup HDR=' // Central bore axis and measured starting size (from
+[#019] . Read: before_sec.png
+[#019]   <- == A A 19s {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/A/model.part","line":13,"message":"unsupported: moving a corner whose faces' new surfaces do not meet near it"}],"file":"_scratch/A/mo
+[#020] partup #6: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; P=/Users/paul/repos/cgb-pd/.partup/bin/partup mkdir -p _scratch/B; cp input.step _scratch/B/ python3 -I -
+[#020]   <- == B {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/B/model.part","line":13,"message":"unsupported: deleting faces that cross the surface of a face beside them"}],"file":"_scratch/B/model.part
+[#021] partup #7: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed 's/Bore 310 D/Central bore 310/' _scratch/D/model.part 
+[#022] . Read: diff_sheet.png
+[#023] . Read: after_sec.png
+[#024] . Read: after_bottom.png
+[#024]   <- {"audit":{"error_count":0,"faces":866,"min_wall_mm":2.5,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":12,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_mm":[-117.56964
+[#025] chat: The renders agree: red (removed) shows only on the bore wall, and the shoulder, lip, boss and side bores are intact. I'll check the final file against the one I audited and diffed, then promote it.
+[#026] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.3fMAkK diff _scratch/candidate.step _scratch/D/c.step | head -12 cp model
+[#027] . Read: after_sheet.png
+[#028] chat: The central bore is now Ø310 mm, up from Ø298, and the edited solid is in `output.step`. The build round-trips as valid STEP with zero audit errors. **What I took "central bore" to mean:** the bore is stepped, with a Ø298 main bore opening 
+[RESULT] success duration=512s turns=24 in=20 out=17064 partup_cmds=7 mcp_calls=0

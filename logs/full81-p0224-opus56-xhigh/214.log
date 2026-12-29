@@ -1,0 +1,41 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -60; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact; echo; $P survey input.step --json --compact; echo; $P in
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 25000
+[#003] . Bash: cat reference/partdown-2/imports.md | head -c 28000
+[#004] . Read: iso.png
+[#005] . Read: front.png
+[#006] . Read: top.png
+[#007] . Read: right.png
+[#007]   <- <persisted-output> Output too large (59.4KB). Full output saved to: /Users/paul/.claude/projects/-private-var-folders-nc-sgtnd9hs0yjfrp26bcq3rwnr0000gn-T-cgb-pd-fixture-Bu3x3J/6110ed63-95af-4bb9-b955-be6d693d3506/tool-re
+[#007]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#008] chat: The largest bore looks like the big one near the part's centre. I'll measure it and bank the baseline, running the independent steps in parallel.
+[#009] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P survey input.step --json --compact > _scratch/survey.json & $P info input.step --json --compact > _scratch/info.json & $P inspect i
+[#010] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part $P build model.part
+[#010]   <- warning: STEP import healed 1 entity/entities {"bbox_max_mm":[246.13795271934703,120.07164902537,32.02983003042],"bbox_min_mm":[-237.41820872127,-124.397303565937,-32.970169969580006],"dimensions_mm":[483.556161440617,24
+[#010]   <- {"audit":{"error_count":0,"faces":430,"min_wall_mm":2.7280404900473405,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":8,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#011] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --near 21.437,35.985,30 --radius 52 --edges > _scratch/near_top.json & $P inspect input.step --
+[#012] . Read: before_bottom.png
+[#013] . Read: before_isob.png
+[#013]   <- ===== near_top ['command', 'counts', 'dimensions_mm', 'edges', 'errors', 'file', 'matched_faces', 'name', 'ok', 'total_edges', 'total_faces', 'warnings'] edges {"curve_kind": "circle", "dihedral_deg": 0.0, "edge_id": 197
+[#014] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp input.step _scratch/input.step HEAD=' param shrink_d: length = 5 in 0.5..20 // requested diameter reduction let cx = 21.43708780268
+[#014]   <- === a {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/a.part","line":14,"message":"unsupported: moving a corner whose faces' new surfaces do not meet near it"}],"file":"_scratch/a.part","ok":fa
+[#015] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup HEAD=$(sed -n '3,13p' _scratch/b.part) cat > _scratch/d.part <<E partdown 2 part "Shrink largest bore" { $HEAD let rt = r_old + r_lip 
+[#015]   <- param shrink_d: length = 5 in 0.5..20 // requested diameter reduction let cx = 21.437087802683 let cy = 35.984885717762 let r_old = 48.425314513698 // measured: dia 96.8506 let r_new = r_old - shrink_d / 2 // dia 91.8506
+[#016] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup awk '/let rt = /{if(s++)next}1' _scratch/d.part > _scratch/t && mv _scratch/t _scratch/d.part sed '/lip = fillet/d' _scratch/d.part > 
+[#016]   <- base_build 430 0.0 [] 1 c0 369 10.218268116703257 [] 1 d1 368 273.81125665456057 [] 1 d0 None None [{'code': 'E_MODEL', 'column': 3, 'file': '_scratch/d0.part', 'line': 17, 'message': 'bore: duplicate face selection'}] N
+[#017] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rniE "merg|unif(y|ied)|simplif|coplanar|refine|heal" reference | cut -c1-260 | head -30 HEAD=$(sed -n '3,12p' _scratch/b.part | 
+[#017]   <- reference/CHEATSHEET.md:5:## PartUp 0.2.24 CLI Commands (all accept `--json --compact`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly) reference/CHEATSHEET.md:8:- **Heal dirt
+[#018] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Shrink largest bore by 5 mm" { param shrink_d: length = 5 in 0.5..20 // requested diameter red
+[#018]   <- AUDIT True 0 {'genus': 8, 'solids': 1, 'voids': 0} [('edge_gap', 'solid 0 has edge-to-face gap of 0.0099 mm (> 0.001 mm)'), ('corner_gap', 'solid 0 has vertex-to-edge corner gap of 0.0072 mm (> 0.001 mm)')] cand_diff.jso
+[#019] chat: Against the control, the volume change is +41,511.0579 mm³, which matches the prediction. Of the 267 distinct surfaces, only the bore wall and its R2 lip changed. Next is the visual check.
+[#020] . Read: diff_sheet.png
+[#021] . Read: after_sheet.png
+[#022] . Read: before_sec.png
+[#023] . Read: after_sec.png
+[#024] . Read: after_bottom.png
+[#025] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/sec0.png --view front --clip -y=35.985 --focus 21.4,36,4 --radius 80 2>&1 | tail -c 30
+[#025]   <- ces":369,"file":"_scratch/candidate.step","name":"candidate","ok":true,"output":"_scratch/sec1.png","partdown_version":null,"solids":1,"topology":{"genus":8,"per_solid":[{"faces":369,"genus":8,"voids":0}],"shells":1,"sol
+[#026] . Read: sec0.png
+[#027] . Read: sec1.png
+[#028] chat: The largest bore is now 5 mm smaller, going from Ø96.851 to **Ø91.851 mm** on the same centre. The edited solid is saved in `output.step`, with its source in `model.part`. **Target:** it's the through-bore along Z at (21.437, 35.985). The n
+[RESULT] success duration=231s turns=26 in=24 out=13441 partup_cmds=10 mcp_calls=0
