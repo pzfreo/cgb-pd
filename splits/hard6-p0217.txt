@@ -1,0 +1,9 @@
+# 6 hardest fixtures from full81-p0217-reviewed-v2 (0.8671):
+# 3 lowest generation (120: 0.558, 126: 0.733, 106: 0.745 [GT])
+# + 3 lowest editing (241: 0.306, 202: 0.396, 246: 0.400)
+106
+120
+126
+202
+241
+246

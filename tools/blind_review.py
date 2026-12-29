@@ -78,6 +78,44 @@ def _compact_diff(d: dict) -> dict:
     }
 
 
+def _find_agy() -> Path:
+    p = shutil.which("agy")
+    if p:
+        return Path(p)
+    raise RuntimeError("agy binary not found on PATH")
+
+
+def _parse_agy_model(spec: str) -> tuple[str, str]:
+    m = spec.removeprefix("agy/")
+    eff = ""
+    if ":" in m:
+        base, eff = m.split(":", 1)
+        m = f"{base}-{eff}"
+    else:
+        for suf in ("xhigh", "max", "high", "medium", "low"):
+            if m.endswith(f"-{suf}"):
+                eff = suf
+                break
+    return m, eff
+
+
+def _get_agy_mcp_status() -> dict[str, bool]:
+    out = subprocess.check_output(["agy", "mcp", "list"], text=True, stderr=subprocess.DEVNULL)
+    st: dict[str, bool] = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[2] in ("enabled", "disabled"):
+            st[parts[0]] = (parts[2] == "enabled")
+    return st
+
+
+def _set_agy_mcp(name: str, enabled: bool) -> None:
+    subprocess.run(
+        ["agy", "mcp", "enable" if enabled else "disable", name],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
+
 def _find_claude() -> Path:
     p = shutil.which("claude")
     if p:
@@ -110,7 +148,8 @@ def review_one(
         print(f"[{fid}] RESUMED decision={prev.get('decision')} -> {prev.get('chosen_source')}", flush=True)
         return {"fixture": fid, "ok": True, **prev}
 
-    if os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
+    is_agy = not reviewer_model.startswith("claude-")
+    if not is_agy and os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
         qgate = REPO_ROOT / "harness" / "quota_gate_claude.sh"
         if qgate.is_file():
             with open(work_root / "quota_gate.log", "a") as qlog:
@@ -255,46 +294,72 @@ def review_one(
             .replace("{OUTPUT}", out_path)
             .replace("{PARTUP}", str(partup_bin))
         )
-        full_prompt = (
-            f"Workspace: {tmp_work}. Use Read to inspect PNGs, model.part files, and review_bundle.json; "
-            f"Write/Edit to write model.part and decision.json; Bash to copy files or run {partup_bin}.\n\n"
-            + prompt_text
-        )
-
-        # Invoke Claude Code reviewer (strict zero-MCP, zero-plugin isolation)
-        claude_bin = _find_claude()
-        model_id = reviewer_model
-        effort_args: list[str] = []
-        if ":" in reviewer_model:
-            model_id, eff = reviewer_model.split(":", 1)
-            effort_args = ["--effort", eff]
-
+        stream_path = tmp_work / "stream.jsonl"
         env = os.environ.copy()
-        if env.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
-            env.pop("ANTHROPIC_API_KEY", None)
         env["PATH"] = f"{partup_bin.parent}:{env.get('PATH', '')}"
 
-        stream_path = tmp_work / "stream.jsonl"
-        stderr_path = tmp_work / "claude.stderr"
-        cmd = [
-            str(claude_bin),
-            "-p", full_prompt,
-            "--model", model_id,
-            *effort_args,
-            "--permission-mode", "bypassPermissions",
-            "--setting-sources", "",
-            "--strict-mcp-config",
-            "--mcp-config", str(tmp_work / "mcp_config.json"),
-            "--output-format", "stream-json",
-            "--verbose",
-        ]
-        print(f"[{fid}] blind review start (slot A={slot_map['A']}, slot B={slot_map['B']})", flush=True)
+        if is_agy:
+            agy_bin = _find_agy()
+            model_id, eff = _parse_agy_model(reviewer_model)
+            effort_args: list[str] = ["--effort", eff] if eff else []
+            stderr_path = tmp_work / "agy.stderr"
+            full_prompt = (
+                f"Workspace: {tmp_work}. Use read_file to inspect PNGs, model.part files, and review_bundle.json; "
+                f"write_file/edit_file to write model.part and decision.json; run_command to copy files or run {partup_bin}.\n\n"
+                + prompt_text
+            )
+            cmd = [
+                str(agy_bin),
+                "--print", full_prompt,
+                "--mode", "accept-edits",
+                "--dangerously-skip-permissions",
+                "--disable-slash-commands",
+                "--no-server",
+                "--sandbox",
+                "--add-dir", str(tmp_work),
+                "--add-dir", str(partup_bin.parent),
+                "--model", model_id,
+                *effort_args,
+                "--output-format", "stream-json",
+                "--print-timeout", "25m",
+            ]
+            filter_script = REPO_ROOT / "harness" / "stream_filter_agy.py"
+        else:
+            claude_bin = _find_claude()
+            model_id = reviewer_model
+            effort_args = []
+            if ":" in reviewer_model:
+                model_id, eff = reviewer_model.split(":", 1)
+                effort_args = ["--effort", eff]
+            if env.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
+                env.pop("ANTHROPIC_API_KEY", None)
+            stderr_path = tmp_work / "claude.stderr"
+            full_prompt = (
+                f"Workspace: {tmp_work}. Use Read to inspect PNGs, model.part files, and review_bundle.json; "
+                f"Write/Edit to write model.part and decision.json; Bash to copy files or run {partup_bin}.\n\n"
+                + prompt_text
+            )
+            cmd = [
+                str(claude_bin),
+                "-p", full_prompt,
+                "--model", model_id,
+                *effort_args,
+                "--permission-mode", "bypassPermissions",
+                "--setting-sources", "",
+                "--strict-mcp-config",
+                "--mcp-config", str(tmp_work / "mcp_config.json"),
+                "--output-format", "stream-json",
+                "--verbose",
+            ]
+            filter_script = REPO_ROOT / "harness" / "stream_filter_claude.py"
+
+        print(f"[{fid}] blind review start ({reviewer_model}; slot A={slot_map['A']}, slot B={slot_map['B']})", flush=True)
         with open(stream_path, "wb") as fout, open(stderr_path, "wb") as ferr:
             proc = subprocess.run(cmd, cwd=tmp_work, env=env, stdout=fout, stderr=ferr, timeout=1800)
 
         # Filter reviewer log cleanly
         subprocess.run(
-            ["python3", str(REPO_ROOT / "harness" / "stream_filter_claude.py"), str(tmp_work)],
+            ["python3", str(filter_script), str(tmp_work)],
             stdin=open(stream_path, "rb"),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -397,14 +462,37 @@ def main() -> int:
     out_dir = REPO_ROOT / "results" / args.out_run
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    is_agy = not args.reviewer_model.startswith("claude-")
+    disabled_mcps: list[str] = []
+    if is_agy:
+        try:
+            st = _get_agy_mcp_status()
+            for name, enabled in st.items():
+                if enabled:
+                    _set_agy_mcp(name, False)
+                    disabled_mcps.append(name)
+            if disabled_mcps:
+                print(f"[MCP] disabled for agy blind review: {disabled_mcps}", flush=True)
+        except Exception as e:
+            print(f"[MCP] warning: could not toggle agy MCPs: {e}", file=sys.stderr)
+
     summary = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
-        futs = [
-            ex.submit(review_one, fid, args.run_a, args.run_b, args.out_run, args.reviewer_model, partup_bin, args.resume)
-            for fid in fids
-        ]
-        for fut in concurrent.futures.as_completed(futs):
-            summary.append(fut.result())
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
+            futs = [
+                ex.submit(review_one, fid, args.run_a, args.run_b, args.out_run, args.reviewer_model, partup_bin, args.resume)
+                for fid in fids
+            ]
+            for fut in concurrent.futures.as_completed(futs):
+                summary.append(fut.result())
+    finally:
+        for name in disabled_mcps:
+            try:
+                _set_agy_mcp(name, True)
+            except Exception:
+                pass
+        if disabled_mcps:
+            print(f"[MCP] restored: {disabled_mcps}", flush=True)
 
     summary.sort(key=lambda r: int(r["fixture"]))
 
@@ -416,14 +504,23 @@ def main() -> int:
     git_commit = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
     git_dirty = bool(subprocess.check_output(["git", "-C", str(REPO_ROOT), "status", "--porcelain"], text=True).strip())
 
+    if is_agy:
+        rev_model_id, rev_eff = _parse_agy_model(args.reviewer_model)
+        rev_driver = "agy"
+    else:
+        rev_model_id = args.reviewer_model.split(":")[0]
+        rev_eff = args.reviewer_model.split(":")[1] if ":" in args.reviewer_model else "model-default"
+        rev_driver = "claude-code"
+
     run_meta = {
         "run": args.out_run,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "task_family": "mixed" if any(int(f) < 200 for f in fids) and any(int(f) >= 200 for f in fids) else ("editing" if all(int(f) >= 200 for f in fids) else "generation"),
-        "model": args.reviewer_model.split(":")[0],
-        "reasoning_effort": args.reviewer_model.split(":")[1] if ":" in args.reviewer_model else "model-default",
-        "agent_driver": "claude-code",
+        "model": rev_model_id,
+        "reasoning_effort": rev_eff or "model-default",
+        "agent_driver": rev_driver,
         "agent_mode": "2-agent-blind-reviewer",
+        "mcp_servers_disabled_during_review": disabled_mcps,
         "cad_stack": "partdown-partup",
         "partup_version": partup_meta.get("partup_version", meta_a.get("partup_version", "unknown")),
         "partup_git_commit": partup_meta.get("partup_git_commit", meta_a.get("partup_git_commit", "unknown")),
