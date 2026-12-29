@@ -147,11 +147,12 @@ def build_submission_zip(
     )
     agent_driver = rm.get("agent_driver", "antigravity-cli")
     driver_version = rm.get("driver_cli_version") or rm.get("agy_cli_version", "unknown")
-    driver_label = (
-        f"Claude Code {driver_version}"
-        if agent_driver == "claude-code"
-        else f"Google Antigravity CLI {driver_version}"
-    )
+    if agent_driver == "claude-code":
+        driver_label = f"Claude Code {driver_version}"
+    elif agent_driver == "codex-cli":
+        driver_label = f"OpenAI Codex CLI {driver_version}"
+    else:
+        driver_label = f"Google Antigravity CLI {driver_version}"
     agent_mode = rm.get("agent_mode", "plan-then-accept-edits")
     partup_version = rm.get("partup_version", "unknown")
     partup_commit = rm.get("partup_git_commit", "unknown")

@@ -116,6 +116,17 @@ def _set_agy_mcp(name: str, enabled: bool) -> None:
     )
 
 
+def _find_codex() -> Path:
+    p = shutil.which("codex")
+    if p:
+        return Path(p)
+    raise RuntimeError("codex binary not found on PATH")
+
+
+def _is_codex_model(spec: str) -> bool:
+    return spec.startswith(("gpt-", "o3", "o4"))
+
+
 def _find_claude() -> Path:
     p = shutil.which("claude")
     if p:
@@ -148,8 +159,9 @@ def review_one(
         print(f"[{fid}] RESUMED decision={prev.get('decision')} -> {prev.get('chosen_source')}", flush=True)
         return {"fixture": fid, "ok": True, **prev}
 
-    is_agy = not reviewer_model.startswith("claude-")
-    if not is_agy and os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
+    is_codex = _is_codex_model(reviewer_model)
+    is_agy = (not reviewer_model.startswith("claude-")) and (not is_codex)
+    if (not is_agy) and (not is_codex) and os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
         qgate = REPO_ROOT / "harness" / "quota_gate_claude.sh"
         if qgate.is_file():
             with open(work_root / "quota_gate.log", "a") as qlog:
@@ -298,10 +310,56 @@ def review_one(
         env = os.environ.copy()
         env["PATH"] = f"{partup_bin.parent}:{env.get('PATH', '')}"
 
-        if is_agy:
+        stdin_bytes: bytes | None = None
+        if is_codex:
+            codex_bin = _find_codex()
+            model_id = reviewer_model
+            effort_args: list[str] = []
+            if ":" in reviewer_model:
+                model_id, eff = reviewer_model.split(":", 1)
+                effort_args = ["-c", f'model_reasoning_effort="{eff}"']
+            stderr_path = tmp_work / "codex.stderr"
+            img_args: list[str] = []
+            if is_edit:
+                for iname in ("iso.png", "front.png", "top.png", "right.png"):
+                    ip = tmp_work / "renders" / iname
+                    if ip.exists():
+                        img_args.extend(["-i", str(ip)])
+            else:
+                for ip in sorted(tmp_work.glob("input*.png")):
+                    img_args.extend(["-i", str(ip)])
+            for rname in ("cand_a_sheet.png", "cand_b_sheet.png", "diff_a_vs_b.png"):
+                rp = tmp_work / rname
+                if rp.exists():
+                    img_args.extend(["-i", str(rp)])
+            full_prompt = (
+                f"Workspace: {tmp_work}. Input drawings/renders and candidate sheet/diff PNGs are attached and also on disk. "
+                f"Use view_image for any additional PNGs (bottom, lineart, diff, or newly rendered views), shell/file tools to "
+                f"inspect review_bundle.json and model.part files, write model.part and decision.json, copy files, or run {partup_bin}.\n\n"
+                + prompt_text
+            )
+            cmd = [
+                str(codex_bin),
+                "exec",
+                "--ignore-user-config",
+                "--ignore-rules",
+                "--ephemeral",
+                "--skip-git-repo-check",
+                "-m", model_id,
+                *effort_args,
+                "-s", "workspace-write",
+                "-C", str(tmp_work),
+                "--add-dir", str(partup_bin.parent),
+                *img_args,
+                "--json",
+                "-",
+            ]
+            stdin_bytes = (full_prompt + "\n").encode("utf-8")
+            filter_script = REPO_ROOT / "harness" / "stream_filter_codex.py"
+        elif is_agy:
             agy_bin = _find_agy()
             model_id, eff = _parse_agy_model(reviewer_model)
-            effort_args: list[str] = ["--effort", eff] if eff else []
+            effort_args = ["--effort", eff] if eff else []
             stderr_path = tmp_work / "agy.stderr"
             full_prompt = (
                 f"Workspace: {tmp_work}. Use read_file to inspect PNGs, model.part files, and review_bundle.json; "
@@ -354,8 +412,13 @@ def review_one(
             filter_script = REPO_ROOT / "harness" / "stream_filter_claude.py"
 
         print(f"[{fid}] blind review start ({reviewer_model}; slot A={slot_map['A']}, slot B={slot_map['B']})", flush=True)
+        proc_rc = -1
         with open(stream_path, "wb") as fout, open(stderr_path, "wb") as ferr:
-            proc = subprocess.run(cmd, cwd=tmp_work, env=env, stdout=fout, stderr=ferr, timeout=1800)
+            try:
+                proc = subprocess.run(cmd, cwd=tmp_work, env=env, input=stdin_bytes, stdout=fout, stderr=ferr, timeout=1800)
+                proc_rc = proc.returncode
+            except subprocess.TimeoutExpired:
+                proc_rc = 124
 
         # Filter reviewer log cleanly
         subprocess.run(
@@ -404,7 +467,7 @@ def review_one(
 
         decision["slot_map"] = slot_map
         decision["chosen_source"] = chosen_source
-        decision["claude_exit"] = proc.returncode
+        decision["reviewer_exit"] = proc_rc
 
         for fname in ("output.step", "model.part"):
             if (tmp_work / fname).exists():
@@ -462,7 +525,8 @@ def main() -> int:
     out_dir = REPO_ROOT / "results" / args.out_run
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    is_agy = not args.reviewer_model.startswith("claude-")
+    is_codex = _is_codex_model(args.reviewer_model)
+    is_agy = (not args.reviewer_model.startswith("claude-")) and (not is_codex)
     disabled_mcps: list[str] = []
     if is_agy:
         try:
@@ -504,13 +568,29 @@ def main() -> int:
     git_commit = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
     git_dirty = bool(subprocess.check_output(["git", "-C", str(REPO_ROOT), "status", "--porcelain"], text=True).strip())
 
-    if is_agy:
+    if is_codex:
+        rev_model_id = args.reviewer_model.split(":")[0]
+        rev_eff = args.reviewer_model.split(":")[1] if ":" in args.reviewer_model else "model-default"
+        rev_driver = "codex-cli"
+        try:
+            rev_driver_ver = subprocess.check_output([str(_find_codex()), "--version"], text=True).strip().splitlines()[0]
+        except Exception:
+            rev_driver_ver = "unknown"
+    elif is_agy:
         rev_model_id, rev_eff = _parse_agy_model(args.reviewer_model)
         rev_driver = "agy"
+        try:
+            rev_driver_ver = subprocess.check_output([str(_find_agy()), "--version"], text=True).strip().splitlines()[0]
+        except Exception:
+            rev_driver_ver = "unknown"
     else:
         rev_model_id = args.reviewer_model.split(":")[0]
         rev_eff = args.reviewer_model.split(":")[1] if ":" in args.reviewer_model else "model-default"
         rev_driver = "claude-code"
+        try:
+            rev_driver_ver = subprocess.check_output([str(_find_claude()), "--version"], text=True).strip().splitlines()[0]
+        except Exception:
+            rev_driver_ver = "unknown"
 
     run_meta = {
         "run": args.out_run,
@@ -519,6 +599,7 @@ def main() -> int:
         "model": rev_model_id,
         "reasoning_effort": rev_eff or "model-default",
         "agent_driver": rev_driver,
+        "driver_cli_version": rev_driver_ver,
         "agent_mode": "2-agent-blind-reviewer",
         "mcp_servers_disabled_during_review": disabled_mcps,
         "cad_stack": "partdown-partup",
