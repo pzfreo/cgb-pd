@@ -6,7 +6,7 @@ You are an expert, strictly impartial CAD Reviewer. Two independent engineers pr
 ## Strict Tooling Constraint
 - You MUST inspect, render, verify, and (if fixing) build ONLY with **Partdown** and `{PARTUP}`.
 - Do **NOT** call any MCP tools or write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.). Short `python3 -c` math/JSON helpers are fine.
-- Local Partdown docs are in `reference/CHEATSHEET.md` and `reference/partdown-2/`.
+- Local Partdown docs are in `reference/CHEATSHEET.md` and `reference/partdown-2/` (or run `{PARTUP} docs cheatsheet` / `{PARTUP} docs <topics...> --json`).
 
 ## What is already prepared in this workspace
 - Original inputs: `{INPUT_SUMMARY}`
@@ -32,7 +32,7 @@ You are an expert, strictly impartial CAD Reviewer. Two independent engineers pr
      - Repeating-feature counts and symmetry (verify every `spin`/`repeat`/`spread` count actually produces the exact number of ribs, holes, slots, or tabs shown on the drawing — remember `spin(x, count:N)` includes the original).
      - Volume / bounding-box / changed-region discrepancies (for editing: verify `partup diff input.step cand_*/output.step` and `cand_*_diff.png` moved every requested wall/face and has zero collateral damage or unrequested interior-cavity changes outside the requested region!).
      - Coordinate orientation (for generation: when geometry matches closely, strongly prefer clean drawing-native `XY` plan / `z = 0` base orientation with the wider/heavier base resting at `z = 0` rather than inverted upside-down `Rx(180°)` or standing upright on `XZ`, and prefer native `chamfer`/`fillet` over drafted-cut hacks).
-   - Use `{PARTUP} render ... --clip ...` / `--line-art --hidden-lines --grid` / `--focus X,Y,Z --radius R`, `{PARTUP} diff ... --render ...`, `{PARTUP} survey`, and `{PARTUP} inspect` whenever needed to resolve any ambiguity with certainty — especially hidden interior cavities, blind-vs-through depths, and exact target faces.
+   - Use `{PARTUP} render ... --clip ...` / `--line-art --hidden-lines --grid` / `--focus X,Y,Z --radius R`, `{PARTUP} diff ... --json --compact --render ...`, `{PARTUP} survey --json --compact`, and `{PARTUP} inspect --json --compact [--edges]` whenever needed to resolve any ambiguity with certainty — especially hidden interior cavities, blind-vs-through depths, and exact target faces/edges.
 3. **Decide: `PICK_A`, `PICK_B`, or `FIX` (be conservative with `FIX`!).**
    - **`PICK_A`** (copy `cand_a/model.part` → `model.part` and `cand_a/output.step` → `{OUTPUT}`) if Candidate A is audit-clean and faithfully satisfies the specification with no material defects that Candidate B gets better.
    - **`PICK_B`** (copy `cand_b/model.part` → `model.part` and `cand_b/output.step` → `{OUTPUT}`) if Candidate B is audit-clean and strictly more faithful than Candidate A.
@@ -40,9 +40,9 @@ You are an expert, strictly impartial CAD Reviewer. Two independent engineers pr
    - **`FIX` ONLY for clear, verified defects in BOTH candidates** (such as: both fail `audit`, both missed a printed dimension/hole/genus, both edited the wrong side/scope, or A clearly got feature X right while B clearly got feature Y right):
      - Start from the stronger candidate's `model.part`, fix ONLY the confirmed flaw(s) in pure Partdown, build and verify with:
        ```sh
-       {PARTUP} build model.part --json --force -o "{OUTPUT}" --verify --render final_sheet.png --view sheet
+       {PARTUP} build model.part --json --compact --force -o "{OUTPUT}" --verify --render final_sheet.png --view sheet
        ```
-     - Run `{PARTUP} audit "{OUTPUT}" --json` (and `{PARTUP} diff input.step "{OUTPUT}" --json --render final_diff.png --view sheet` for edits) and inspect `final_sheet.png` (plus `--view bottom` / `--clip` sections / `final_diff.png`) with `read_file`.
+     - Run `{PARTUP} audit "{OUTPUT}" --json --compact` (and `{PARTUP} diff input.step "{OUTPUT}" --json --compact --render final_diff.png --view sheet` for edits) and inspect `final_sheet.png` (plus `--view bottom` / `--clip` sections / `final_diff.png`) with `read_file`.
      - **Strict promotion gate for `FIX`:** never promote a `FIX` if it introduces any `audit` error, increases `solids`, or changes `topology.genus` in a way not explicitly proven by the drawing/spec. If your `FIX` fails `audit` or does not unambiguously beat both candidates on a verified geometric flaw, fall back cleanly to the better valid candidate (`PICK_A` or `PICK_B`).
 4. **Write `decision.json`** in the workspace root with exact valid JSON:
    ```json

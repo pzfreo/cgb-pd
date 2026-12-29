@@ -1,14 +1,15 @@
-# Partdown 2 & PartUp 0.2.17 Quick-Reference Cheat Sheet
+# Partdown 2 & PartUp 0.2.23 Quick-Reference Cheat Sheet
 
-Start here to avoid reading all 12 reference chapters up front. Open a specific file in `reference/partdown-2/` (or `reference/partdown-3/index.md`) only when you need detailed options or edge cases.
+Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) or open a specific file in `reference/partdown-2/` (`reference/partdown-3/index.md`) only when you need detailed options or edge cases.
 
-## PartUp 0.2.17 CLI Commands (all accept `--json`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
-- **Check**: `partup check model.part --json` (returns `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `centroid_mm`, `volume_mm3`, `faces`, `solids`, `topology` (`solids`, `shells`, `genus`, `voids`, `per_solid`), and 1-based `line`/`column` on `E_SYNTAX` & `E_MODEL` errors).
+## PartUp 0.2.23 CLI Commands (all accept `--json --compact`; `info`, `survey`, `inspect`, `audit`, `heal`, `render`, `diff` also accept `.step` directly)
+- **Check**: `partup check model.part --json --compact` (returns `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `centroid_mm`, `volume_mm3`, computed `density_kg_m3`/`mass_g`/`mass_lb` whenever `material "..." (density: ...)` is declared, `faces`, `solids`, `topology` (`genus`, `voids`), 1-based `line`/`column`, inline `"hint"`, and `"nearest"` edge/face candidates on selector misses).
 - **Audit (B-rep + mesh validity & defect localization)**: `partup audit FILE --json [--strict]` (checks `solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`, `edge_gap`, `corner_gap`, `sliver_face`, `thin_wall`, and reports `topology` plus 3D `location_mm` / `bbox_mm` / `faces` for each finding).
 - **Heal dirty STEP inputs**: `partup heal INPUT.step -o OUTPUT.step --force --json [--strict] [--tolerance MM] [--max-move MM]` (runs opt-in STEP repair passes, writes healed AP214 STEP, and emits `defects_before`, `defects_after`, `actions`, `max_displacement_mm`, and `clean`).
 - **Info + cross-sections**: `partup info FILE --json [--slices x|y|z[:N]]` (default 11 stations; reports `topology` (`genus`, `voids`) plus section areas & 2D extents along an axis).
 - **Feature survey (semantic feature recognition)**: `partup survey FILE --json [--part N]` (recognizes holes, counterbores, bosses, pockets, slots, fillets, chamfers, repeated patterns, and PMI with exact dimensions & locations, plus top-level `hole_summary` with `through_count`, `blind_count`, and grouped diameters/axes).
-- **Analytic B-rep inspection**: `partup inspect FILE --json [--planes] [--cylinders] [--cones] [--tori] [--near X,Y,Z --radius R]` (grouped planes, cylinders, cones, tori with trimmed bounds, axial spans, and `convex`/`concave` sense).
+- **Analytic B-rep & edge inspection**: `partup inspect FILE --json --compact [--planes] [--cylinders] [--cones] [--tori] [--edges] [--stacks] [--blends] [--cavities] [--near X,Y,Z --radius R]` (surfaces with bounds/spans/sense; `--edges` returns midpoints, lengths, curve kinds, radii, and dihedral angles `sharp`/`smooth`).
+- **Built-in syntax lookup**: `partup docs cheatsheet` or `partup docs [TOPIC...] --json` (25 canonical Partdown 2/3 syntax cards, e.g. `partup docs fillet edges shell --json`).
 - **Geometric, ranked feature & visual diff**: `partup diff A.step B.step --json [--render diff_sheet.png --view sheet [--clip ...] [--focus X,Y,Z --radius R] [--hidden-lines] [--grid] [--mm-per-px VAL] --force]` (accepts `.step` or `.part`; reports `unchanged`, volume/bbox/face/solid deltas, `changed_region_bbox_mm`, added/removed analytic surfaces, ranked `"analysis"` feature diffs, and pixel-exact Z-buffer visual diff renders where neutral gray = unchanged, emerald green = added, coral-red = removed).
 - **Multi-view, line-art, close-up & section rendering**: `partup render FILE --json --force -o out.png [--view iso|iso-back|iso-bottom|front|back|right|left|top|bottom|sheet] [--line-art] [--hidden-lines] [--grid] [--mm-per-px VAL] [--clip [+-]x|y|z[=<mm>]] [--focus X,Y,Z --radius R | --box X0,Y0,Z0,X1,Y1,Z1] [--edges|--no-edges]` (`sheet` writes a 2×2 labeled iso/front/top/right contact sheet; `--line-art --hidden-lines --grid` renders white-background technical drawing silhouettes with dashed occluded edges and a calibrated mm scale bar; `--clip` is repeatable and renders warm-shaded section caps; `--focus`/`--radius` zooms tightly onto a target region).
 - **Single-pass build + verify + render**: `partup build model.part --json --force -o output.step [--verify] [--render preview.png --view sheet [--clip ...] [--focus X,Y,Z --radius R]]` (compiles once, writes STEP and optional PNG, and with `--verify` round-trip audits the written STEP file immediately).
@@ -40,24 +41,25 @@ part "Name" {
 - Path outlines (auto-closed):
   `path([x0,y0], line([x1,y1]), arc([x2,y2], center:[cx,cy], way:ccw|cw), arc([x3,y3], through:[mx,my]), arc([x4,y4], radius:R, way:ccw|cw))`
   - Endpoints of `arc(..., center:..., way:...)` must lie at the same radius from `center` (use ≥9 decimal digits from `python3` or prefer `radius:` / `through:`); `way` is viewed from `+local Z`.
-- Region operators: `a + b` (union), `a - b` (difference), `a & b` (intersection), `round(region, r)`, `offset(region, dist)` (`+` expand, `-` inset), `move(r, [dx,dy])`, `turn(r, A deg)`, `mirror(r, across:x|y)`.
+- Region operators: `a + b` (union), `a - b` (difference), `a & b` (intersection — including `ellipse(...)` in 2D Booleans!), `round(region, r)`, `offset(region, dist)` (`+` expand, `-` inset), `move(r, [dx,dy])`, `turn(r, A deg)`, `mirror(r, across:x|y)`.
+- `path(...)` may freely mix `line(...)`, `arc(...)`, and `spline(...)` segments; `formula(...)` supports standard math (`sqrt`, `sin`, `cos`, `tan`, `abs`, `min`, `max`).
 - 2D Patterns: `repeat(region, at:[[x,y], ...])`, `spin(region, count:N, around:[cx,cy])`, `spread(...)`, `spline([[x,y], ...])`.
 
 ## 3D Solid Features (`partdown-2/features.md`, `partdown-2/drilling.md`, `partdown-2/sweeps.md`, `partdown-2/imports.md`)
 - `stock = import("input.step")` (or `import("input.step", origin:place(...), scale:[sx,sy,sz])` for placed/scaled `.step` or `.part` stock; additive sibling `import(...)` on non-empty stock unions cleanly into the running body; `cut(import: ...)` subtracts an imported tool).
 - **Direct face edits (official Partdown 2/3, works directly on `stock.near([x,y,z])` or `+`-joined face sets)**:
-  - `offset(stock.near([x,y,z]) + ..., by: d)` (offset planar/cylindrical/bent faces outward `+d` or inward `-d` along face normals, preserving adjacent tangencies)
+  - `offset(stock.near([x,y,z]) + ..., by: d)` (unmasked whole-face offset along face normals — do NOT pass `within:`; for masked side patches use `offset(feat.side(...), by: d, within: mask)`)
   - `move(stock.near([x,y,z]) + ..., by: [dx, dy, dz])` (translate selected faces rigidly)
   - `delete(stock.near([x,y,z]) + ...)` (defeature/remove selected fillet, chamfer, or boss faces and heal adjacent faces)
   - `draft(faces, angle: A deg, from: xy(z) | frame)` (apply draft tilt to selected planar/cylindrical faces)
 - `extrude(sketch, height[, down:true, both:true, draft:A deg])`
 - `cut(sketch, depth:D[, from:F, draft:A deg, outside:true])`, through `cut(sketch)`, or planar trim `cut(above:xy(z0))` / `cut(below:xy(z0))`
 - `revolve(sketch, axis:x|y|[u,v][, angle:A deg])` (keep profile on one side of axis)
-- `hole(face_or_plane, at:[[x,y], ...], d:D[, depth:H, counterbore_d:CD, counterbore_depth:CH, countersink_d:CSD, countersink_angle:A deg])`
-- `shell(open:[face, ...], wall:T)` or closed inward `shell(wall:T)` (both Partdown 2 and 3)
+- `hole(face_or_plane, at:[[x,y], ...], d:D | thread:"M3".."M12"[, depth:H, counterbore_d:CD, counterbore_depth:CH, countersink_d:CSD, countersink_angle:A deg])`
+- `shell(open:[face, ...], wall:T)` (supports multi-feature and two-end lofted openings, including `top`/`bottom`/`.near(...)`) or closed inward `shell(wall:T)` (both Partdown 2 and 3)
 - `loft([sk1, sk2, ...])` / `cut(loft:[sk1, sk2])` (monotonically ordered parallel sections)
 - `tube(along:[[x,y,z], ...] | spline(...) | helix(...), d:OD[, wall:W, bend:R])`
-- `sweep(sketch, along:[[x,y,z], ...][, bend:R])`
+- `sweep(sketch, along:[[x,y,z], ...] | spline(...)[, bend:R])` (`bend:` applies to polylines only)
 - `split(by:xy|xz|yz|plane, half:0|1)` and feature patterns: `repeat(feat, ...)`, `mirror(feat, across:xy|xz|yz)`, `spin(feat, ...)`.
 
 ## Edge Selection & Finishes (`partdown-2/finishes.md`)

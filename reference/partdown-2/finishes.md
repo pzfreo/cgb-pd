@@ -4,13 +4,13 @@
 
 ```ebnf
 fillet|chamfer(edges(selector) [+ edges(selector) ...], length)
-selector = feature | feature, vertical | feature, circular | near: triple
+selector = feature | feature, vertical | feature, horizontal | feature, circular | near: triple
 selector = faceGroup [, faceGroup] [, convex|concave]
 faceGroup = feature[.role] [+ feature[.role] ...]
 selector = pocket.floor, pocket.walls
 ```
 
-Face roles include `start`, `end`, `top`, `bottom`, `left`, `right`, `front`, `back`, `sides`, `walls` and `floor`. For a blind groove open at the ends, `edges(groove.floor,stock.sides)` selects where its floor meets the stock sides. Left and right follow world −X and +X. Front and back follow −Y and +Y. Vertical means parallel to world Z. A face group names a union of faces. An edge shared by two groups can match in either order. Smooth seams do not count as convex or concave.
+Face roles include `start`, `end`, `top`, `bottom`, `left`, `right`, `front`, `back`, `sides`, `walls` and `floor`. For a blind groove open at the ends, `edges(groove.floor,stock.sides)` selects where its floor meets the stock sides. Left and right follow world −X and +X. Front and back follow −Y and +Y. Vertical means parallel to world Z; horizontal means lying in a plane of constant world Z. A face group names a union of faces. An edge shared by two groups can match in either order. Smooth seams do not count as convex or concave.
 
 ## Every edge of a feature
 
@@ -204,7 +204,7 @@ Use `edges(tube.top + tube.bottom, circular)` to select the inner and outer circ
 
 ## Select a profile side
 
-For a single rectangular profile named `outline`, `chamfer(edges(base.end,base.side(outline.left)),1)` bevels only the left end edge in the sketch frame. A polygon can use `base.side(outline.edge[0])` for its first input edge. A missing or split side is an error.
+For a rectangular profile named `outline`, `chamfer(edges(base.end,base.side(outline.left)),1)` bevels only the left end edge in the sketch frame. A polygon can use `base.side(outline.edge[0])` for its first input edge, and a closed path can use `base.side(outline.seg[0])`. When a sketch combines named primitive profiles (such as `outline = foot + rest`), contributing side identities survive onto the extruded boundary so `edges(body.side(rest.edge[1]), body.side(foot.top))` selects their shared wall edge. A fully consumed side, duplicated/patterned profile instance, or face split by a later 3D cut is an error.
 
 Use `fillet(edges(near:[9,7,3]),2,run_on:false)` to require a sharp stop. PartUp reports an unsupported continuation if an unselected tangent or shallow edge could extend the chain.
 

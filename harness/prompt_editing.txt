@@ -11,8 +11,8 @@ Reference renders of the STARTING solid are in `renders/` (`front.png`, `top.png
 - You MUST author the edit in **Partdown** (primary file: `model.part`, starting with `stock = import("input.step")`) and compile/inspect/render/diff/export it ONLY with `{PARTUP}`.
 - Do **NOT** call any MCP tools (especially not `build123d`).
 - Do **NOT** write Python CAD scripts (`build123d`, `cadquery`, `OCP`, `trimesh`, etc.) to construct or export STEP geometry, and do **NOT** copy `input.step` directly to `{OUTPUT}` without compiling through `{PARTUP}`.
-- Use **`{PARTUP} survey input.step --json`**, **`{PARTUP} info input.step --json`**, and **`{PARTUP} inspect input.step --json`** directly on `input.step` to recognize semantic features (holes, bosses, pockets, slots, fillets, chamfers, patterns) and measure exact planes, cylinders, cones, tori, trimmed bounds, axial spans, and convex/concave sense — do NOT write ad-hoc Python STEP regex parsers unless a non-analytic spline surface needs extra coordinate lookup.
-- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** and **`reference/partdown-2/imports.md`**, and open other chapters under `reference/partdown-2/` or `reference/partdown-3/index.md` as needed.
+- Use **`{PARTUP} survey input.step --json --compact`**, **`{PARTUP} info input.step --json --compact`**, and **`{PARTUP} inspect input.step --json --compact`** (adding `--edges` when targeting edges/fillets/chamfers) directly on `input.step` to recognize semantic features (holes, bosses, pockets, slots, fillets, chamfers, patterns) and measure exact planes, cylinders, cones, tori, B-rep edges, trimmed bounds, axial spans, and convex/concave sense — do NOT write ad-hoc Python STEP regex parsers unless a non-analytic spline surface needs extra coordinate lookup.
+- Local Partdown documentation is bundled in the working directory: start with **`reference/CHEATSHEET.md`** (or run `{PARTUP} docs cheatsheet` / `{PARTUP} docs <topic1> <topic2> --json`) and **`reference/partdown-2/imports.md`**, and open other chapters under `reference/partdown-2/` or `reference/partdown-3/index.md` as needed.
 
 ## Priorities (resolve trade-offs in this order)
 1. **Confirm the exact target feature** — verify its exact coordinates, axis, diameter/span, and extent from `renders/` AND `{PARTUP} inspect input.step --json` before modifying anything. Editing the wrong feature scores poorly even when clean.
@@ -33,12 +33,12 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
    - Inspect, survey, and audit `input.step` directly with native `partup` CLI commands (no dummy `.part` wrapper needed!):
      ```sh
      mkdir -p _scratch
-     {PARTUP} audit input.step --json
-     {PARTUP} survey input.step --json
-     {PARTUP} info input.step --json
-     {PARTUP} inspect input.step --json --planes --cylinders --cones --tori
+     {PARTUP} audit input.step --json --compact
+     {PARTUP} survey input.step --json --compact
+     {PARTUP} info input.step --json --compact
+     {PARTUP} inspect input.step --json --compact --planes --cylinders --cones --tori
      ```
-   - Use `survey` to immediately identify named features (holes, bosses, pockets, slots, fillets, chamfers, and patterns with exact sizes & centers), and narrow down any target region with `{PARTUP} inspect input.step --json --near X,Y,Z --radius R` (or inspect cross-sections via `{PARTUP} info input.step --json --slices z`).
+   - Use `survey` to immediately identify named features (holes, bosses, pockets, slots, fillets, chamfers, and patterns with exact sizes & centers), and narrow down any target region with `{PARTUP} inspect input.step --json --compact --near X,Y,Z --radius R [--edges]` (or inspect cross-sections via `{PARTUP} info input.step --json --compact --slices z`).
    - **Pre-flight audit & automatic healing of `input.step`**:
      - `import("input.step")` automatically runs `partup`'s tolerant import healing (collapsing degenerate slivers, snapping tangent-circle cusps, and zipping crossed fillet tips).
      - Check `audit` warnings with `severity == "error"` — specifically fatal B-rep or mesh defects (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`). Ignore cosmetic warnings (`edge_gap`, `corner_gap`, `sliver_face`) and horn-torus `suspect_fillet` (`minor == major`) on untouched imported faces.
@@ -54,7 +54,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
      *(or `import("_scratch/healed.step")` if `partup heal` improved `input.step`)*
      ```sh
      cp model.part model.good.part
-     {PARTUP} build model.part --json --force -o "{OUTPUT}" --verify
+     {PARTUP} build model.part --json --compact --force -o "{OUTPUT}" --verify
      ```
    - Record baseline `dimensions_mm`, `bbox_min_mm`, `bbox_max_mm`, `volume_mm3`, `centroid_mm`, `faces`, `solids`, and baseline `audit` error codes.
    - If `{PARTUP}` fails to import `input.step`, report the exact `E_MODEL` error clearly; never copy `input.step` directly to `{OUTPUT}`.
@@ -75,7 +75,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
    - Inspect **all adjacent faces** around the target feature first (`{PARTUP} inspect input.step --json --near X,Y,Z --radius R`) — check for perimeter fillets, entry chamfers, wall draft angles, sloped flanges, keyways, or stepped shoulders that touch the moved or resized geometry.
    - Encode the measured starting coordinates and requested delta as named `param` / `let` bindings at the top of `model.part`.
    - Choose the cleanest Partdown operations on `stock` (preferring official Partdown direct face edits when they succeed cleanly, and falling back to overlapping additive/subtractive booleans when needed):
-     - **Direct face edits on `stock` (try first for face offsets, moves, fillet removals, and wall thickening!)**: `offset(stock.near([x,y,z]) + ..., by: d)`, `move(stock.near([x,y,z]) + ..., by: [dx,dy,dz])`, `delete(stock.near([x,y,z]) + ...)` (for removing a fillet/blend/boss cleanly before optionally re-filleting), and `draft(faces, angle: A deg, from: xy(z) | frame)`. Always pick points strictly inside each target face (from `inspect`), verify with `audit` and `partup diff`, and fall back to a boolean patch if a direct face edit fails or distorts adjacent faces.
+     - **Direct face edits on `stock` (try first for face offsets, moves, fillet removals, and wall thickening!)**: `offset(stock.near([x,y,z]) + ..., by: d)` (unmasked whole-face offset — do NOT pass `within:` on `.near(...)` or named faces; `within:` is only for masked `feature.side(...)` patches), `move(stock.near([x,y,z]) + ..., by: [dx,dy,dz])`, `delete(stock.near([x,y,z]) + ...)` (for removing a fillet/blend/boss cleanly before optionally re-filleting), and `draft(faces, angle: A deg, from: xy(z) | frame)`. Always pick points strictly inside each target face (from `inspect`, using `--edges` if targeting edges/blends), verify with `audit` and `partup diff`, and fall back to a boolean patch if a direct face edit fails or distorts adjacent faces.
      - **Growing / extending / thickening / bringing walls inward**: build an additive `extrude(...)` / `revolve(...)` / `loft(...)` patch (or `import(...)` sibling tool) that overlaps slightly (`0.5–1.0 mm`) into existing solid stock (never just kissing a coplanar face if that leaves a seam or `solids > 1`), and trim back any excess cleanly if needed, OR plug a hole/pocket and re-cut it at the new dimension/location. When thickening a plate or extending a boss/wall, check whether sloped flanges, perimeter bevels, draft angles, or fillets sit on the moved boundary and extend/reproduce them cleanly rather than leaving a flat slab step.
      - **Shrinking / cutting / widening pockets / enlarging holes / removing bosses**: use `cut(...)`, `cut(import: ...)`, `cut(above:...)` / `cut(below:...)`, or `hole(...)` with explicit plane offset (`xy(z0)`, `xz(y0)`, `yz(x0)`, or `place(...)`), starting cleanly outside the entry face (`+0.5–1.0 mm` clearance) so no thin slivers remain. If the cut crosses an existing entry chamfer, bore shoulder, or pocket floor fillet, re-apply that matching finish at the new boundary.
      - **Moving a feature (hole, slot, boss, pocket)**: `move(stock.near(...) + ..., by: [dx,dy,dz])`, or fill/plug the old cavity (or cut away the old boss flush with the surrounding face) and cut/extrude the feature at the exact new coordinates, preserving any chamfer/fillet/counterbore on the moved feature.
@@ -85,9 +85,9 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
 4. **Verify validity, prove the delta with `partup diff`, and visually compare before promoting `{OUTPUT}`.**
    - Compile, round-trip verify, and render in one single pass (avoiding redundant STEP re-imports!) to a staging file first:
      ```sh
-     {PARTUP} build model.part --json --force -o _scratch/candidate.step --verify --render _scratch/after_sheet.png --view sheet
-     {PARTUP} audit _scratch/candidate.step --json
-     {PARTUP} diff input.step _scratch/candidate.step --json --render _scratch/diff_sheet.png --view sheet --force
+     {PARTUP} build model.part --json --compact --force -o _scratch/candidate.step --verify --render _scratch/after_sheet.png --view sheet
+     {PARTUP} audit _scratch/candidate.step --json --compact
+     {PARTUP} diff input.step _scratch/candidate.step --json --compact --render _scratch/diff_sheet.png --view sheet --force
      ```
    - **Check STEP validity (`--verify` + `partup audit`) rigorously**:
      - Confirm your edit introduces **ZERO new fatal errors** (`solid_invalid`, `self_intersection`, `open_mesh_edges`, `non_manifold_mesh_edges`, `non_manifold_mesh_vertices`, `untriangulated_faces`, `fine_tessellation_failed`) compared to the baseline audit. Do **not** add ad-hoc Partdown patches on unrelated faces to silence pre-existing baseline warnings.
@@ -109,7 +109,7 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
 
 ## Rules
 - Put all temporary diagnostic renders and candidate files inside `_scratch/` (create it with `mkdir -p _scratch`).
-- Always pass `--json` to `partup` commands and read `line`/`column`/`code`/`message`/`warnings`.
+- Always pass `--json --compact` to `partup` commands and read `line`/`column`/`code`/`message`/`hint`/`nearest`/`warnings`.
 - Keep STEP output in default AP214 (no `--ap242`) and under 50 MB.
 - Confirm `{OUTPUT}` exists, is non-empty, and matches the latest verified `model.part` build before finishing.
 
