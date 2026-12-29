@@ -1,0 +1,47 @@
+[T1 #000] session model=gemini-4-carbon-high mode=always-proceed
+[T1 #002] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/edit_descriptio
+[T1 #003] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/renders/iso.png
+[T1 #004] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/renders/front.p
+[T1 #005] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/renders/top.png
+[T1 #006] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/renders/right.p
+[T1 #007] partup #1: ls -la /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg && /Users/paul/repos/cgb-pd/.partup/bin/partup survey inp
+[T1 #009] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/review_bundle.j
+[T1 #010] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_a/model.pa
+[T1 #011] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_b/model.pa
+[T1 #012] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_a_diff.png
+[T1 #013] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_b_diff.png
+[T1 #014] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/diff_a_vs_b.png
+[T1 #017] . read_file: {"EndLine":1280,"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/
+[T1 #018] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_a_sheet.pn
+[T1 #019] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_b_sheet.pn
+[T1 #020] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_a_bottom.p
+[T1 #021] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_b_bottom.p
+[T1 #022] partup #2: ls -la cand_a cand_b && /Users/paul/repos/cgb-pd/.partup/bin/partup inspect input.step --json --compact
+[T1 #024] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/cand_a/tip.part
+[T1 #025] . read_file: {"EndLine":100,"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/c
+[T1 #028] . read_file: {"EndLine":162,"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/c
+[T1 #029] partup #3: /Users/paul/repos/cgb-pd/.partup/bin/partup audit input.step --json --compact && /Users/paul/repos/cgb-pd/.partup/bin/partup render input.st
+[T1 #029]   <- Command exited with code 2.  Command output: {"command":"audit","error_count":0,"errors":[],"faces":52,"file":"input.step","load_warnings":["STEP import healed 1 entity/entities"],"min_wall_mm":0.1305
+[T1 #031] partup #4: /Users/paul/repos/cgb-pd/.partup/bin/partup audit cand_a/output.step --json --compact && /Users/paul/repos/cgb-pd/.partup/bin/partup audit c
+[T1 #033] . read_file: {"EndLine":170,"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/c
+[T1 #035] . read_file: {"Path":"/Users/paul/.gemini/antigravity-cli/brain/d502021e-9beb-488b-932d-7d6190085e86/.system_gene
+[T1 #038] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/zoom_in.png"}
+[T1 #039] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/zoom_a.png"}
+[T1 #040] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/zoom_b.png"}
+[T1 #041] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/zoom_diff_ab.pn
+[T1 #042] partup #5: /Users/paul/repos/cgb-pd/.partup/bin/partup render --help
+[T1 #044] partup #6: /Users/paul/repos/cgb-pd/.partup/bin/partup render input.step -o clip_in.png --view sheet --clip z=-15 --focus 85,142,-15 --radius 38 --forc
+[T1 #044]   <- Duration: 21s Command exited with code 0.  Command output: warning: STEP import healed 1 entity/entities Wrote clip_in.png Wrote clip_a.png warning: STEP import healed 1 entity/entities Wrote clip
+[T1 #046] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/clip_in.png"}
+[T1 #047] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/clip_a.png"}
+[T1 #048] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/description.yam
+[T1 #051] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/clip_b.png"}
+[T1 #052] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/clip_y_in.png"}
+[T1 #053] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/clip_y_a.png"}
+[T1 #054] . read_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/clip_y_b.png"}
+[T1 #056] partup #7: /Users/paul/repos/cgb-pd/.partup/bin/partup survey cand_a/output.step --json --compact && /Users/paul/repos/cgb-pd/.partup/bin/partup survey
+[T1 #056]   <- Command exited with code 0.  Command output: {"command":"survey","errors":[],"faces":52,"features":[{"category":"fillet","id":"fillets/0","summary":"R23 mm fillets"},{"category":"fillet","id":"fillets
+[T1 #058] . write_file: {"Path":"/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/decision.json"}
+[T1 #059] . run_command: cp cand_a/model.part model.part && cp cand_a/tip.part tip.part && cp cand_a/output.step /var/folders/nc/sgtnd9
+[T1 #059]   <- Command exited with code 0.  Command output: -rw-r--r--@ 1 paul  staff   1.5M 29 Dec 12:39 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_review_241_sngrfbkg/output.step -rw-r--r--@ 1 paul  
+[T1 #059] RESULT SUCCESS turns=1 in=201249 out=15648 thinking=9644 partup_cmds=7 mcp_calls=0
