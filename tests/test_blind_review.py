@@ -160,6 +160,24 @@ class BlindReviewTests(unittest.TestCase):
         self.assertLessEqual(len(c["analysis"][0]["note"]), 160)
         self.assertEqual(len(c["analysis"][0]["items"]), 4)
 
+    def test_classify_disagreement(self) -> None:
+        ia = {"solids": 1, "volume_mm3": 10000.0, "dimensions_mm": [50.0, 40.0, 20.0], "topology": {"genus": 4}}
+        ib = {"solids": 1, "volume_mm3": 10005.0, "dimensions_mm": [50.0, 40.0, 20.0], "topology": {"genus": 4}}
+        # Unchanged diff -> not a disagreement
+        self.assertEqual(br.classify_disagreement(ia, ib, {"ok": True, "unchanged": True}), (False, []))
+        # Tiny diff (<1% vol, <0.5mm dim, same genus) -> not a material disagreement
+        self.assertEqual(br.classify_disagreement(ia, ib, {"ok": True, "unchanged": False}), (False, []))
+        # Genus mismatch -> material disagreement
+        ib_g = {**ib, "topology": {"genus": 5}}
+        dis, reasons = br.classify_disagreement(ia, ib_g, {"ok": True, "unchanged": False})
+        self.assertTrue(dis)
+        self.assertTrue(any("genus" in r for r in reasons))
+        # Volume >1% mismatch -> material disagreement
+        ib_v = {**ib, "volume_mm3": 10300.0}
+        dis_v, reasons_v = br.classify_disagreement(ia, ib_v, {"ok": True, "unchanged": False})
+        self.assertTrue(dis_v)
+        self.assertTrue(any("vol(" in r for r in reasons_v))
+
     def test_session_precompute_live_if_available(self) -> None:
         partup = REPO_ROOT / ".partup/bin/partup"
         sa = REPO_ROOT / "results/full81-p0224-opus56-xhigh/101/output.step"

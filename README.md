@@ -52,7 +52,7 @@ Examples:
 - `model` defaults to `gemini-4-neon-high` (`agy` driver; run `agy models` to see available model IDs; optional `agy/` prefix or `:effort` suffix is accepted and normalized). Models prefixed with `claude-` (e.g. `claude-opus-5-6:medium`) route automatically to Claude Code (`harness/run_fixture_claude.sh`) with strict zero-MCP / zero-plugin isolation (`--setting-sources "" --strict-mcp-config`), subscription auth by default (set `CGB_CLAUDE_USE_API_KEY=1` to bill `ANTHROPIC_API_KEY`), and automatic quota pause/resume (`harness/quota_gate_claude.sh`).
 - `jobs` defaults to `4` (each fixture runs in an isolated temporary workspace outside this repo so concurrent workers cannot collide or discover prior attempts). By default `run_sweep.sh` schedules fixtures Longest-Processing-Time-First (heavy editing STEPs first, then generation; set `CGB_NO_LPT=1` to keep list order) and caches fetched public inputs under `.fixture_cache/` (gitignored) to avoid repeating `uv run` fetches across sweeps.
 - `partup_bin` defaults to `.partup/bin/partup` (or `partup` on `PATH` if `.partup/bin/partup` is absent).
-- For 2-agent blind review (`tools/blind_review.py`), pre-compute uses a persistent warm `partup session` per fixture (loading each STEP once for `info`/`audit`/multi-view renders/in-memory `diff`, including `input_audit` on editing fixtures), schedules fixtures LPT-first (`--no-lpt` to disable), and fast-picks clean geometrically identical (`diff_a_vs_b.unchanged == true`) pairs deterministically without spending an LLM review turn (`--no-unanimous-fast-path` to force LLM review on every fixture).
+- For 2-agent blind review (`tools/blind_review.py`), pre-compute uses a persistent warm `partup session` per fixture (loading each STEP once for `info`/`audit`/multi-view renders/in-memory `diff`, including `input_audit` on editing fixtures), schedules fixtures LPT-first (`--no-lpt` to disable), and fast-picks clean geometrically identical (`diff_a_vs_b.unchanged == true`) pairs deterministically without spending an LLM review turn (`--no-unanimous-fast-path` to force LLM review on every fixture). For low-cost adaptive tie-breaking (~10–20% extra sweep tokens instead of a full 3rd sweep), run `--list-disagreements splits/disagree.txt` (0 LLM tokens), sweep only those material disagreements, and pass `--tiebreak-run results/<run_c>` for deterministic 2-of-3 consensus fast-picks.
 
 Each fixture runs two headless `agy` turns in one conversation:
 1. **`--mode plan`**: reads `input.png` (and `input2.png` when present) plus `reference/partdown-2/`, produces a dimension table with axis arithmetic chains and a Partdown construction plan.
@@ -86,23 +86,26 @@ It transforms 3D `CARTESIAN_POINT` and `DIRECTION` entities directly in ISO-1030
 Whenever you upgrade the pinned `partup` binary, run the ~90-second zero-edit passthrough gate across all 32 editing fixtures (`stock = import("input.step")`) before launching a full sweep to catch any B-rep, mesh-open-edge, or volume-drift regression upfront:
 
 ```sh
-uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+uv run --python 3.12 --with "git+https://github.com/huggingface/cadgenbench" \
+  --with build123d-mcp==0.3.90 --with trimesh --with scipy \
   --with huggingface_hub python tools/preflight_roundtrip.py --jobs 4
 ```
 
 ## Validate & package a submission
 
-Run `package_submission.py` after a sweep. It checks every `output.step` locally using the OCCT/mesh-manifold proxy gate (the same `build123d-mcp` BRepCheck + watertightness + 50 MB ceiling gate used in `cadgenbench-build123d`, invoked strictly at packaging time — never during generation) and writes `results/<run_name>/manifest.json`:
+Run `package_submission.py` after a sweep. It checks every `output.step` locally using `cadgenbench.common.validity.validate_step` (exact BRepCheck + B-rep `_is_watertight` + welded manifold mesh + 1M-triangle + 50 MB ceiling gate; falls back to `build123d-mcp` if `cadgenbench` is omitted — invoked strictly post-hoc, never during generation) and writes `results/<run_name>/manifest.json`:
 
 ```sh
-uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+uv run --python 3.12 --with "git+https://github.com/huggingface/cadgenbench" \
+  --with build123d-mcp==0.3.90 --with trimesh --with scipy \
   python package_submission.py results/<run_name>
 ```
 
 To build the upload-ready ZIP (padded to all 81 canonical directories in `splits/all.txt` with auto-stamped `meta.json`):
 
 ```sh
-uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+uv run --python 3.12 --with "git+https://github.com/huggingface/cadgenbench" \
+  --with build123d-mcp==0.3.90 --with trimesh --with scipy \
   python package_submission.py results/<run_name> --zip
 ```
 

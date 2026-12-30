@@ -293,6 +293,137 @@ def check_unanimous_fast_pick(
     return pick, reason
 
 
+def _is_candidate_clean(c: dict, is_edit: bool) -> bool:
+    if not c.get("present") or (c.get("solids") or 0) < 1:
+        return False
+    aud = c.get("audit") or {}
+    if int(aud.get("error_count") or 0) > 0:
+        return False
+    if is_edit and "new_fatal_codes" in aud:
+        if aud.get("new_fatal_codes"):
+            return False
+    else:
+        if aud.get("solid_valid") is False or aud.get("fatal_codes"):
+            return False
+    return True
+
+
+def classify_disagreement(
+    info_a: dict,
+    info_b: dict,
+    diff_ab: dict,
+    *,
+    vol_pct_thresh: float = 1.0,
+    bbox_mm_thresh: float = 0.5,
+) -> tuple[bool, list[str]]:
+    """Return (is_material_disagreement, reasons) between two candidate STEP infos + diff."""
+    reasons: list[str] = []
+    if diff_ab.get("ok") is True and diff_ab.get("unchanged") is True:
+        return False, []
+    sol_a, sol_b = info_a.get("solids"), info_b.get("solids")
+    if sol_a != sol_b or (sol_a or 0) != 1:
+        reasons.append(f"solids({sol_a} vs {sol_b})")
+    gen_a = (info_a.get("topology") or {}).get("genus")
+    gen_b = (info_b.get("topology") or {}).get("genus")
+    if gen_a is not None and gen_b is not None and gen_a != gen_b:
+        reasons.append(f"genus({gen_a} vs {gen_b})")
+    va = float(info_a.get("volume_mm3") or 0.0)
+    vb = float(info_b.get("volume_mm3") or 0.0)
+    if max(va, vb) > 0:
+        vpct = abs(vb - va) / max(va, vb) * 100.0
+        if vpct > vol_pct_thresh:
+            reasons.append(f"vol({vpct:.2f}%)")
+    da = info_a.get("dimensions_mm")
+    db = info_b.get("dimensions_mm")
+    if isinstance(da, list) and isinstance(db, list) and len(da) == 3 and len(db) == 3:
+        max_dim_diff = max(abs(x - y) for x, y in zip(sorted(da), sorted(db)))
+        if max_dim_diff > bbox_mm_thresh:
+            reasons.append(f"dims({max_dim_diff:.2f}mm)")
+    return bool(reasons), reasons
+
+
+def check_tiebreak_consensus(
+    bundle: dict,
+    step_c: Path,
+    step_a: Path,
+    step_b: Path,
+    partup_bin: Path,
+    tmp_work: Path,
+) -> tuple[str, str] | None:
+    """If an optional 3rd tie-break candidate matches exactly one of A or B cleanly, return 2-of-3 consensus pick."""
+    if not (step_c.exists() and step_c.stat().st_size > 0):
+        return None
+    is_edit = (bundle.get("task_type") == "editing")
+    cands = bundle.get("candidates") or {}
+    ca = cands.get("cand_a") or {}
+    cb = cands.get("cand_b") or {}
+    clean_a = _is_candidate_clean(ca, is_edit)
+    clean_b = _is_candidate_clean(cb, is_edit)
+    if not (clean_a or clean_b):
+        return None
+
+    diff_ac = _compact_diff(_run_json([str(partup_bin), "diff", str(step_a), str(step_c), "--json", "--compact"], tmp_work))
+    diff_bc = _compact_diff(_run_json([str(partup_bin), "diff", str(step_b), str(step_c), "--json", "--compact"], tmp_work))
+    match_a = bool(diff_ac.get("ok") is True and diff_ac.get("unchanged") is True and clean_a)
+    match_b = bool(diff_bc.get("ok") is True and diff_bc.get("unchanged") is True and clean_b)
+    bundle["tiebreak"] = {
+        "present": True,
+        "diff_vs_a": diff_ac,
+        "diff_vs_b": diff_bc,
+        "matches_a": match_a,
+        "matches_b": match_b,
+    }
+    if match_a and not match_b:
+        return (
+            "PICK_A",
+            "2-of-3 tie-break consensus fast-path: optional 3rd candidate matches Candidate A "
+            "(partup diff unchanged=true, Candidate A audit-clean) and differs from Candidate B.",
+        )
+    if match_b and not match_a:
+        return (
+            "PICK_B",
+            "2-of-3 tie-break consensus fast-path: optional 3rd candidate matches Candidate B "
+            "(partup diff unchanged=true, Candidate B audit-clean) and differs from Candidate A.",
+        )
+    return None
+
+
+def list_disagreements(
+    fids: list[str],
+    run_a: Path,
+    run_b: Path,
+    partup_bin: Path,
+    out_file: Path,
+    jobs: int = 4,
+) -> int:
+    """Inspect A vs B locally (0 LLM tokens) and write material-disagreement fixture IDs to out_file."""
+    def _one(fid: str) -> tuple[str, bool, list[str]]:
+        pa = run_a / fid / "output.step"
+        pb = run_b / fid / "output.step"
+        if not (pa.exists() and pb.exists()):
+            return fid, True, ["missing_output"]
+        ia = _run_json([str(partup_bin), "info", str(pa), "--json", "--compact"], REPO_ROOT)
+        ib = _run_json([str(partup_bin), "info", str(pb), "--json", "--compact"], REPO_ROOT)
+        # Fast path: info alone determines all material-disagreement criteria (solids, genus, vol >1%, dims >0.5mm)
+        is_dis, reasons = classify_disagreement(ia, ib, {"ok": True, "unchanged": False})
+        return fid, is_dis, reasons
+
+    rows = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
+        futs = {ex.submit(_one, fid): fid for fid in fids}
+        for fut in concurrent.futures.as_completed(futs):
+            res = fut.result()
+            rows.append(res)
+            if res[1]:
+                print(f"  [DISAGREE] [{res[0]}] {', '.join(res[2])}", flush=True)
+    rows.sort(key=lambda r: int(r[0]))
+    dis = [r for r in rows if r[1]]
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text("\n".join(r[0] for r in dis) + ("\n" if dis else ""))
+    print(f"Disagreement scan ({run_a.name} vs {run_b.name}): {len(dis)}/{len(rows)} material disagreements -> {out_file}")
+    return 0
+
+
 def order_fixtures_lpt(fids: list[str], run_a: Path, run_b: Path) -> list[str]:
     """Longest-Processing-Time-First scheduling: heavy editing fixtures first, then heavy generation."""
     def weight(fid: str) -> tuple[int, int, int]:
@@ -565,6 +696,7 @@ def review_one(
     partup_bin: Path,
     resume: bool = False,
     unanimous_fast_path: bool = True,
+    tiebreak_run: Path | None = None,
 ) -> dict:
     work_root = REPO_ROOT / "work" / out_run
     res_dir = REPO_ROOT / "results" / out_run / fid
@@ -654,6 +786,18 @@ def review_one(
             if unanimous_fast_path
             else None
         )
+        fast_tag = "unanimous_unchanged"
+        if fast is None and tiebreak_run is not None:
+            step_c = tiebreak_run / fid / "output.step"
+            fast = check_tiebreak_consensus(
+                bundle, step_c, tmp_work / "cand_a/output.step", tmp_work / "cand_b/output.step",
+                partup_bin, tmp_work,
+            )
+            if fast is not None:
+                fast_tag = "tiebreak_2of3"
+                (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
+            elif "tiebreak" in bundle:
+                (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
         if fast is not None:
             dec_code, reason = fast
             chosen_slot = "cand_a" if dec_code == "PICK_A" else "cand_b"
@@ -666,13 +810,13 @@ def review_one(
                 "reason": reason,
                 "flaws_a": [],
                 "flaws_b": [],
-                "fast_path": "unanimous_unchanged",
+                "fast_path": fast_tag,
                 "slot_map": slot_map,
                 "chosen_source": chosen_source,
                 "reviewer_exit": 0,
             }
             (log_dir / f"{fid}.log").write_text(
-                f"[00:00] unanimous-fast-path decision={dec_code} chosen_source={chosen_source}\n"
+                f"[00:00] {fast_tag} decision={dec_code} chosen_source={chosen_source}\n"
                 f"[00:00] {reason}\n"
             )
             for fname in ("output.step", "model.part"):
@@ -695,7 +839,7 @@ def review_one(
             out_ok = (res_dir / "output.step").exists() and (res_dir / "output.step").stat().st_size > 0
             print(
                 f"[{fid}] FAST-PICK decision={dec_code} -> {chosen_source} "
-                f"(unanimous unchanged; output={'OK' if out_ok else 'MISSING'})",
+                f"({fast_tag}; output={'OK' if out_ok else 'MISSING'})",
                 flush=True,
             )
             return {"fixture": fid, "ok": out_ok, **decision}
@@ -931,6 +1075,8 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true", help="Skip fixtures that already have output.step + decision.json")
     ap.add_argument("--no-unanimous-fast-path", action="store_true", help="Always invoke reviewer LLM even when A and B are geometrically identical and clean")
     ap.add_argument("--no-lpt", action="store_true", help="Preserve fixture list order instead of Longest-Processing-Time-First scheduling")
+    ap.add_argument("--list-disagreements", type=Path, default=None, help="Local-only scan (0 LLM tokens): write material A-vs-B disagreement fixture IDs to this file and exit")
+    ap.add_argument("--tiebreak-run", type=Path, default=None, help="Optional sparse 3rd candidate results/<run> dir for 2-of-3 consensus tie-breaking on disagreement fixtures")
     args = ap.parse_args()
 
     fids = []
@@ -942,10 +1088,17 @@ def main() -> int:
         print("ERROR: no fixture IDs", file=sys.stderr)
         return 2
 
+    partup_bin = args.partup.resolve()
+    if args.list_disagreements is not None:
+        return list_disagreements(fids, args.run_a, args.run_b, partup_bin, args.list_disagreements, jobs=args.jobs)
+
+    # Snapshot git provenance BEFORE creating logs/<out_run>/ so clean runs stamp git_dirty=false truthfully
+    git_commit = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
+    git_dirty = bool(subprocess.check_output(["git", "-C", str(REPO_ROOT), "status", "--porcelain"], text=True).strip())
+
     run_order = fids if args.no_lpt else order_fixtures_lpt(fids, args.run_a, args.run_b)
     unanimous_fast_path = not args.no_unanimous_fast_path
 
-    partup_bin = args.partup.resolve()
     out_dir = REPO_ROOT / "results" / args.out_run
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -978,6 +1131,7 @@ def main() -> int:
                     partup_bin,
                     args.resume,
                     unanimous_fast_path,
+                    args.tiebreak_run,
                 )
                 for fid in run_order
             ]
@@ -999,8 +1153,6 @@ def main() -> int:
     meta_b = json.loads((args.run_b / "run_meta.json").read_text()) if (args.run_b / "run_meta.json").exists() else {}
     partup_meta_path = REPO_ROOT / ".partup" / "partup_meta.json"
     partup_meta = json.loads(partup_meta_path.read_text()) if partup_meta_path.exists() else {}
-    git_commit = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
-    git_dirty = bool(subprocess.check_output(["git", "-C", str(REPO_ROOT), "status", "--porcelain"], text=True).strip())
 
     if is_codex:
         rev_model_id = args.reviewer_model.split(":")[0]
@@ -1051,6 +1203,7 @@ def main() -> int:
             "reviewer_model": args.reviewer_model,
             "unanimous_fast_path": unanimous_fast_path,
             "lpt_scheduling": not args.no_lpt,
+            **({"tiebreak_run": args.tiebreak_run.name} if args.tiebreak_run else {}),
             "fast_path_count": sum(1 for r in summary if r.get("fast_path")),
             "decisions": {
                 r["fixture"]: {

@@ -33,7 +33,10 @@ import package_submission as ps  # noqa: E402
 
 
 def _find_cached_input(fid: str) -> Path | None:
-    """Reuse an already-fetched public input.step from work/ if present."""
+    """Reuse an already-fetched public input.step from .fixture_cache/ or work/ if present."""
+    fc = REPO_ROOT / ".fixture_cache" / fid / "input.step"
+    if fc.is_file() and fc.stat().st_size > 0:
+        return fc
     work_dir = REPO_ROOT / "work"
     if work_dir.is_dir():
         for cand in sorted(work_dir.glob(f"*/{fid}_in/input.step"), reverse=True):
@@ -167,7 +170,8 @@ def main() -> int:
         return 2
 
     ver = subprocess.check_output([str(partup_bin), "--version"], text=True).strip()
-    print(f"=== Pre-sweep STEP round-trip gate: {ver} ({len(fids)} edit fixtures, jobs={args.jobs}) ===")
+    gate_engine = ps._detect_gate_engine("auto")
+    print(f"=== Pre-sweep STEP round-trip gate: {ver} ({len(fids)} edit fixtures, jobs={args.jobs}, gate={gate_engine}) ===")
 
     cache_dir = Path(tempfile.mkdtemp(prefix="cgb_rt_cache_"))
     results = []

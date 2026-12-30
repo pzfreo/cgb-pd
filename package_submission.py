@@ -1,16 +1,18 @@
 """Validate and package a cgb-pd (Partdown + PartUp) CADGenBench submission.
 
-Walks ``results/<run>/<id>/output.step``, runs the local OCCT/mesh-manifold
-proxy validity gate (same BRepCheck + watertightness + 50 MB ceiling check used
-in cadgenbench-build123d, invoked strictly post-hoc here), writes
+Walks ``results/<run>/<id>/output.step``, runs the local validity gate
+(preferring ``cadgenbench.common.validity.validate_step`` — the exact BRepCheck +
+B-rep ``_is_watertight`` + welded manifold mesh + 1M-triangle + 50 MB ceiling
+gate used on the Hugging Face Space — falling back to ``build123d-mcp`` only if
+``cadgenbench`` is absent, invoked strictly post-hoc here), writes
 ``results/<run>/manifest.json``, and optionally builds the upload-ready ZIP.
 
-IMPORTANT: the local proxy gate is a prediction, not the authoritative gate.
-CADGenBench's Hugging Face Space runs the authoritative Linux gate at scoring
-time.
+IMPORTANT: the local gate is a close macOS prediction, not the authoritative
+Linux server gate on CADGenBench's Hugging Face Space.
 
 Usage:
-  uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \\
+  uv run --python 3.12 --with "git+https://github.com/huggingface/cadgenbench" \\
+      --with build123d-mcp==0.3.90 --with trimesh --with scipy \\
       python package_submission.py results/<run> [--zip] [--full-set splits/all.txt]
 """
 
@@ -87,14 +89,25 @@ def resolve_submission_name(manifest: dict, requested_name: str | None = None) -
     return requested_name
 
 
-def proxy_gate(step_path: Path) -> dict:
-    """Run the OCCT/mesh-manifold proxy validity gate on a STEP file."""
+def _detect_gate_engine(preferred: str = "auto") -> str:
+    if preferred in {"cadgenbench", "build123d-mcp"}:
+        return preferred
+    try:
+        import cadgenbench.common.validity  # noqa: F401
+        return "cadgenbench"
+    except ImportError:
+        return "build123d-mcp"
+
+
+def proxy_gate(step_path: Path, engine: str = "auto") -> dict:
+    """Run the local STEP validity gate (preferring cadgenbench.validate_step)."""
     size = step_path.stat().st_size
     if size == 0:
         return {
             "passes_gate": False,
             "reasons": ["STEP file is empty (0 bytes)"],
             "mesh_check": "skipped",
+            "gate_engine": engine,
             "warnings": [],
         }
     if size > MAX_STEP_FILE_BYTES:
@@ -105,6 +118,21 @@ def proxy_gate(step_path: Path) -> dict:
                 f"{MAX_STEP_FILE_BYTES}-byte ceiling; the grader rejects it unread"
             ],
             "mesh_check": "skipped",
+            "gate_engine": engine,
+            "warnings": [],
+        }
+
+    resolved = _detect_gate_engine(engine)
+    if resolved == "cadgenbench":
+        from cadgenbench.common.validity import validate_step
+
+        res = validate_step(step_path)
+        return {
+            "passes_gate": bool(res.is_valid),
+            "brep_valid": bool(res.is_watertight),
+            "reasons": list(res.topology_errors),
+            "mesh_check": "cadgenbench-validate_step",
+            "gate_engine": "cadgenbench",
             "warnings": [],
         }
 
@@ -128,13 +156,16 @@ def proxy_gate(step_path: Path) -> dict:
                 "mesh gate subprocess timed out (>180s) — likely degenerate or un-meshable face"
             ],
             "mesh_check": "timeout",
+            "gate_engine": "build123d-mcp",
             "warnings": [],
         }
-    return _gate_report(
+    rep = _gate_report(
         shape,
         exact=True,
         mesh_override=mesh_override,
     )
+    rep["gate_engine"] = "build123d-mcp"
+    return rep
 
 
 def build_submission_zip(
@@ -288,6 +319,12 @@ def main() -> None:
         action="store_true",
         help="skip the OCCT/mesh proxy gate (size/presence check only)",
     )
+    ap.add_argument(
+        "--gate-engine",
+        choices=("auto", "cadgenbench", "build123d-mcp"),
+        default="auto",
+        help="local validity gate engine (default: auto, preferring cadgenbench.validate_step)",
+    )
     args = ap.parse_args()
 
     root = Path(args.results_dir)
@@ -317,7 +354,10 @@ def main() -> None:
         except PackageNotFoundError:
             return None
 
+    gate_engine = "skipped" if args.skip_proxy_gate else _detect_gate_engine(args.gate_engine)
     manifest["proxy_gate_versions"] = {
+        "engine": gate_engine,
+        "cadgenbench": _ver("cadgenbench"),
         "build123d_mcp": _ver("build123d-mcp"),
         "build123d": _ver("build123d"),
         "note": "post-hoc local proxy validity gate only; not used during generation",
@@ -342,10 +382,11 @@ def main() -> None:
                 entry["proxy_status"] = "skipped"
             else:
                 try:
-                    rep = proxy_gate(step)
+                    rep = proxy_gate(step, engine=gate_engine)
                     entry["proxy_status"] = "PASS" if rep["passes_gate"] else "FAIL"
                     entry["proxy_reasons"] = rep.get("reasons", [])
                     entry["proxy_mesh_check"] = rep.get("mesh_check")
+                    entry["proxy_gate_engine"] = rep.get("gate_engine", gate_engine)
                     entry["proxy_warnings"] = rep.get("warnings", [])
                     if rep["passes_gate"]:
                         n_valid += 1
@@ -364,7 +405,11 @@ def main() -> None:
     if args.skip_proxy_gate:
         print("proxy gate        : skipped (--skip-proxy-gate)")
     else:
-        print(f"proxy gate PASS   : {n_valid}/{n_present} present  (proxy only — NOT authoritative)")
+        print(f"proxy gate engine : {gate_engine}")
+        print(f"proxy gate PASS   : {n_valid}/{n_present} present  (local macOS check; HF Linux gate is authoritative)")
+        if n_valid < n_present:
+            failed_ids = [fid for fid, e in manifest["fixtures"].items() if e.get("proxy_status") not in ("PASS", "skipped")]
+            print(f"FAILED fixtures   : {', '.join(failed_ids)}")
     print(f"manifest          : {root / 'manifest.json'}")
 
     if args.zip:
