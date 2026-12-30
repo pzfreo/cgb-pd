@@ -108,6 +108,19 @@ class BlindReviewTests(unittest.TestCase):
             # Inherited input warning only + actual edit applied -> fast-pick succeeds
             self.assertIsNotNone(br.check_unanimous_fast_pick(base_bundle, sa, sb))
 
+            # Inherited solid_valid=False from input.step (new_fatal_codes==[]) -> fast-pick succeeds
+            inh_solid = json.loads(json.dumps(base_bundle))
+            for k in ("cand_a", "cand_b"):
+                inh_solid["candidates"][k]["audit"]["solid_valid"] = False
+                inh_solid["candidates"][k]["audit"]["fatal_codes"] = ["fine_tessellation_failed", "solid_invalid"]
+                inh_solid["candidates"][k]["audit"]["new_fatal_codes"] = []
+            self.assertIsNotNone(br.check_unanimous_fast_pick(inh_solid, sa, sb))
+
+            # Newly broken solid_valid=False (solid_invalid in new_fatal_codes) -> must NOT fast-pick
+            new_solid = json.loads(json.dumps(inh_solid))
+            new_solid["candidates"]["cand_a"]["audit"]["new_fatal_codes"] = ["solid_invalid"]
+            self.assertIsNone(br.check_unanimous_fast_pick(new_solid, sa, sb))
+
             # Neither candidate actually edited input.step -> must NOT fast-pick
             no_edit = json.loads(json.dumps(base_bundle))
             no_edit["candidates"]["cand_a"]["diff_from_input"]["unchanged"] = True

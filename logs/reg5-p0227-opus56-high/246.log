@@ -1,0 +1,35 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -60; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 3000; echo; $P survey input.step --json --compa
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 14000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: The target is the hex boss on the front wall near (0, -70), with its top at z≈31.706. I'll measure it and bank the baseline in parallel.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --near 0,-69.5,30 --radius 9 --limit 0 > _scratch/hex.json; python3 -I - <<'E' import json d=j
+[#009] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part; time $P build
+[#010] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P render input.step --json --force -o _scratch/before_hex.png --view iso --focus 0,-69.5,29 --radius 12 | head -c 600
+[#011] . Bash: grep -n -i -B2 -A14 'move(\|offset(' reference/partdown-2/features.md | head -150
+[#011]   <- {"audit":{"error_count":0,"faces":617,"min_wall_mm":0.0023499257970366915,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":7,"solids":1,"voids":0},"warning_count":7,"warnings":[{"code":"edge_gap","locatio
+[#011]   <- {"bbox_max_mm":[105.0,77.5,31.705980500731],"bbox_min_mm":[-105.0,-77.5,-31.29401949926],"centroid_mm":[-0.007543998445777956,-14.351729918431355,-8.789796866605407],"command":"render","dimensions_mm":[210.0,155.0,62.999
+[#012] . Read: before_hex.png
+[#013] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' import math top=31.705980500731; cz=top-1; s=math.sqrt(.5) cyl=[(2.9641016151358,-74.6339745962101),(-2.96410161513
+[#013]   <- == a {"command":"build","errors":[{"code":"E_SYNTAX","column":9,"file":"_scratch/a.part","hint":"run `partup docs` for canonical Partdown 2/3 syntax topics (e.g. `partup docs sketch`, `partup docs extrude`, `partup docs 
+[#014] chat: Direct edits need to be bound to a name (`x = offset(...)`).
+[#015] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/^ offset(/ lowered = offset(/;s/^ move(/ lowered = move(/' _scratch/a.part _scratch/b.part for v in a b; do ( $P build _s
+[#015]   <- == a {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/a.part","line":5,"message":"expected sibling STEP file"}],"file":"_scratch/a.part","ok":false,"warnings":[]} head: _scratch/a.diff: No such 
+[#016] chat: The import has to be a sibling file, so I'll keep the candidate `.part` files in the working directory for now.
+[#017] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup for v in a b; do sed 's#\.\./input.step#input.step#' _scratch/$v.part > cand_$v.part; done for v in a b; do ( $P build cand_$v.part --
+[#017]   <- == a {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"cand_a.part","line":6,"message":"unsupported: moving a corner whose faces' new surfaces do not meet near it"}],"file":"cand_a.part","ok":false,"warni
+[#018] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp output.step _scratch/baseline.step; cp cand_b.part model.part $P build model.part --json --compact --force -o _scratch/candidate.st
+[#018]   <- True True 617 599701.0669206225 audit True 0 ['edge_gap', 'corner_gap', 'sliver_face', 'sliver_face', 'sliver_face', 'thin_wall'] final.diff {'ok': True, 'unchanged': False, 'delta_volume_mm3': -165.95598156796768, 'delt
+[#019] chat: The noise is confirmed: the unedited baseline shows 371 of the same analysis entries on its own. The 25 surfaces that changed all belong to the hex boss. Next is the visual check.
+[#020] . Read: after_hex.png
+[#021] . Read: diff_sheet.png
+[#022] . Read: after_sheet.png
+[#023] chat: The renders are clean and only the hex boss changed, so I'm promoting this candidate.
+[#024] . Bash: cp model.part model.good.part && cp _scratch/candidate.step output.step && rm cand_a.part cand_b.part && cmp output.step _scratch/candidate.
+[#025] chat: The hex boss is now 1 mm shorter: it stands 2 mm above the front wall instead of 3 mm. The edited solid is in `output.step`, and its source is `model.part`. **Target:** this is the only hexagonal boss on the part, on top of the front wall a
+[RESULT] success duration=141s turns=20 in=18 out=6489 partup_cmds=8 mcp_calls=0

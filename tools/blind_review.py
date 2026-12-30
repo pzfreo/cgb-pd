@@ -266,13 +266,15 @@ def check_unanimous_fast_pick(
         if (c.get("solids") or 0) < 1:
             return None
         aud = c.get("audit") or {}
-        if aud.get("solid_valid") is False or int(aud.get("error_count") or 0) > 0:
+        if int(aud.get("error_count") or 0) > 0:
             return None
-        if is_edit:
+        if is_edit and "new_fatal_codes" in aud:
+            # For editing, `new_fatal_codes` already includes `solid_invalid` if newly introduced
+            # while ignoring pre-existing `input.step` audit warnings.
             if aud.get("new_fatal_codes"):
                 return None
         else:
-            if aud.get("fatal_codes"):
+            if aud.get("solid_valid") is False or aud.get("fatal_codes"):
                 return None
 
     if is_edit:
