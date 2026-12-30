@@ -1,0 +1,41 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; ls -la . renders reference | head -60; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/
+[#002] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; cat reference/CHEATSHEET.md | head -250; cat reference/pa
+[#003] . Read: iso.png
+[#004] . Read: top.png
+[#005] . Read: front.png
+[#006] . Read: right.png
+[#006]   <- .: total 5288 drwx------@ 12 paul staff 384 30 Dec 15:31 . drwx------@ 6143 paul staff 196576 30 Dec 15:31 .. -rw-r--r--@ 1 paul staff 4800 30 Dec 15:31 attempt.1.main.stream.jsonl -rw-r--r--@ 1 paul staff 343 30 Dec 15:
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: I'll look at the underside and the analytic faces next, with the independent queries running in parallel.
+[#008] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup time ( $P render input.step --json --force -o _scra
+[#008]   <- ( $P render input.step --json --force -o _scratch/before_bottom.png --view >) 27.18s user 0.20s system 287% cpu 9.512 total {"bbox_max_mm":[72.70950234552299,43.759724750315,32.501751489234],"bbox_min_mm":[-73.1214633469
+[#009] . Read: before_bottom.png
+[#010] . Read: before_isob.png
+[#011] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect --help 2>&1 | head -40 ($P inspect input
+[#011]   <- Usage: partup inspect FILE [--planes] [--cylinders] [--cones] [--tori] [--edges] [--stacks] [--blends] [--cavities] [--contract] [--exact [--edges] [--faces]] [--near X,Y,Z --radius R] [--limit N] [--info] [--audit [--mi
+[#012] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; sysctl -n hw.ncpu cat > model.part <<'E' partdown 
+[#012]   <- Exit code 1 18 {'axial_span_mm': [-32.49824851076, 32.501751489234], 'axis': [0.0, 0.0, 1.0], 'center_mm': [-19.54011147757, -26.18297934826, 0.0017514892370016355], 'face_id': 240, 'radius_mm': 5.0, 'sense': 'concave'} 
+[#013] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Shortened f
+[#013]   <- {"bbox_max_mm":[72.70950234552299,43.759724750315,32.501751489234],"bbox_min_mm":[-73.12146334698,-41.182979348260005,-32.49924592671213],"command":"build","dimensions_mm":[145.83096569250299,84.942704098575,65.000997415
+[#014] chat: The diff is clean: only the six boss cylinders and three end faces changed, and the audit findings match the input's. I'll check the renders before promoting.
+[#015] . Read: after_isob.png
+[#016] . Read: after_sec.png
+[#017] . Read: diff_sheet.png
+[#018] . Read: after_sheet.png
+[#019] chat: Those exterior views are unchanged, as they should be. My section kept the wrong half, though, so I'll re-cut it from the other side along with a sectioned diff and a bottom view.
+[#020] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup time ( $P render _scratch/candidate.step --json --f
+[#020]   <- ( $P render _scratch/candidate.step --json --force -o _scratch/after_sec.png ) 33.59s user 0.24s system 116% cpu 28.924 total "ok":true "errors":[] "ok":true "errors":[] "ok":true "errors":[]
+[#021] . Read: after_sec.png
+[#022] . Read: diff_sec.png
+[#023] . Read: after_bottom.png
+[#024] chat: `+y` keeps that same outer half, so I need `-y`. I'll run that section with a diff from below, which shows the removed material directly.
+[#025] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup time ( $P render _scratch/candidate.step --json --f
+[#025]   <- ( $P render _scratch/candidate.step --json --force -o _scratch/after_sec.png ) 31.77s user 0.18s system 110% cpu 28.947 total "ok":true "errors":[] "ok":true "errors":[]
+[#026] . Read: after_sec.png
+[#027] . Read: diff_isob.png
+[#028] chat: The section shows all three bosses ending level, 30 mm below the inner surface, and the diff marks only their lower ends as removed. I'll promote this build.
+[#029] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.dwD76s; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part && cp _scratch/candid
+[#029]   <- identical -rw-r--r--@ 1 paul staff 768 30 Dec 15:33 model.part -rw-r--r--@ 1 paul staff 2333843 30 Dec 15:35 output.step {"bbox_max_mm":[72.70950234552299,43.759724750315,32.501751489234],"bbox_min_mm":[-73.12146334698,-
+[#030] chat: The three freestanding bosses are now 30 mm long, measured from the inner surface of the shell to their free ends. The edited part is in `output.step`, with its source in `model.part`. **Bosses changed:** these are the three Ø16 bosses with
+[RESULT] success duration=247s turns=25 in=24 out=9513 partup_cmds=8 mcp_calls=0

@@ -1,0 +1,59 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -la . renders reference; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 3000; echo; $P survey input.step --json
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 20000
+[#003] . Bash: cat reference/partdown-2/imports.md | head -c 20000
+[#004] . Read: iso.png
+[#005] . Read: front.png
+[#006] . Read: top.png
+[#007] . Read: right.png
+[#007]   <- .: total 11624 drwxr-xr-x@ 2 paul staff 64 30 Dec 15:06 _scratch drwx------@ 13 paul staff 416 30 Dec 15:06 . drwx------@ 6143 paul staff 196576 30 Dec 15:06 .. -rw-r--r--@ 1 paul staff 4481 30 Dec 15:06 attempt.1.main.s
+[#007]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#008] chat: The target is the -Y end face, with one Ø12 and two Ø6 holes. I'll measure how deep they run and what they open into, and bank the baseline at the same time.
+[#009] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --planes --cylinders --cones --tori > _scratch/inspect.json 2>_scratch/inspect.err python3 -I -
+[#010] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/before_bottom.png --view iso-bottom | head -c 600
+[#011] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/before_secz.png --view top --clip z=-31 | head -c 600
+[#012] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part $P build model.part
+[#012]   <- {'command': 'inspect', 'cones': 6, 'cones_returned': 6, 'cones_total': 6, 'counts': 6, 'cylinders': 50, 'cylinders_returned': 50, 'cylinders_total': 289, 'dimensions_mm': 3, 'errors': 0, 'file': 'input.step', 'hint': 'Pa
+[#012]   <- {"bbox_max_mm":[100.495170221428,97.51621039888,39.998326135279],"bbox_min_mm":[-100.4951702214,-97.51621039888,-40.00167386472],"centroid_mm":[-0.0011998307591194169,0.18511651956773134,-0.25977538268637923],"command":"
+[#012]   <- {"bbox_max_mm":[100.495170221428,97.51621039888,39.998326135279],"bbox_min_mm":[-100.4951702214,-97.51621039888,-40.00167386472],"centroid_mm":[-0.0011998307591194169,0.18511651956773134,-0.25977538268637923],"clips":["z
+[#012]   <- {"audit":{"error_count":0,"faces":637,"min_wall_mm":0.9162833175902305,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":8,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#013] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --cylinders --cones --tori --planes --near 0,-92.5,-31 --radius 32 --limit 0 > _scratch/near.js
+[#014] . Read: before_bottom.png
+[#015] . Read: before_secz.png
+[#016] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Remove three -Y wall holes" { // Three plain through-holes in the 10 mm -Y wall (y -97.516 .. 
+[#016]   <- {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"model.part","line":14,"message":"no_left: duplicate face selection"}],"file":"model.part","ok":false,"warnings":[]}
+[#017] chat: The Ø12 bore selected fine, but both picks on the left Ø6 hit the same face. I'll check where the half-cylinders actually split instead of guessing.
+[#018] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --edges --near -24.918,-92.516,-31.124 --radius 6 --limit 0 > _scratch/edges_left.json python3 
+[#019] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P docs delete near --json | head -c 5000; echo; grep -rn -i "delete(" reference/partdown-2 reference/partdown-3 | head -20
+[#019]   <- {"command":"docs","errors":[{"code":"E_USAGE","column":null,"file":null,"line":null,"message":"unknown docs topic 'near'. Available topics: cheatsheet, sketch, path, extrude, cut, revolve, loft, sweep, tube, hole, shell,
+[#020] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Remove three -Y wall holes" { // Three plain through-holes in the 10 mm -Y wall (y -97.516 .. 
+[#020]   <- {"audit":{"error_count":0,"faces":547,"min_wall_mm":0.9162833175902203,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":5,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#021] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step _scratch/candidate.step --json --compact --render _scratch/diff_delete.png --view sheet --force > _scratch/diff_del
+[#022] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > plug_a.part <<'E' partdown 2 part "Plug over-size discs" { let y_in = -87.51621039888 let wall = 10 let z_c = -31.12434433627 le
+[#023] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > plug_b.part <<'E' partdown 2 part "Plug exact discs" { let y_in = -87.51621039888 let wall = 10 let z_c = -31.12434433627 let x_
+[#023]   <- {"added_surface_count":48,"added_surfaces":["cylinder concave r=5.000 center=[87.52,-0.00,35.00] span=[30.00,40.00]","torus convex R=18.000 r=1.000 center=[-66.14,-45.98,-32.00]","torus concave R=17.000 r=1.000 center=[-
+[#023]   <- {"audit":{"error_count":0,"faces":547,"min_wall_mm":0.9162833175902203,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":5,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#023]   <- {"audit":{"error_count":0,"faces":547,"min_wall_mm":0.9162833175902203,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":5,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#024] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/null.part <<'E' partdown 2 part "Control: disc buried in solid wall, adds nothing" { stock = import("input.step") sketc
+[#025] partup #15: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step _scratch/candidate.step --json --compact --limit 0 > _scratch/diff_full.json python3 -I - <<'E' import json d=json.
+[#026] partup #16: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P build --help 2>&1 | head -60; $P docs edit --json | head -c 3000; echo; grep -rn -i -E "merge|unify|same-domain|coplanar|simplif" r
+[#027] partup #17: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/thr_before.png --view front --clip y=0 --focus 87.5,0,30 --radius 14 | head -c 200
+[#028] partup #18: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render _scratch/candidate.step --json --force -o _scratch/thr_after.png --view front --clip y=0 --focus 87.5,0,30 --radius 14 | hea
+[#029] partup #19: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render _scratch/candidate.step --json --force -o _scratch/after_bottom.png --view iso-bottom | head -c 200
+[#030] partup #20: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P audit _scratch/candidate.step --json --compact | head -c 2000
+[#030]   <- {'ok': True, 'faces': 550, 'volume_mm3': 848077.4923567286, 'errors': []} {'genus': 8, 'solids': 1, 'voids': 0} edit minus control 1696.4600329386303 expected 1696.4600329384882 control minus input -0.7502844143891707 {'
+[#030]   <- Usage: partup build FILE [-w|--watch] [--json] [--compact] [--force] [-o OUTPUT.step] [--verify] [--audit [--min-wall MM] [--min-fillet MM] [--max-solids N]] [--info] [--render OUTPUT.png] [--out VIEW:PATH]... [--view VI
+[#030]   <- {"command":"audit","error_count":0,"errors":[],"faces":547,"file":"_scratch/candidate.step","min_wall_mm":0.9162833175902203,"name":"candidate","ok":true,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":5
+[#031] . Read: after_sheet.png
+[#032] . Read: diff_delete.png
+[#033] . Read: after_bottom.png
+[#034] . Read: thr_before.png
+[#035] . Read: thr_after.png
+[#036] partup #21: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render input.step --json --force -o _scratch/thr_before.png --view back --clip y=0 --focus 87.5,0,32 --radius 11 | head -c 120
+[#037] partup #22: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render _scratch/candidate.step --json --force -o _scratch/thr_after.png --view back --clip y=0 --focus 87.5,0,32 --radius 11 | head
+[#038] partup #23: P=/Users/paul/repos/cgb-pd/.partup/bin/partup OUT="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.O4cjD3/output.step" cp model.part model.good.part && cp _scratch
+[#038]   <- identical -rw-r--r--@ 1 paul staff 8161849 30 Dec 15:16 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.O4cjD3/output.step -rw-r--r--@ 1 paul staff 667 30 Dec 15:09 model.part {"bbox_max_mm":[100.4951702
+[#039] . Read: thr_before.png
+[#040] . Read: thr_after.png
+[#041] chat: The three holes in the -Y end face are gone, and the wall is now solid and flat on both sides. The edited part is in `output.step`, with its source in `model.part`. **What was removed:** three plain through-holes in the 10 mm wall (y = -97.
+[RESULT] success duration=631s turns=39 in=24 out=12437 partup_cmds=23 mcp_calls=0

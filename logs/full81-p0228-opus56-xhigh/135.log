@@ -1,0 +1,32 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.1yyLKC; ls -la . reference reference/*; sips -g pixelWidth -g pix
+[#001]   <- -rw-r--r--@ 1 paul staff 10115 30 Dec 16:20 reference/CHEATSHEET.md -rw-r--r--@ 1 paul staff 196 30 Dec 16:20 reference/PROVENANCE.json .: total 1032 drwx------@ 9 paul staff 288 30 Dec 16:20 . drwx------@ 6144 paul staf
+[#002] . Read: input.png
+[#003] chat: I'll zoom in on every view in one batch.
+[#004] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.1yyLKC; cat description.yaml; mkdir -p /tmp/cr c(){ sips --cropOf
+[#005] . Read: frontL.png
+[#006] . Read: frontR.png
+[#007] . Read: topL.png
+[#008] . Read: right.png
+[#009] . Read: sect.png
+[#010] . Read: iso.png
+[#011] . Read: isoL.png
+[#012] . Read: isoR.png
+[#013] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.1yyLKC cat > model.part <<'EOF' partdown 2 part "Folded frame bracket" { // ---- printed dimensions (mm) 
+[#013]   <- {"bbox_max_mm":[127.0,57.0,40.0],"bbox_min_mm":[-127.0,-57.0,0.0],"command":"check","dimensions_mm":[254.0,114.0,40.0],"error_count":0,"errors":[],"faces":114,"file":"model.part","name":"Folded frame bracket","ok":true,"
+[#014] chat: The first compile is valid: 254 × 114 × 40, one solid, genus 2 (the two slots). Next I'll bank the STEP, then render and audit it.
+[#015] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.1yyLKC P=/Users/paul/repos/cgb-pd/.partup/bin/partup; OUT="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn
+[#015]   <- {"audit":{"error_count":0,"faces":114,"min_wall_mm":1.936491673103705,"passed":true,"solid_valid":true,"solids":1,"topology":{"genus":2,"solids":1,"voids":0},"warning_count":0,"warnings":[]},"bbox_max_mm":[127.0,57.0,40.
+[#016] . Read: preview_sheet.png
+[#017] . Read: lineart_sheet.png
+[#018] . Read: section.png
+[#019] . Read: bottom.png
+[#020] . Read: back.png
+[#021] . Read: isoback.png
+[#022] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.1yyLKC P=/Users/paul/repos/cgb-pd/.partup/bin/partup; OUT="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn
+[#022]   <- {"audit":{"error_count":0,"faces":114,"min_wall_mm":1.936491673103705,"passed":true,"solid_valid":true,"solids":1,"topology":{"genus":2,"solids":1,"voids":0},"warning_count":0,"warnings":[]},"bbox_max_mm":[127.0,57.0,40.
+[#023] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.1yyLKC; /Users/paul/repos/cgb-pd/.partup/bin/partup render output.step --json --force -o corner.png --vie
+[#024] . Read: final_sheet.png
+[#025] . Read: corner.png
+[#026] chat: The part is modelled in `model.part` and exported to `output.step` (226 KB). The final build passed its STEP check with no errors: one valid solid, 254 × 114 × 40 mm, 30,419 mm³. **What it is:** a 2 mm folded sheet-metal frame, open on one 
+[RESULT] success duration=137s turns=25 in=20 out=15047 partup_cmds=4 mcp_calls=0

@@ -1,0 +1,49 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; ls -la . renders reference | head -50; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/
+[#002] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; cat reference/CHEATSHEET.md | head -c 16000; echo; echo -
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- .: total 3816 drwx------@ 12 paul staff 384 30 Dec 15:35 . drwx------@ 6143 paul staff 196576 30 Dec 15:35 .. -rw-r--r--@ 1 paul staff 4516 30 Dec 15:35 attempt.1.main.stream.jsonl -rw-r--r--@ 1 paul staff 259 30 Dec 15:
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: The main plate sits on three down-flanges: left, right and front. Next I'll measure them and work out which regions are upper and which are lower.
+[#008] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp input.step /dev/null printf 'partdown 2\npart "
+[#008]   <- {"audit":{"error_count":0,"faces":450,"min_wall_mm":1.9024171703817558,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":25,"solids":1,"voids":0},"warning_count":3,"warnings":[{"code":"edge_gap","location_
+[#009] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect --help | head -40; $P inspect input.ste
+[#010] . Read: before_iso-bottom.png
+[#010]   <- Usage: partup inspect FILE [--planes] [--cylinders] [--cones] [--tori] [--edges] [--stacks] [--blends] [--cavities] [--contract] [--exact [--edges] [--faces]] [--near X,Y,Z --radius R] [--limit N] [--info] [--audit [--mi
+[#011] . Read: sec_y50.png
+[#012] . Read: sec_x0.png
+[#013] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; grep -n -i -E "move\(|origin:" -r reference/partdo
+[#013]   <- reference/partdown-2/assemblies.md:7:frame name = place(origin: triple, z: triple [, x: triple]) reference/partdown-2/assemblies.md:28: frame mount = place(origin:[0,0,4],z:[0,0,1]) reference/partdown-2/assemblies.md:30:
+[#014] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; for q in "171,45,-3" "-171,45,-3" "0,-15.8,-3" "16
+[#014]   <- == 171,45,-3 {"command":"inspect","edge_count":0,"edge_tie":false,"edges":[],"face_count":2,"face_tie":true,"faces":[{"closest_point_mm":[170.0000000000002,45.0,-3.0],"distance_mm":0.999999999999801,"face_id":120,"face_t
+[#015] chat: Both halves have the same straight flange cross-section, so I can split the part and raise the upper body 5 mm. The two halves then overlap by 2 mm along the flanges and need no butt-joint filler.
+[#016] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > upper.part <<'E' partdown 2 // Main enclosure
+[#016]   <- {"bbox_max_mm":[172.00000000000023,84.17811956089801,18.612973439045003],"bbox_min_mm":[-172.0,-32.8218804391,-9.387026560955],"command":"check","dimensions_mm":[344.0000000000002,116.99999999999801,28.000000000000004],"
+[#017] chat: The `origin:` argument names the source point, so the body moved down instead of up. I'll flip the sign. The expected volume change is 5 × 2 × (220 + 65 + 65) = +3500 mm³.
+[#018] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' s=open('model.part').read() s=s.rep
+[#018]   <- {"audit":{"error_count":0,"faces":336,"min_wall_mm":1.902417170381175,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":25,"solids":1,"voids":0},"warning_count":3,"warnings":[{"code":"edge_gap","location_m
+[#019] . Read: diff_sheet.png
+[#020] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; mkdir -p _scratch/bool; cp upper.part model.part _
+[#020]   <- Traceback (most recent call last): File "<stdin>", line 2, in <module> KeyError: 'status' edit — Direct face editing: offset, move, and delete faces on solids or imported STEPs Syntax: <name> = offset(<face>[ + <face>...
+[#021] chat: The diff shows exactly the intended edit, so I'll save this result as a valid output. Then I'll try the version that keeps the original faces.
+[#022] partup #9: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; cp _scratch/candidate.step output.step head -c 700
+[#022]   <- {"command":"inspect","errors":[{"code":"E_USAGE","column":null,"file":null,"line":null,"message":"--exact cannot be combined with summary filters (--planes, --cylinders, --cones, --tori, --stacks, --blends, --cavities, -
+[#023] partup #10: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --exact --fa
+[#023]   <- 450 155 14 (80, 0.0, -14.82, 0.0, 'plane') (79, 0.0, -16.82, 0.0, 'plane') (77, -110.0, -15.82, -6.39, 'plane') (78, 110.0, -15.82, -6.39, 'plane') (117, 171.0, 12.18, -3.39, 'plane') (120, 170.0, 44.68, -3.39, 'plane') 
+[#024] chat: That's only a precision problem, so I'll use full digits.
+[#025] partup #11: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/:.6f}/:.12f}/g' _scratch/gen.py; pytho
+[#025]   <- {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"move_try.part","line":5,"message":"unsupported: moving an edge whose new curve does not run between its vertices"}],"file":"move_try.part","ok":false,"war
+[#026] chat: The kernel can't do a tangent and coplanar face move here ("unsupported"). I'll check quickly whether any other split keeps the bend seams, and confirm that every merge really is a coplanar seam.
+[#027] partup #12: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; rm -f move_try.part for op in 'c = cut(below:xy(-1
+[#028] partup #13: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render _scratch/candidate.step --json --force -o
+[#029] chat: All 174 original cylinders are still there. The only merges are half-hole pairs and coplanar bend seams, which happens with any Partdown boolean on this part. Now the last visual check.
+[#030] . Read: after_right.png
+[#031] . Read: after_side.png
+[#032] . Read: after_isob.png
+[#033] . Read: after_sheet.png
+[#034] partup #14: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VcKYgC; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part; $P build model.part 
+[#035] chat: The main enclosure plate now sits 5 mm higher, because the three flanges that carry it are each 5 mm longer. The result is in `output.step`; it passes the validity check with no errors, and the before/after diff shows only this change. **Wh
+[RESULT] success duration=198s turns=28 in=26 out=16714 partup_cmds=14 mcp_calls=0

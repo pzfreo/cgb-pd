@@ -1,0 +1,34 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; ls -la . renders reference; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit in
+[#002] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; cat reference/CHEATSHEET.md | head -c 24000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- .: total 7032 drwx------@ 12 paul staff 384 30 Dec 15:27 . drwx------@ 6143 paul staff 196576 30 Dec 15:27 .. -rw-r--r--@ 1 paul staff 4624 30 Dec 15:27 attempt.1.main.stream.jsonl -rw-r--r--@ 1 paul staff 149 30 Dec 15:
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: The largest bore is the Ø96.85 through hole along Z. Next I'll measure it and the faces around it, and bank a baseline at the same time.
+[#008] partup #2: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("inp
+[#008]   <- $P build model.part --json --compact --force -o output.step --verify > 7.04s user 0.07s system 102% cpu 6.930 total $P inspect input.step --json --compact --planes --cylinders --cones --tori > 4.08s user 0.05s system 98%
+[#009] partup #3: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --near 21.44,35.98,4
+[#010] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; grep -n -i -A25 "direct\|offset(" reference/partdown-2/imports.md
+[#010]   <- planes 5 5 {"face_count": 1, "normal": [0.0, 0.0, -1.0], "offset_mm": 17.97016996958, "total_area_mm2": 32509.413340362924} {"face_count": 1, "normal": [0.0, 0.0, -1.0], "offset_mm": 23.97016996958, "total_area_mm2": 607
+[#011] partup #4: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup HDR='partdown 2 part "Largest bore reduced by 5 mm" { param
+[#011]   <- == a {"command":"build","errors":[{"code":"E_SYNTAX","column":9,"file":"cand_a.part","hint":"run `partup docs` for canonical Partdown 2/3 syntax topics (e.g. `partup docs sketch`, `partup docs extrude`, `partup docs edge
+[#012] . Read: before_sec.png
+[#013] . Read: before_bottom.png
+[#014] chat: Those are syntax errors only: statements need a name, and sketches need their own block. I'll check the exact forms.
+[#015] . Bash: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; grep -n "delete(\|offset(.*by\|move(.*by" -r reference/partdown-2
+[#016] partup #5: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup rm -f cand_a.part cand_b.part cand_c.part HDR='partdown 2 p
+[#016]   <- == a {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"cand_a.part","line":16,"message":"bore: duplicate face selection"}],"file":"cand_a.part","ok":false,"warnings":[]} == b {"command":"build","errors":[
+[#017] partup #6: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' t=open('cand_a.part').read() a=t.replace(' 
+[#017]   <- == s1 True 368 1850188.2436055823 273.81125665456057 [] {'genus': 8, 'solids': 1, 'voids': 0} == s2 True 368 1891685.8176275466 41771.385278618895 [] {'genus': 8, 'solids': 1, 'voids': 0} == a1 True 369 1891435.708470075
+[#018] partup #7: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -rn -i "same-surface\|coplanar faces\|merge[sd]* .*fac
+[#018]   <- reference/partdown-2/finishes.md:13:Face roles include `start`, `end`, `top`, `bottom`, `left`, `right`, `front`, `back`, `sides`, `walls` and `floor`. For a blind groove open at the ends, `edges(groove.floor,stock.sides
+[#019] . Read: diff_sheet.png
+[#020] . Read: after_sheet.png
+[#021] . Read: diff_sec.png
+[#022] chat: The picture matches the numbers: green only on the bore wall and its rim, and nothing removed. I'll promote it and check the final file.
+[#023] partup #8: cd /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.VOhvnB; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp cand_a2.part model.part && mv cand_*.part _scratch/ $P b
+[#024] chat: The largest bore is now 5 mm smaller, from Ø96.85 to Ø91.85 mm, and the edited part is saved as `output.step`. It passes the validity audit with no errors. - **Which bore:** the through hole along Z at X 21.44, Y 35.98. The next largest bor
+[RESULT] success duration=203s turns=21 in=22 out=11373 partup_cmds=8 mcp_calls=0
