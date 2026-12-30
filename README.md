@@ -50,8 +50,9 @@ Examples:
 ```
 
 - `model` defaults to `gemini-4-neon-high` (`agy` driver; run `agy models` to see available model IDs; optional `agy/` prefix or `:effort` suffix is accepted and normalized). Models prefixed with `claude-` (e.g. `claude-opus-5-6:medium`) route automatically to Claude Code (`harness/run_fixture_claude.sh`) with strict zero-MCP / zero-plugin isolation (`--setting-sources "" --strict-mcp-config`), subscription auth by default (set `CGB_CLAUDE_USE_API_KEY=1` to bill `ANTHROPIC_API_KEY`), and automatic quota pause/resume (`harness/quota_gate_claude.sh`).
-- `jobs` defaults to `4` (each fixture runs in an isolated temporary workspace outside this repo so concurrent workers cannot collide or discover prior attempts).
+- `jobs` defaults to `4` (each fixture runs in an isolated temporary workspace outside this repo so concurrent workers cannot collide or discover prior attempts). By default `run_sweep.sh` schedules fixtures Longest-Processing-Time-First (heavy editing STEPs first, then generation; set `CGB_NO_LPT=1` to keep list order) and caches fetched public inputs under `.fixture_cache/` (gitignored) to avoid repeating `uv run` fetches across sweeps.
 - `partup_bin` defaults to `.partup/bin/partup` (or `partup` on `PATH` if `.partup/bin/partup` is absent).
+- For 2-agent blind review (`tools/blind_review.py`), pre-compute uses a persistent warm `partup session` per fixture (loading each STEP once for `info`/`audit`/multi-view renders/in-memory `diff`, including `input_audit` on editing fixtures), schedules fixtures LPT-first (`--no-lpt` to disable), and fast-picks clean geometrically identical (`diff_a_vs_b.unchanged == true`) pairs deterministically without spending an LLM review turn (`--no-unanimous-fast-path` to force LLM review on every fixture).
 
 Each fixture runs two headless `agy` turns in one conversation:
 1. **`--mode plan`**: reads `input.png` (and `input2.png` when present) plus `reference/partdown-2/`, produces a dimension table with axis arithmetic chains and a Partdown construction plan.

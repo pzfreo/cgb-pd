@@ -25,8 +25,19 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+FATAL_AUDIT_CODES = frozenset({
+    "solid_invalid",
+    "self_intersection",
+    "open_mesh_edges",
+    "non_manifold_mesh_edges",
+    "non_manifold_mesh_vertices",
+    "untriangulated_faces",
+    "fine_tessellation_failed",
+})
 
 
 def _run_json(cmd: list[str], cwd: Path | None = None, timeout: int = 180) -> dict:
@@ -37,34 +48,169 @@ def _run_json(cmd: list[str], cwd: Path | None = None, timeout: int = 180) -> di
         return {"error": str(e)}
 
 
-def _compact_audit(aud: dict) -> dict:
-    if "error" in aud and "command" not in aud:
+class PartupSession:
+    """Persistent `partup session` client keeping STEP/B-rep/tessellation warm in memory."""
+
+    def __init__(self, partup_bin: Path, max_cache_mb: int = 512, timeout: int = 300) -> None:
+        self.partup_bin = partup_bin
+        self.max_cache_mb = max_cache_mb
+        self.timeout = timeout
+        self._proc: subprocess.Popen[str] | None = None
+        self._req_id = 0
+
+    def __enter__(self) -> "PartupSession":
+        self._proc = subprocess.Popen(
+            [str(self.partup_bin), "session", "--max-cache-mb", str(self.max_cache_mb)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.close()
+
+    def close(self) -> None:
+        if self._proc is None:
+            return
+        try:
+            if self._proc.stdin and not self._proc.stdin.closed:
+                self._proc.stdin.close()
+            if self._proc.stdout and not self._proc.stdout.closed:
+                self._proc.stdout.close()
+            self._proc.terminate()
+            self._proc.wait(timeout=5)
+        except Exception:
+            try:
+                self._proc.kill()
+            except Exception:
+                pass
+        finally:
+            self._proc = None
+
+    def call(self, op: str, params: dict | None = None) -> dict:
+        if self._proc is None or self._proc.stdin is None or self._proc.stdout is None:
+            raise RuntimeError("PartupSession is not open")
+        self._req_id += 1
+        req: dict[str, Any] = {"id": f"r{self._req_id}", "op": op}
+        if params is not None:
+            req["params"] = params
+        self._proc.stdin.write(json.dumps(req) + "\n")
+        self._proc.stdin.flush()
+        line = self._proc.stdout.readline()
+        if not line:
+            raise RuntimeError(f"partup session EOF during op={op}")
+        resp = json.loads(line)
+        return resp.get("result", resp)
+
+    def load_step(
+        self,
+        step_path: Path,
+        renders: list[dict] | None = None,
+        audit: bool = True,
+    ) -> dict:
+        src = f'partdown 2\npart "Eval" {{\n  s = import("{step_path.name}")\n}}\n'
+        params: dict[str, Any] = {
+            "base_dir": str(step_path.parent),
+            "source": src,
+            "audit": audit,
+            "compact": True,
+            "force": True,
+        }
+        if renders:
+            params["renders"] = renders
+        return self.call("build_verify_render", params)
+
+    def diff_results(
+        self,
+        a_result_id: str,
+        b_result_id: str,
+        render: dict | None = None,
+    ) -> dict:
+        params: dict[str, Any] = {
+            "a_result_id": a_result_id,
+            "b_result_id": b_result_id,
+            "compact": True,
+            "force": True,
+        }
+        if render is not None:
+            params["render"] = render
+        return self.call("diff", params)
+
+
+def _compact_audit(aud: dict | None, baseline_fatal_codes: set[str] | None = None) -> dict:
+    if not isinstance(aud, dict):
+        return {"error": "missing audit"}
+    if "error" in aud and "command" not in aud and "solid_valid" not in aud:
         return aud
     warns = aud.get("warnings") or []
     errs = aud.get("errors") or []
-    return {
-        "ok": aud.get("ok"),
+    fatal_codes: set[str] = set()
+    warn_codes: list[str] = []
+    for w in warns:
+        if isinstance(w, dict):
+            code = str(w.get("code") or "")
+            if code:
+                warn_codes.append(code)
+            if w.get("severity") == "error" or code in FATAL_AUDIT_CODES:
+                fatal_codes.add(code or "fatal_warning")
+        elif isinstance(w, str):
+            warn_codes.append(w)
+            if w in FATAL_AUDIT_CODES:
+                fatal_codes.add(w)
+    if aud.get("solid_valid") is False:
+        fatal_codes.add("solid_invalid")
+    for e in errs:
+        code = str(e.get("code") or e.get("message") or "error") if isinstance(e, dict) else str(e)
+        fatal_codes.add(code)
+
+    out: dict[str, Any] = {
+        "ok": aud.get("ok", True),
         "passed": aud.get("passed"),
         "solid_valid": aud.get("solid_valid"),
         "solids": aud.get("solids"),
         "faces": aud.get("faces"),
         "topology": aud.get("topology"),
         "error_count": len(errs),
-        "errors": [e.get("message") or e.get("code") for e in errs[:8]],
+        "fatal_codes": sorted(fatal_codes),
         "warning_count": len(warns),
-        "warnings": [w.get("code") for w in warns[:12]],
+        "warnings": warn_codes[:10],
     }
+    if errs:
+        out["errors"] = [(e.get("message") or e.get("code")) if isinstance(e, dict) else str(e) for e in errs[:6]]
+    if baseline_fatal_codes is not None:
+        out["new_fatal_codes"] = sorted(fatal_codes - baseline_fatal_codes)
+    return out
+
+
+def _trim_analysis_item(item: Any) -> Any:
+    if isinstance(item, dict):
+        trimmed: dict[str, Any] = {}
+        for k, v in item.items():
+            if isinstance(v, list):
+                trimmed[k] = v[:4]
+            elif isinstance(v, str) and len(v) > 160:
+                trimmed[k] = v[:157] + "..."
+            else:
+                trimmed[k] = v
+        return trimmed
+    if isinstance(item, str) and len(item) > 160:
+        return item[:157] + "..."
+    return item
 
 
 def _compact_diff(d: dict) -> dict:
-    if "error" in d and "command" not in d:
+    if "error" in d and "command" not in d and "unchanged" not in d:
         return d
     an = d.get("analysis")
     if isinstance(an, list):
-        an = an[:6]
+        an = [_trim_analysis_item(x) for x in an[:5]]
     elif isinstance(an, dict):
-        # Trim any long lists inside analysis dict while preserving summary keys
-        an = {k: (v[:6] if isinstance(v, list) else v) for k, v in an.items()}
+        an = {
+            k: ([_trim_analysis_item(x) for x in v[:4]] if isinstance(v, list) else v)
+            for k, v in an.items()
+        }
     return {
         "ok": d.get("ok"),
         "unchanged": d.get("unchanged"),
@@ -74,8 +220,92 @@ def _compact_diff(d: dict) -> dict:
         "delta_bbox_min_mm": d.get("delta_bbox_min_mm"),
         "delta_bbox_max_mm": d.get("delta_bbox_max_mm"),
         "changed_region_bbox_mm": d.get("changed_region_bbox_mm"),
+        "added_surface_count": d.get("added_surface_count"),
+        "removed_surface_count": d.get("removed_surface_count"),
         "analysis": an,
     }
+
+
+def _candidate_quality_key(cinfo: dict, step_path: Path, is_edit: bool) -> tuple:
+    """Lower tuple is better when tie-breaking two geometrically identical candidates."""
+    aud = cinfo.get("audit") or {}
+    warn_cnt = int(aud.get("warning_count") or 0)
+    pose_pen = 0
+    if not is_edit:
+        bmin = cinfo.get("bbox_min_mm")
+        dims = cinfo.get("dimensions_mm")
+        if isinstance(bmin, list) and len(bmin) == 3:
+            if abs(float(bmin[2])) > 0.05:
+                pose_pen += 2
+        if isinstance(dims, list) and len(dims) == 3:
+            dx, dy, dz = float(dims[0]), float(dims[1]), float(dims[2])
+            if dy < 0.75 * min(dx, dz):
+                pose_pen += 1
+    faces = int(cinfo.get("faces") or 10**9)
+    sz = step_path.stat().st_size if step_path.exists() else 10**12
+    return (warn_cnt, pose_pen, faces, sz)
+
+
+def check_unanimous_fast_pick(
+    bundle: dict,
+    step_a: Path,
+    step_b: Path,
+) -> tuple[str, str] | None:
+    """Return ('PICK_A'|'PICK_B', reason) when both candidates are identical and clean."""
+    cands = bundle.get("candidates") or {}
+    ca = cands.get("cand_a") or {}
+    cb = cands.get("cand_b") or {}
+    if not (ca.get("present") and cb.get("present")):
+        return None
+    ab = bundle.get("diff_a_vs_b") or {}
+    if ab.get("ok") is not True or ab.get("unchanged") is not True:
+        return None
+
+    is_edit = (bundle.get("task_type") == "editing")
+    for c in (ca, cb):
+        if (c.get("solids") or 0) < 1:
+            return None
+        aud = c.get("audit") or {}
+        if aud.get("solid_valid") is False or int(aud.get("error_count") or 0) > 0:
+            return None
+        if is_edit:
+            if aud.get("new_fatal_codes"):
+                return None
+        else:
+            if aud.get("fatal_codes"):
+                return None
+
+    if is_edit:
+        da = ca.get("diff_from_input") or {}
+        if da.get("ok") is not True or da.get("unchanged") is not False:
+            return None
+
+    ka = _candidate_quality_key(ca, step_a, is_edit)
+    kb = _candidate_quality_key(cb, step_b, is_edit)
+    pick = "PICK_A" if ka <= kb else "PICK_B"
+    reason = (
+        f"Unanimous fast-path: Candidate A and Candidate B are geometrically identical "
+        f"(partup diff unchanged=true, zero new fatal audit defects). Selected {pick} "
+        f"by deterministic quality tie-break (warnings/pose/faces/size: A={ka}, B={kb})."
+    )
+    return pick, reason
+
+
+def order_fixtures_lpt(fids: list[str], run_a: Path, run_b: Path) -> list[str]:
+    """Longest-Processing-Time-First scheduling: heavy editing fixtures first, then heavy generation."""
+    def weight(fid: str) -> tuple[int, int, int]:
+        is_edit = 1 if int(fid) >= 200 else 0
+        max_sz = 0
+        for d in (run_a, run_b):
+            p = d / fid / "output.step"
+            if p.exists():
+                max_sz = max(max_sz, p.stat().st_size)
+        in_p = REPO_ROOT / "work" / run_a.name / f"{fid}_in" / "input.step"
+        if in_p.exists():
+            max_sz = max(max_sz, in_p.stat().st_size)
+        return (is_edit, max_sz, int(fid))
+
+    return sorted(fids, key=weight, reverse=True)
 
 
 def _find_agy() -> Path:
@@ -137,6 +367,193 @@ def _find_claude() -> Path:
     raise RuntimeError("claude binary not found on PATH or ~/.local/bin/claude")
 
 
+def _precompute_bundle_session(
+    fid: str,
+    tmp_work: Path,
+    is_edit: bool,
+    partup_bin: Path,
+) -> dict:
+    """Warm-cache pre-compute via one `partup session` (loads each STEP once)."""
+    task_type = "editing" if is_edit else "generation"
+    bundle: dict[str, Any] = {"fixture": fid, "task_type": task_type, "candidates": {}}
+    res_ids: dict[str, str] = {}
+    input_fatal_codes: set[str] | None = None
+    in_rev: str | None = None
+
+    with PartupSession(partup_bin, max_cache_mb=512) as sess:
+        if is_edit and (tmp_work / "input.step").exists():
+            in_res = sess.load_step(tmp_work / "input.step", renders=[], audit=True)
+            if in_res.get("ok"):
+                in_rev = in_res.get("result_id")
+                in_aud = _compact_audit(in_res.get("audit"))
+                bundle["input_audit"] = in_aud
+                input_fatal_codes = set(in_aud.get("fatal_codes") or [])
+
+        for label in ("cand_a", "cand_b"):
+            step = tmp_work / label / "output.step"
+            if not step.exists():
+                bundle["candidates"][label] = {"present": False}
+                continue
+            renders: list[dict[str, Any]] = [
+                {"view": "sheet", "output": str(tmp_work / f"{label}_sheet.png"), "force": True, "inline_base64": False},
+                {"view": "bottom", "output": str(tmp_work / f"{label}_bottom.png"), "force": True, "inline_base64": False},
+            ]
+            if not is_edit:
+                renders.append({
+                    "view": "sheet",
+                    "line_art": True,
+                    "hidden_lines": True,
+                    "grid": True,
+                    "output": str(tmp_work / f"{label}_lineart.png"),
+                    "force": True,
+                    "inline_base64": False,
+                })
+            res = sess.load_step(step, renders=renders, audit=True)
+            if not res.get("ok"):
+                raise RuntimeError(f"session load_step failed for {label}: {res.get('errors')}")
+            if res.get("result_id"):
+                res_ids[label] = res["result_id"]
+            aud = _compact_audit(res.get("audit"), baseline_fatal_codes=input_fatal_codes)
+            bundle["candidates"][label] = {
+                "present": True,
+                "dimensions_mm": res.get("dimensions_mm"),
+                "bbox_min_mm": res.get("bbox_min_mm"),
+                "bbox_max_mm": res.get("bbox_max_mm"),
+                "volume_mm3": res.get("volume_mm3"),
+                "faces": res.get("faces"),
+                "solids": res.get("solids"),
+                "topology": res.get("topology"),
+                "audit": aud,
+            }
+
+        ab_unchanged = False
+        if "cand_a" in res_ids and "cand_b" in res_ids:
+            ab_res = sess.diff_results(
+                res_ids["cand_a"],
+                res_ids["cand_b"],
+                render={"view": "sheet", "output": str(tmp_work / "diff_a_vs_b.png"), "force": True, "inline_base64": False},
+            )
+            bundle["diff_a_vs_b"] = _compact_diff(ab_res)
+            ab_unchanged = bool(ab_res.get("ok") and ab_res.get("unchanged") is True)
+
+        if is_edit and in_rev:
+            if "cand_a" in res_ids:
+                da_res = sess.diff_results(
+                    in_rev,
+                    res_ids["cand_a"],
+                    render={"view": "sheet", "output": str(tmp_work / "cand_a_diff.png"), "force": True, "inline_base64": False},
+                )
+                bundle["candidates"]["cand_a"]["diff_from_input"] = _compact_diff(da_res)
+            if "cand_b" in res_ids:
+                if ab_unchanged and "cand_a" in res_ids:
+                    if (tmp_work / "cand_a_diff.png").exists():
+                        shutil.copy2(tmp_work / "cand_a_diff.png", tmp_work / "cand_b_diff.png")
+                    bundle["candidates"]["cand_b"]["diff_from_input"] = {"same_as_cand_a": True}
+                else:
+                    db_res = sess.diff_results(
+                        in_rev,
+                        res_ids["cand_b"],
+                        render={"view": "sheet", "output": str(tmp_work / "cand_b_diff.png"), "force": True, "inline_base64": False},
+                    )
+                    bundle["candidates"]["cand_b"]["diff_from_input"] = _compact_diff(db_res)
+
+    return bundle
+
+
+def _precompute_bundle_cli(
+    fid: str,
+    tmp_work: Path,
+    is_edit: bool,
+    partup_bin: Path,
+) -> dict:
+    """Legacy cold-CLI fallback pre-compute for partup versions without `session`."""
+    task_type = "editing" if is_edit else "generation"
+    bundle: dict[str, Any] = {"fixture": fid, "task_type": task_type, "candidates": {}}
+    input_fatal_codes: set[str] | None = None
+    if is_edit and (tmp_work / "input.step").exists():
+        in_aud = _compact_audit(_run_json([str(partup_bin), "audit", str(tmp_work / "input.step"), "--json", "--compact"]))
+        bundle["input_audit"] = in_aud
+        input_fatal_codes = set(in_aud.get("fatal_codes") or [])
+
+    for label in ("cand_a", "cand_b"):
+        step = tmp_work / label / "output.step"
+        if not step.exists():
+            bundle["candidates"][label] = {"present": False}
+            continue
+        info = _run_json([str(partup_bin), "info", str(step), "--json", "--compact"])
+        audit = _compact_audit(
+            _run_json([str(partup_bin), "audit", str(step), "--json", "--compact"]),
+            baseline_fatal_codes=input_fatal_codes,
+        )
+        subprocess.run(
+            [str(partup_bin), "render", str(step), "--json", "--force",
+             "-o", str(tmp_work / f"{label}_sheet.png"), "--view", "sheet"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+        )
+        subprocess.run(
+            [str(partup_bin), "render", str(step), "--json", "--force",
+             "-o", str(tmp_work / f"{label}_bottom.png"), "--view", "bottom"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+        )
+        if not is_edit:
+            subprocess.run(
+                [str(partup_bin), "render", str(step), "--json", "--force",
+                 "-o", str(tmp_work / f"{label}_lineart.png"), "--view", "sheet",
+                 "--line-art", "--hidden-lines", "--grid"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+            )
+        bundle["candidates"][label] = {
+            "present": True,
+            "dimensions_mm": info.get("dimensions_mm"),
+            "bbox_min_mm": info.get("bbox_min_mm"),
+            "bbox_max_mm": info.get("bbox_max_mm"),
+            "centroid_mm": info.get("centroid_mm"),
+            "volume_mm3": info.get("volume_mm3"),
+            "faces": info.get("faces"),
+            "solids": info.get("solids"),
+            "topology": info.get("topology"),
+            "audit": audit,
+        }
+
+    ab_unchanged = False
+    if (tmp_work / "cand_a/output.step").exists() and (tmp_work / "cand_b/output.step").exists():
+        ab_cmd = [
+            str(partup_bin), "diff",
+            str(tmp_work / "cand_a/output.step"),
+            str(tmp_work / "cand_b/output.step"),
+            "--json", "--compact", "--render", str(tmp_work / "diff_a_vs_b.png"), "--view", "sheet", "--force",
+        ]
+        ab_res = _run_json(ab_cmd)
+        if "error" in ab_res and "command" not in ab_res:
+            ab_res = _run_json([
+                str(partup_bin), "diff",
+                str(tmp_work / "cand_a/output.step"),
+                str(tmp_work / "cand_b/output.step"),
+                "--json",
+            ])
+        bundle["diff_a_vs_b"] = _compact_diff(ab_res)
+        ab_unchanged = bool(ab_res.get("ok") and ab_res.get("unchanged") is True)
+
+    if is_edit and (tmp_work / "input.step").exists():
+        for label in ("cand_a", "cand_b"):
+            step = tmp_work / label / "output.step"
+            if not step.exists():
+                continue
+            if label == "cand_b" and ab_unchanged and (tmp_work / "cand_a_diff.png").exists():
+                shutil.copy2(tmp_work / "cand_a_diff.png", tmp_work / "cand_b_diff.png")
+                bundle["candidates"][label]["diff_from_input"] = {"same_as_cand_a": True}
+                continue
+            diff_cmd = [
+                str(partup_bin), "diff", str(tmp_work / "input.step"), str(step),
+                "--json", "--compact", "--render", str(tmp_work / f"{label}_diff.png"), "--view", "sheet", "--force",
+            ]
+            diff_res = _run_json(diff_cmd)
+            if "error" in diff_res and "command" not in diff_res:
+                diff_res = _run_json([str(partup_bin), "diff", str(tmp_work / "input.step"), str(step), "--json"])
+            bundle["candidates"][label]["diff_from_input"] = _compact_diff(diff_res)
+    return bundle
+
+
 def review_one(
     fid: str,
     run_a: Path,
@@ -145,6 +562,7 @@ def review_one(
     reviewer_model: str,
     partup_bin: Path,
     resume: bool = False,
+    unanimous_fast_path: bool = True,
 ) -> dict:
     work_root = REPO_ROOT / "work" / out_run
     res_dir = REPO_ROOT / "results" / out_run / fid
@@ -161,15 +579,18 @@ def review_one(
 
     is_codex = _is_codex_model(reviewer_model)
     is_agy = (not reviewer_model.startswith("claude-")) and (not is_codex)
-    if (not is_agy) and (not is_codex) and os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
-        qgate = REPO_ROOT / "harness" / "quota_gate_claude.sh"
-        if qgate.is_file():
-            with open(work_root / "quota_gate.log", "a") as qlog:
-                subprocess.run([str(qgate), fid, str(work_root)], stdout=qlog, stderr=qlog)
 
-    # Fetch original public fixture inputs (or reuse if already present in run_a work)
-    existing_in = REPO_ROOT / "work" / run_a.name / f"{fid}_in"
-    if existing_in.is_dir():
+    # Fetch original public fixture inputs (reusing local cache / candidate work dirs first)
+    existing_in = None
+    for cand_in in (
+        REPO_ROOT / "work" / run_a.name / f"{fid}_in",
+        REPO_ROOT / "work" / run_b.name / f"{fid}_in",
+        REPO_ROOT / ".fixture_cache" / fid,
+    ):
+        if cand_in.is_dir():
+            existing_in = cand_in
+            break
+    if existing_in is not None:
         if in_dir.exists():
             shutil.rmtree(in_dir)
         shutil.copytree(existing_in, in_dir)
@@ -215,77 +636,73 @@ def review_one(
         is_edit = (tmp_work / "edit_description.txt").exists()
         task_type = "editing" if is_edit else "generation"
 
-        # Pre-compute renders and geometric bundle
-        bundle: dict = {"fixture": fid, "task_type": task_type, "candidates": {}}
-        for label in ("cand_a", "cand_b"):
-            step = tmp_work / label / "output.step"
-            if not step.exists():
-                bundle["candidates"][label] = {"present": False}
-                continue
-            info = _run_json([str(partup_bin), "info", str(step), "--json"])
-            audit = _compact_audit(_run_json([str(partup_bin), "audit", str(step), "--json"]))
-            # Render sheet + bottom views for visual inspection
-            subprocess.run(
-                [str(partup_bin), "render", str(step), "--json", "--force",
-                 "-o", str(tmp_work / f"{label}_sheet.png"), "--view", "sheet"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
-            )
-            subprocess.run(
-                [str(partup_bin), "render", str(step), "--json", "--force",
-                 "-o", str(tmp_work / f"{label}_bottom.png"), "--view", "bottom"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
-            )
-            if not is_edit:
-                # Orthographic line-art with hidden lines & calibrated grid (partup >= 0.2.17; harmless no-op if unsupported)
-                subprocess.run(
-                    [str(partup_bin), "render", str(step), "--json", "--force",
-                     "-o", str(tmp_work / f"{label}_lineart.png"), "--view", "sheet",
-                     "--line-art", "--hidden-lines", "--grid"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
-                )
-            cinfo = {
-                "present": True,
-                "dimensions_mm": info.get("dimensions_mm"),
-                "bbox_min_mm": info.get("bbox_min_mm"),
-                "bbox_max_mm": info.get("bbox_max_mm"),
-                "centroid_mm": info.get("centroid_mm"),
-                "volume_mm3": info.get("volume_mm3"),
-                "faces": info.get("faces"),
-                "solids": info.get("solids"),
-                "topology": info.get("topology"),
-                "audit": audit,
-            }
-            if is_edit and (tmp_work / "input.step").exists():
-                diff_cmd = [
-                    str(partup_bin), "diff", str(tmp_work / "input.step"), str(step),
-                    "--json", "--render", str(tmp_work / f"{label}_diff.png"), "--view", "sheet", "--force",
-                ]
-                diff_res = _run_json(diff_cmd)
-                if "error" in diff_res and "command" not in diff_res:
-                    # Fallback for partup < 0.2.17 without --render on diff
-                    diff_res = _run_json([str(partup_bin), "diff", str(tmp_work / "input.step"), str(step), "--json"])
-                cinfo["diff_from_input"] = _compact_diff(diff_res)
-            bundle["candidates"][label] = cinfo
+        # Pre-compute renders and geometric bundle via warm persistent `partup session` (fallback to cold CLI)
+        try:
+            bundle = _precompute_bundle_session(fid, tmp_work, is_edit, partup_bin)
+        except Exception as e:
+            print(f"[{fid}] partup session pre-compute fallback ({e})", flush=True)
+            bundle = _precompute_bundle_cli(fid, tmp_work, is_edit, partup_bin)
 
-        if (tmp_work / "cand_a/output.step").exists() and (tmp_work / "cand_b/output.step").exists():
-            ab_cmd = [
-                str(partup_bin), "diff",
-                str(tmp_work / "cand_a/output.step"),
-                str(tmp_work / "cand_b/output.step"),
-                "--json", "--render", str(tmp_work / "diff_a_vs_b.png"), "--view", "sheet", "--force",
-            ]
-            ab_res = _run_json(ab_cmd)
-            if "error" in ab_res and "command" not in ab_res:
-                ab_res = _run_json([
-                    str(partup_bin), "diff",
-                    str(tmp_work / "cand_a/output.step"),
-                    str(tmp_work / "cand_b/output.step"),
-                    "--json",
-                ])
-            bundle["diff_a_vs_b"] = _compact_diff(ab_res)
-
-        (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, indent=2) + "\n")
+        (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
         (tmp_work / "mcp_config.json").write_text('{"mcpServers":{}}\n')
+
+        # Unanimous fast-path: skip LLM when both candidates are geometrically identical and clean
+        fast = (
+            check_unanimous_fast_pick(bundle, tmp_work / "cand_a/output.step", tmp_work / "cand_b/output.step")
+            if unanimous_fast_path
+            else None
+        )
+        if fast is not None:
+            dec_code, reason = fast
+            chosen_slot = "cand_a" if dec_code == "PICK_A" else "cand_b"
+            chosen_source = slot_map["A" if dec_code == "PICK_A" else "B"]
+            shutil.copy2(tmp_work / chosen_slot / "output.step", tmp_work / "output.step")
+            for pfile in (tmp_work / chosen_slot).glob("*.part"):
+                shutil.copy2(pfile, tmp_work / pfile.name)
+            decision: dict[str, Any] = {
+                "decision": dec_code,
+                "reason": reason,
+                "flaws_a": [],
+                "flaws_b": [],
+                "fast_path": "unanimous_unchanged",
+                "slot_map": slot_map,
+                "chosen_source": chosen_source,
+                "reviewer_exit": 0,
+            }
+            (log_dir / f"{fid}.log").write_text(
+                f"[00:00] unanimous-fast-path decision={dec_code} chosen_source={chosen_source}\n"
+                f"[00:00] {reason}\n"
+            )
+            for fname in ("output.step", "model.part"):
+                if (tmp_work / fname).exists():
+                    shutil.copy2(tmp_work / fname, res_dir / fname)
+            (res_dir / "decision.json").write_text(json.dumps(decision, indent=2) + "\n")
+            shutil.rmtree(tmp_work / "reference", ignore_errors=True)
+            shutil.rmtree(tmp_work / "_scratch", ignore_errors=True)
+            for p in tmp_work.iterdir():
+                dst = real_work / p.name
+                if dst.exists():
+                    if dst.is_dir():
+                        shutil.rmtree(dst)
+                    else:
+                        dst.unlink()
+                if p.is_dir():
+                    shutil.copytree(p, dst)
+                else:
+                    shutil.copy2(p, dst)
+            out_ok = (res_dir / "output.step").exists() and (res_dir / "output.step").stat().st_size > 0
+            print(
+                f"[{fid}] FAST-PICK decision={dec_code} -> {chosen_source} "
+                f"(unanimous unchanged; output={'OK' if out_ok else 'MISSING'})",
+                flush=True,
+            )
+            return {"fixture": fid, "ok": out_ok, **decision}
+
+        if (not is_agy) and (not is_codex) and os.environ.get("CGB_DISABLE_QUOTA_GATE", "0") != "1" and os.environ.get("CGB_CLAUDE_USE_API_KEY", "0") != "1":
+            qgate = REPO_ROOT / "harness" / "quota_gate_claude.sh"
+            if qgate.is_file():
+                with open(work_root / "quota_gate.log", "a") as qlog:
+                    subprocess.run([str(qgate), fid, str(work_root)], stdout=qlog, stderr=qlog)
 
         # Build reviewer prompt
         tmpl = (REPO_ROOT / "harness" / "prompt_reviewer.txt").read_text()
@@ -510,6 +927,8 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--partup", type=Path, default=REPO_ROOT / ".partup/bin/partup")
     ap.add_argument("--resume", action="store_true", help="Skip fixtures that already have output.step + decision.json")
+    ap.add_argument("--no-unanimous-fast-path", action="store_true", help="Always invoke reviewer LLM even when A and B are geometrically identical and clean")
+    ap.add_argument("--no-lpt", action="store_true", help="Preserve fixture list order instead of Longest-Processing-Time-First scheduling")
     args = ap.parse_args()
 
     fids = []
@@ -520,6 +939,9 @@ def main() -> int:
     if not fids:
         print("ERROR: no fixture IDs", file=sys.stderr)
         return 2
+
+    run_order = fids if args.no_lpt else order_fixtures_lpt(fids, args.run_a, args.run_b)
+    unanimous_fast_path = not args.no_unanimous_fast_path
 
     partup_bin = args.partup.resolve()
     out_dir = REPO_ROOT / "results" / args.out_run
@@ -544,8 +966,18 @@ def main() -> int:
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
             futs = [
-                ex.submit(review_one, fid, args.run_a, args.run_b, args.out_run, args.reviewer_model, partup_bin, args.resume)
-                for fid in fids
+                ex.submit(
+                    review_one,
+                    fid,
+                    args.run_a,
+                    args.run_b,
+                    args.out_run,
+                    args.reviewer_model,
+                    partup_bin,
+                    args.resume,
+                    unanimous_fast_path,
+                )
+                for fid in run_order
             ]
             for fut in concurrent.futures.as_completed(futs):
                 summary.append(fut.result())
@@ -615,7 +1047,17 @@ def main() -> int:
             "candidate_run_a": {"run": args.run_a.name, "model": meta_a.get("model"), "effort": meta_a.get("reasoning_effort")},
             "candidate_run_b": {"run": args.run_b.name, "model": meta_b.get("model"), "effort": meta_b.get("reasoning_effort")},
             "reviewer_model": args.reviewer_model,
-            "decisions": {r["fixture"]: {"decision": r.get("decision"), "chosen_source": r.get("chosen_source")} for r in summary},
+            "unanimous_fast_path": unanimous_fast_path,
+            "lpt_scheduling": not args.no_lpt,
+            "fast_path_count": sum(1 for r in summary if r.get("fast_path")),
+            "decisions": {
+                r["fixture"]: {
+                    "decision": r.get("decision"),
+                    "chosen_source": r.get("chosen_source"),
+                    **({"fast_path": r["fast_path"]} if r.get("fast_path") else {}),
+                }
+                for r in summary
+            },
         },
     }
     (out_dir / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n")

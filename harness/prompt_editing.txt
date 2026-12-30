@@ -113,7 +113,8 @@ Soft budget of about 15 minutes — enough for careful measurement and verificat
 
 ## Rules
 - Put all temporary diagnostic renders and candidate files inside `_scratch/` (create it with `mkdir -p _scratch`).
-- Always pass `--json --compact` to `partup` commands and read `line`/`column`/`code`/`message`/`hint`/`nearest`/`warnings`.
+- Pass `--json --compact` on `check`, `build`, `info`, `inspect`, `survey`, `audit`, and `diff` (do **NOT** pass `--compact` to `render`, `docs`, or `heal`, which reject it with `E_USAGE`), use space-separated `--near X,Y,Z` / `--focus X,Y,Z` (not `=`), and read `line`/`column`/`code`/`message`/`hint`/`nearest`/`warnings`.
+- **Keep context lean:** never dump unfiltered `inspect --edges` JSON to stdout on large imported STEP files — always narrow with `--near X,Y,Z --radius R` or redirect to `_scratch/` and extract only the relevant entries with a short `python3`/`jq` filter.
 - Keep STEP output in default AP214 (no `--ap242`) and under 50 MB.
 - Confirm `{OUTPUT}` exists, is non-empty, and matches the latest verified `model.part` build before finishing.
 

@@ -86,7 +86,8 @@ Soft budget of about 15 minutes — enough for several refinement passes. Use it
 - A blocky valid part still scores; an invalid or missing STEP scores zero. Always keep a valid `{OUTPUT}` banked on disk.
 
 **PartUp & workflow discipline**
-- Always pass `--json --compact` to `partup` commands and read `line`/`column`/`code`/`message`/`hint`/`nearest`/`warnings`.
+- Pass `--json --compact` on `check`, `build`, `info`, `inspect`, `survey`, `audit`, and `diff` (do **NOT** pass `--compact` to `render`, `docs`, or `heal`, which reject it with `E_USAGE`), use space-separated `--near X,Y,Z` / `--focus X,Y,Z` (not `=`), and read `line`/`column`/`code`/`message`/`hint`/`nearest`/`warnings`.
+- **Keep context lean:** never dump unfiltered `inspect --edges` JSON to stdout — always scope edge queries with `--near X,Y,Z --radius R` or filter saved JSON concisely with `python3`/`jq`, and batch independent file reads / `sips` crops in parallel.
 - Prefer single-pass `{PARTUP} build model.part --json --compact --force -o "{OUTPUT}" --render preview_sheet.png --view sheet` instead of separate `check` + `info` + `build` + `render` calls once a pass is ready to bank.
 - Do NOT write PMI (`datum`, `tolerance`) unless needed — CADGenBench scores B-Rep geometry in standard AP214 STEP, so stick to clean default AP214 output (no `--ap242`).
 - Prefer native `chamfer(...)` and `fillet(...)` finishes over manual drafted-cut workarounds when they compile cleanly — they keep face structure and triangulation symmetric and compact.

@@ -6,6 +6,7 @@ results/
 submit/
 .partup/
 .ref_gt/
+.fixture_cache/
 tools/.leaderboard-store/
 leaderboard.csv
 
