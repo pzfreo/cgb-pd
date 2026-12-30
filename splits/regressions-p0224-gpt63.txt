@@ -1,0 +1,11 @@
+# Regressions from full81-p0224-gpt63-reviewed (partup 0.2.24) + v0.2.26 PR #303 checks:
+# - 149: gen reviewer FIX timed out OCCT mesh gate (>180s)
+# - 248: edit 1 untriangulated face + 5 open edges in v0.2.24 (fixed in v0.2.27)
+# - 240: edit 8 open edges in v0.2.24 (sole server-gate failure, #290)
+# - 207: edit wasted unanimous FIX on inherited fine_tessellation_failed
+# - 246: edit wasted unanimous FIX + v0.2.26 import regression fixed by PR #303
+149
+207
+240
+246
+248
