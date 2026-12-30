@@ -121,10 +121,19 @@ def proxy_gate(step_path: Path) -> dict:
         shape = Compound(children=list(solids))
 
     mesh_override = _run_mesh_gate_subprocess(str(step_path), timeout=180)
+    if mesh_override is None:
+        return {
+            "passes_gate": False,
+            "reasons": [
+                "mesh gate subprocess timed out (>180s) — likely degenerate or un-meshable face"
+            ],
+            "mesh_check": "timeout",
+            "warnings": [],
+        }
     return _gate_report(
         shape,
         exact=True,
-        mesh_override=mesh_override if mesh_override is not None else (0, 0, 0, 0, 0, False),
+        mesh_override=mesh_override,
     )
 
 

@@ -80,6 +80,15 @@ python3 tools/canonicalize_pose.py results/<src_run> results/<dst_run> --mode la
 
 It transforms 3D `CARTESIAN_POINT` and `DIRECTION` entities directly in ISO-10303-21 STEP text (preserving native `springrep` STEP files without OCCT re-export), verifies exact volume, face/solid count, genus, and resulting bounding box via `.partup/bin/partup info`, and stamps `pose_canonicalization` provenance into `run_meta.json` and `canonicalize_meta.json`.
 
+## Pre-sweep STEP round-trip gate (before bumping `partup`)
+
+Whenever you upgrade the pinned `partup` binary, run the ~90-second zero-edit passthrough gate across all 32 editing fixtures (`stock = import("input.step")`) before launching a full sweep to catch any B-rep, mesh-open-edge, or volume-drift regression upfront:
+
+```sh
+uv run --python 3.12 --with build123d-mcp==0.3.90 --with trimesh --with scipy \
+  --with huggingface_hub python tools/preflight_roundtrip.py --jobs 4
+```
+
 ## Validate & package a submission
 
 Run `package_submission.py` after a sweep. It checks every `output.step` locally using the OCCT/mesh-manifold proxy gate (the same `build123d-mcp` BRepCheck + watertightness + 50 MB ceiling gate used in `cadgenbench-build123d`, invoked strictly at packaging time — never during generation) and writes `results/<run_name>/manifest.json`:
@@ -137,6 +146,8 @@ cgb-pd/
 ├── splits/                      # all.txt, generation49.txt, dev.txt, test.txt, smoke3.txt
 ├── tools/
 │   ├── install_partup.sh        # builds pinned partup into .partup/bin/partup + syncs reference/
+│   ├── preflight_roundtrip.py   # pre-sweep zero-edit STEP round-trip regression gate (32 edit fixtures)
+│   ├── blind_review.py          # blind 2-candidate reviewer & targeted fixer (claude / codex / agy)
 │   ├── canonicalize_pose.py     # blind rigid-body (det=+1) pose canonicalizer for generation STEPs
 │   ├── score_local.py           # post-hoc local scorer against near-GT references
 │   └── fetch_leaderboard.py     # fetches & diffs CADGenBench leaderboard results.jsonl

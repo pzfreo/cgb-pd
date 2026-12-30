@@ -95,6 +95,39 @@ class PackagingTests(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
+    def test_proxy_gate_timeout_returns_clean_fail(self) -> None:
+        import sys
+        import types
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            step = Path(tmp) / "output.step"
+            step.write_text("ISO-10303-21;\nEND-ISO-10303-21;\n")
+
+            fake_shape = mock.Mock()
+            fake_shape.solids.return_value = [mock.Mock()]
+            fake_b123d = types.ModuleType("build123d")
+            fake_b123d.Compound = mock.Mock()
+            fake_b123d.import_step = mock.Mock(return_value=fake_shape)
+
+            fake_val = types.ModuleType("build123d_mcp.tools.validate")
+            fake_val._gate_report = mock.Mock(side_effect=AssertionError("should not call _gate_report on timeout"))
+            fake_val._run_mesh_gate_subprocess = mock.Mock(return_value=None)
+
+            with mock.patch.dict(
+                sys.modules,
+                {
+                    "build123d": fake_b123d,
+                    "build123d_mcp": types.ModuleType("build123d_mcp"),
+                    "build123d_mcp.tools": types.ModuleType("build123d_mcp.tools"),
+                    "build123d_mcp.tools.validate": fake_val,
+                },
+            ):
+                res = pkg.proxy_gate(step)
+            self.assertFalse(res["passes_gate"])
+            self.assertEqual(res["mesh_check"], "timeout")
+            self.assertTrue(any("timed out" in r for r in res["reasons"]))
+
 
 if __name__ == "__main__":
     unittest.main()
