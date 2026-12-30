@@ -270,7 +270,7 @@ fi
 
 RUN_ORDER="$FIXES"
 if [[ "${CGB_NO_LPT:-0}" != "1" ]]; then
-  RUN_ORDER="$(python3 - "$HERE" <<'PY' <<< "$FIXES"
+  RUN_ORDER="$(python3 -c '
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
 fids = [ln.strip() for ln in sys.stdin if ln.strip()]
@@ -287,8 +287,7 @@ def weight(fid: str):
     return (is_edit, sz, int(fid) if fid.isdigit() else 0)
 for fid in sorted(fids, key=weight, reverse=True):
     print(fid)
-PY
-)"
+' "$HERE" <<< "$FIXES")"
 fi
 
 echo "sweep '$RUN': $n fixtures, $JOBS in parallel, driver=$AGENT_DRIVER ($DRIVER_VERSION), model=$MODEL_ID, effort=$REASONING_EFFORT, partup=$PARTUP_VERSION@$PARTUP_GIT_COMMIT"
