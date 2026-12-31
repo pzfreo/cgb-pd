@@ -1,0 +1,33 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; mkdir -p _scratch; ls -la . renders reference; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P 
+[#002] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; cat reference/CHEATSHEET.md | head -c 16000; echo ------;
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- .: total 7032 drwxr-xr-x@ 2 paul staff 64 31 Dec 03:21 _scratch drwx------@ 13 paul staff 416 31 Dec 03:21 . drwx------@ 6454 paul staff 206528 31 Dec 03:21 .. -rw-r--r--@ 1 paul staff 4806 31 Dec 03:21 attempt.1.main.st
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" {
+[#007]   <- {"audit":{"error_count":0,"faces":430,"min_wall_mm":2.7280404900473405,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":8,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#008] chat: Top has an attached R2 entry fillet (z 30.03→32.03, r 48.425→50.425), and the bottom edge at z=-23.97 is sharp. I'll check the section to see whether there's solid stock all around the bore.
+[#009] . Read: before_sec.png
+[#010] . Read: before_bot.png
+[#011] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --planes --c
+[#012] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; P=/Users/paul/repos/cgb-pd/.partup/bin/partup # A: direct face edit: defeature fillet, offset bor
+[#012]   <- === a {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"cand_a.part","hint":"pass an interior point on the target face (not on an edge) via `feature.near([x, y, z])`, using a `sample_point_mm` from `neare
+[#013] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' -e 's/\[cx, cy + k, zk\]/[cx + k, cy, zk]
+[#013]   <- nofil = delete(stock.near([cx + k, cy, zk]) + stock.near([cx - k, cy, zk])) wall = offset(stock.near([cx + r0, cy, 3]) + stock.near([cx - r0, cy, 3]), by: d_shrink / 2) entry = fillet(edges(near: [cx + r1, cy, z_top]) + 
+[#014] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -e 's/ wall = .*/ wall = offset(stock.near([cx 
+[#015] . Read: diff_b.png
+[#016] . Read: after_b.png
+[#016]   <- == a0 True 368 273.81125665456057 [] [{"code": "edge_gap", "location_mm": [20.136661978724, -63.359992573325, -19.97016996958], "message": "solid 0 has edge-to-face gap of 0.0099 mm (> 0.001 mm)", "severity": "warning"},
+[#017] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp cand_b.part model.part $P build model.part --jso
+[#017]   <- build True True 1 369 [] {'genus': 8, 'solids': 1, 'voids': 0} audit 0 ['edge_gap', 'corner_gap'] diff {'added_surface_count': 61, 'changed_region_bbox_mm': [[-233.41820872127, -124.397303565937, -32.97016996958], [246.1
+[#018] chat: Isolated from the seam merging, ΔV matches the prediction to within 1e-8 mm³, and exactly four surfaces change, all of them belonging to the bore. I'll do the visual check before promoting.
+[#019] . Read: diff_sec.png
+[#020] . Read: diff_sheet.png
+[#021] . Read: after_sheet.png
+[#022] chat: Only the bore wall and its entry fillet show as added material, and nothing shows as removed. Promoting the candidate now.
+[#023] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.NgH7ld cp model.part model.good.part cp _scratch/candidate.step "
+[#024] chat: The largest bore is now 5 mm smaller, going from Ø96.85 to **Ø91.85 mm**, and the edited part is saved as `output.step`. **What I changed** - **Bore:** it's the through-bore centred at X 21.437, Y 35.985, running from Z −23.97 to 32.03. The
+[RESULT] success duration=186s turns=21 in=20 out=12195 partup_cmds=7 mcp_calls=0

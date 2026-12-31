@@ -1,0 +1,36 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; ls -R . | head -50; mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit in
+[#001]   <- attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./reference: CHEATSHEET.md partdown-2 partdown-3 PROVENANCE.json ./ref
+[#002] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --cylinders
+[#002]   <- 10941 _scratch/insp.json {"coaxial_stacks":[{"axial_span_mm":[5.384382595462,19.947096707166725],"axis":[0.0,0.0,1.0],"axis_origin_mm":[8.684480280249,8.747533987762,5.384382595462],"kind":"bore","segment_count":2,"throu
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#007] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --planes --l
+[#007]   <- {'face_count': 1, 'normal': [1.0, -4.431056732246e-15, 0.0], 'offset_mm': -25.819132627340096, 'total_area_mm2': 31.393966271265} {'face_count': 1, 'normal': [1.0, -4.275551549586e-15, 0.0], 'offset_mm': -35.392401364480
+[#008] . Read: before_sec.png
+[#009] . Read: before_hole.png
+[#010] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/del.part <<'E' partdown 2 part "Del"
+[#010]   <- {"command":"build","errors":[{"code":"E_SYNTAX","column":9,"file":"_scratch/del.part","hint":"run `partup docs` for canonical Partdown 2/3 syntax topics (e.g. `partup docs sketch`, `partup docs extrude`, `partup docs edg
+[#011] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; sed -n 1,125p reference/partdown-2/features.md; grep -rn "delete(" reference | head; sed -n 1,60p
+[#011]   <- # Planes and solid operations A solid feature names an operation in an ordered history. Start with material. Later additive operations join the running body, while cuts remove only their intersection with it. A reference
+[#012] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > _scratch/del.part <<'E' partdown 2 part "Del"
+[#013] . Read: before_sec.png
+[#014] . Read: before_hole.png
+[#014]   <- {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_t_del.part","line":7,"message":"unsupported: the faces round the gap do not close it alone: their surfaces run on into other faces of the solid"}],"file"
+[#015] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "GrooveRemov
+[#015]   <- {"audit":{"error_count":0,"faces":123,"min_wall_mm":0.27737197858031726,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":11,"solids":1,"voids":0},"warning_count":2,"warnings":[{"code":"step_roundtrip_unst
+[#016] chat: The added volume is 585.637 mm³ against 585.636 mm³ calculated by hand. Next is the visual check.
+[#017] . Read: diff_sheet.png
+[#018] . Read: after_sheet.png
+[#019] . Read: input_y=0.592.png
+[#020] . Read: candidate_y=0.592.png
+[#021] . Read: candidate_-y=8.7475.png
+[#022] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step _scratch/candidate.step --json -
+[#023] . Read: diff_hole.png
+[#024] . Read: after_hole.png
+[#025] partup #9: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.c04tlp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part && cp _scratch/candid
+[#025]   <- -rw-r--r--@ 1 paul staff 1493591 31 Dec 03:35 output.step {"bbox_max_mm":[39.999999999327,28.84210685157,24.5],"bbox_min_mm":[-40.00000000067,-28.84210685157,-24.5],"dimensions_mm":[79.999999999997,57.68421370314,49.0],"
+[#026] chat: The groove is gone. The largest bore is now one continuous Ø28.5 mm surface from X = −40 to its entry chamfer at X = 38.5, broken only by the small perpendicular hole. **Feature removed:** the groove was a Ø31.06 mm band, 5 mm wide (X = 5 t
+[RESULT] success duration=78s turns=25 in=20 out=8702 partup_cmds=9 mcp_calls=0

@@ -1,0 +1,29 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -50; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact; echo; $P survey input.step --json --compact | head -c 90
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --planes --cylinders --cones --tori | head -c 16000
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: CHEATSHEET.md
+[#005]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#005]   <- 1 # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet 2 3 Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax c
+[#006] chat: I'll run the remaining inspections in parallel from here. No planar or annular end face shows on the literal -X side so far, so I'm checking every candidate ring face.
+[#007] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part ( time $P inspect i
+[#008] . Read: right.png
+[#009] . Read: top.png
+[#010] . Bash: cat reference/partdown-2/imports.md | head -120; grep -n -i "fillet\|delete" reference/partdown-2/finishes.md reference/partdown-2/features.
+[#010]   <- The inner and outer circular edges of the furthest surface in the -X direction are both chamfered. Change these edges to be filleted, with radius 3mm.65 {'face_count': 14, 'normal': [0.0, 0.0, -1.0], 'offset_mm': -88.768
+[#011] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Hub end face - chamfers to R3 fillets" { param fillet_r: length = 3 in 1..4.5 // Measured on i
+[#011]   <- {"audit":{"error_count":0,"faces":586,"min_wall_mm":5.319477671341082,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":24,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","location_m
+[#012] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup rm alt.part $P audit _scratch/candidate.step --json --compact > _scratch/audit.json & $P diff input.step _scratch/candidate.step --jso
+[#012]   <- {"command":"audit","error_count":0,"errors":[],"faces":586,"file":"_scratch/candidate.step","min_wall_mm":5.319477671341082,"name":"candidate","ok":true,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":24
+[#013] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp output.step _scratch/baseline.step $P diff input.step _scratch/baseline.step --json --compact --limit 0 > _scratch/d_in_base.json &
+[#014] . Read: diff_sheet.png
+[#015] . Read: after_sheet.png
+[#016] . Read: after_hub.png
+[#017] . Read: after_sec.png
+[#018] . Read: before_bottom.png
+[#019] chat: That settles it: the 0.008 mm entries appear in the unedited round trip too, so they come from the importer's healing. Baseline against candidate shows only the hub edit. Promoting the candidate now.
+[#020] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part && cp _scratch/candidate.step "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.ECxoQO/o
+[#020]   <- -rw-r--r--@ 1 paul staff 640 31 Dec 03:08 model.part -rw-r--r--@ 1 paul staff 6947636 31 Dec 03:10 output.step {"bbox_max_mm":[150.0,150.0,108.76807924787],"bbox_min_mm":[-150.0,-150.00000000017275,-108.7680792487],"dime
+[#021] chat: I replaced the chamfers on both the inner and outer circular edges of the hub's end face with 3 mm fillets, and the result is in `output.step`. **Which face I edited:** nothing in the file matches "furthest in -X" literally. The only flat p
+[RESULT] success duration=169s turns=19 in=14 out=7921 partup_cmds=7 mcp_calls=0

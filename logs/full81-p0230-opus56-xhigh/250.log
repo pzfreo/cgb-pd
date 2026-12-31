@@ -1,0 +1,29 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -la . renders reference; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 5000; echo; $P survey input.step --json
+[#002] . Bash: head -c 14000 reference/CHEATSHEET.md; echo ------; head -c 8000 reference/partdown-2/imports.md
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- .: total 12192 drwxr-xr-x@ 2 paul staff 64 31 Dec 03:06 _scratch drwx------@ 13 paul staff 416 31 Dec 03:06 . drwx------@ 6454 paul staff 206528 31 Dec 03:06 .. -rw-r--r--@ 1 paul staff 4505 31 Dec 03:06 attempt.1.main.s
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part ( time $P build
+[#007]   <- {"audit":{"error_count":0,"faces":641,"min_wall_mm":0.6302668038350021,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":12,"solids":1,"voids":0},"warning_count":7,"warnings":[{"code":"edge_gap","location_
+[#008] . Bash: python3 -I - <<'E' import json n=json.load(open('_scratch/near.json')) print([k for k in n]) for k in ('planes','cylinders','tori','other','
+[#008]   <- ['command', 'counts', 'dimensions_mm', 'edges', 'edges_returned', 'edges_total', 'errors', 'file', 'matched_faces', 'name', 'ok', 'total_edges', 'total_faces', 'truncated', 'warnings'] 1244 circle 11.68 [121.843, 105.559
+[#009] . Read: before_focus.png
+[#010] . Read: before_bottom.png
+[#011] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp input.step _scratch/input.step python3 -I - <<'E' import json c=json.load(open('_scratch/cyl.json'))['cylinders'] g={f['face_id']:f
+[#011]   <- 66 [118.02328318293, 100.51541312258, -19.94303563964] 9.0 65 [118.02328318293, 100.51541312258, -22.43946700647009] 6.327360434601 70 [113.24640130499, 61.59077987618, -6.7059805007270015] 6.5 partdown 2 part "Extend un
+[#012] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp _scratch/a.part model.part $P check model.part --json --compact > _scratch/check.txt 2>&1 & ( $P build model.part --json --compact 
+[#012]   <- {"bbox_max_mm":[127.023283182934,109.51541312258,83.29401949926901],"bbox_min_mm":[-132.0816019686,-113.979628679108,-83.70598050073],"command":"check","dimensions_mm":[259.104885151534,223.495041801688,166.9999999999990
+[#013] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step output.step --json --compact --limit 0 > _scratch/d_base.txt 2>&1 & $P diff output.step _scratch/candidate.step --j
+[#014] . Read: after_focus.png
+[#015] . Read: after_sec.png
+[#016] . Read: diff_sheet.png
+[#017] . Read: after_a.png
+[#017]   <- == d_base {'unchanged': False, 'delta_volume_mm3': -15.058678979286924, 'changed_region_bbox_mm': [[-120.0282257887, -112.2119526529, -72.7062919800496], [127.02328318293002, 100.51541312258001, 64.294019499269]], 'delta
+[#018] partup #6: cp model.part model.good.part && cp _scratch/candidate.step output.step && cmp _scratch/candidate.step "/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.5pXBuC/outp
+[#018]   <- -rw-r--r--@ 1 paul staff 565 31 Dec 03:08 model.part -rw-r--r--@ 1 paul staff 5340813 31 Dec 03:10 output.step {"bbox_max_mm":[127.023283182934,109.51541312258,83.29401949926901],"bbox_min_mm":[-132.0816019686,-113.97962
+[#019] chat: The boss is now 31.467 mm longer, which puts its mounting face flush with the face of the nearest mounting hole. The verified result is in `output.step`, with the source in `model.part`. **Target:** I edited the Ø18 mm boss at the end of th
+[RESULT] success duration=277s turns=19 in=16 out=7235 partup_cmds=6 mcp_calls=0

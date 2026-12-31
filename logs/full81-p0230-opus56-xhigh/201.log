@@ -1,0 +1,58 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -la . renders reference | head -60; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 3000; echo; $P survey input.
+[#002] . Read: iso.png
+[#003] . Read: top.png
+[#004] . Read: front.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md; cat reference/partdown-2/imports.md | head -300
+[#006]   <- .: total 7104 drwxr-xr-x@ 2 paul staff 64 31 Dec 03:21 _scratch drwx------@ 13 paul staff 416 31 Dec 03:21 . drwx------@ 6454 paul staff 206528 31 Dec 03:21 .. -rw-r--r--@ 1 paul staff 4484 31 Dec 03:21 attempt.1.main.st
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] chat: The pockets aren't visible from above, so they're probably on the underside. I'll run the bottom view, the sections and the surface dump in parallel, and bank the baseline at the same time.
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part ( time $P build mod
+[#008]   <- $P build model.part --json --compact --force -o "$PWD/output.step" --verify > 12.15s user 0.10s system 101% cpu 12.107 total {"audit":{"error_count":0,"faces":435,"min_wall_mm":0.001947232050962314,"passed":false,"solid_
+[#009] . Read: before_bottom.png
+[#010] . Read: before_isob.png
+[#011] . Read: before_z20.png
+[#012] . Bash: python3 -I - <<'E' import json t=open('_scratch/inspect.json').read(); d=json.loads(t[t.index('{'):t.rindex('}')+1]) r=lambda v:[round(x,3) 
+[#013] chat: The target is four blind pockets open on the underside at +X: two inner ones by the centre rib and two triangular outer ones. Next I'll get their exact wall faces and check the direct-edit syntax.
+[#014] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect input.step --json --compact --near 145,20,-20 --radius 45 --limit 0 > _scratch/nearA.json 2>&1 & $P inspect input.step --js
+[#014]   <- coaxial cylinders (bore axis) 392 117.5383 [-43.1756, 13.7895] convex 383 117.5383 [-43.1756, 13.7895] convex 381 117.5383 [-43.1756, 19.1414] convex 398 117.5383 [-43.1756, 19.1414] convex 434 116.5 [-42.1756, 43.8244] 
+[#015] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp input.step _scratch/input.step; sysctl -n hw.ncpu mk(){ printf 'partdown 2\npart "T" {\n stock = import("input.step")\n%s\n}\n' "$2
+[#015]   <- 18 == v1 {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"v1.part","hint":"pass an interior point on the target face (not on an edge) via `feature.near([x, y, z])`, using a `sample_point_mm` from `neares
+[#016] chat: The `near` points need full precision, because the tolerance is under 1e-5 mm. I'll rerun the variants with exact on-face points.
+[#017] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' import json,math t=open('_scratch/inspect.json').read(); d=json.loads(t[t.index('{'):t.rindex('}')+1]) c={x['face_i
+[#017]   <- 392 117.53829163298 [15.739317171203, -10.91131049572, -14.693057010817501] [-43.1756471169, 13.789533095265] 383 117.53829163298 [15.739317171203, -10.91131049572, -14.693057010817501] [-43.1756471169, 13.789533095265] 
+[#018] . Bash: sed -n 1,400p reference/partdown-2/finishes.md | grep -n "near\|tangent\|chain" | head -30 grep -n "above\|below" reference/partdown-2/*.md 
+[#019] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' common=''' // Local frame: origin on the central-bore axis, world X/Y/Z directions, Z as in input.step let ri = rw 
+[#019]   <- == cut_inner {"bbox_max_mm":[150.50000000000006,68.72368855052356,16.841234922827287],"bbox_min_mm":[105.46383877302151,2.999999999999999,-46.1756471169],"command":"build","dimensions_mm":[45.03616122697855,65.7236885505
+[#020] partup #7: W=/private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.gcxaQX; cd $W P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' import re src=open('_scratc
+[#020]   <- == pc {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"pocket_cutter.part","hint":"run `partup inspect FILE --edges --near X,Y,Z --radius R` to inspect edge midpoints, or pick a midpoint from `nearest` f
+[#021] chat: Only the last sketch region survived the intersection. I'll check the rule for multi-region sketches and join them explicitly.
+[#022] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -n -i "last\b\|final region\|last binding\|unused\|disjoint\|disconnected" reference/partdown-2/profiles.md reference/partdown-2/
+[#022]   <- reference/partdown-2/profiles.md:3:Declare `sketch name on plane { profile = expression }`. Use pairs of local lengths. Refer only to earlier profiles. For line and arc regions, referenced profiles serve as construction 
+[#023] chat: The cutter and plug now have four solids each, but the inner pockets' old mouth fillet is still there after the fill. I'll look at each stage separately.
+[#024] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 -I - <<'E' s=open('model.part').read() i=s.index(' recut ='); j=s.index(' mouth =') open('stage_fill.part','w').write(s[:i]+'}
+[#024]   <- {"audit":{"error_count":0,"faces":488,"min_wall_mm":0.0019472320509652846,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":8,"solids":1,"voids":0},"warning_count":4,"warnings":[{"code":"edge_gap","locatio
+[#025] . Read: stage_fill.png
+[#026] . Read: stage_cut.png
+[#027] partup #10: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect _scratch/stage_fill.step --json --compact --near 150,20,-30 --radius 40 --limit 0 > _scratch/sf_near.json 2>&1 & $P diff in
+[#027]   <- planes {'face_count': 4, 'normal': [1.0, 0.0, 0.0], 'offset_mm': 136.260682828797, 'total_area_mm2': 4575.0462491575245} planes {'face_count': 1, 'normal': [0.0, 0.0, -1.0], 'offset_mm': 44.1756471169, 'total_area_mm2': 
+[#028] partup #11: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/origin: place(origin:\[bx,by,0\], z:\[0,0,1\])/origin: [-bx,-by,0]/' model.part control.part sed -i '' 's|^ let bx = 15.7
+[#028]   <- == control {'ok': False, 'faces': None, 'solids': None, 'volume_mm3': None, 'bbox_min_mm': None, 'bbox_max_mm': None, 'audit': None} [{"code": "E_SYNTAX", "column": 39, "file": "control.part", "hint": "run `partup docs` 
+[#029] partup #12: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/origin: \[-bx,-by,0\]/origin: place(origin:[-bx,-by,0], z:[0,0,1])/' model.part control.part build(){ $P build $1.part --
+[#029]   <- == control {'ok': True, 'faces': 435, 'solids': 1, 'volume_mm3': 2544540.0452320157, 'bbox_min_mm': [-215.2706263279, -127.41131049572, -44.17564711690031], 'bbox_max_mm': [215.7393171712, 136.26691816312723, 45.82435288
+[#030] partup #13: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P audit _scratch/candidate.step --json --compact > _scratch/cand_audit.json 2>&1 & $P inspect _scratch/candidate.step --json --compac
+[#030]   <- audit errors 0 True {'genus': 8, 'solids': 1, 'voids': 0} ['edge_gap', 'corner_gap', 'thin_wall'] -- planes 48 48 - (-0.17, -0.98, 0.0, -102.49, 1, 2554.0) - (-0.17, 0.0, -0.98, -38.2, 4, 5307.0) - (-0.17, 0.98, 0.0, -12
+[#031] chat: Every changed analytic face belongs to one of the four +X pockets, and all moved in mirror-image pairs. Next I'll look at the visuals and check the volume independently.
+[#032] . Read: diff_z.png
+[#033] . Read: diff_sheet.png
+[#034] . Read: candidate_bottom.png
+[#035] . Read: after_sheet.png
+[#036] . Read: after_sec.png
+[#037] . Bash: python3 -I - <<'E' import math s2,c2,s1,c1=[f(math.radians(t)) for t in(20,10) for f in(math.sin,math.cos)] def vol(d,h=0.1): r=117.53829163
+[#038] partup #14: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; W=$PWD mv control.part _scratch/control.part; cp model.part model.good.part ( $P build model.part --json --compact --force -o "$W/out
+[#038]   <- pocket volumes (117.53829163298, 416685.57495624677) (123.53829163298, 291552.63250888337) predicted added 125132.9424473634 measured 125129.0 final True 435 1 2669669.038245842 vs candidate: unchanged True 0.0 vs input:
+[#039] . Read: after_zoom.png
+[#040] . Read: after_sec2.png
+[#041] chat: The 6 mm edit is done and exported to `output.step`. The Y-running walls of all four pockets on the +X side of the bore, which open on the underside, now sit 6 mm further into the pockets. **What moved** | Pockets | Wall | Before | After | 
+[RESULT] success duration=546s turns=35 in=38 out=30825 partup_cmds=14 mcp_calls=0

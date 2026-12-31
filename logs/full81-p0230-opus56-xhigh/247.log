@@ -1,0 +1,38 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -60; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 3000; echo; $P survey input.step --json --compa
+[#002] . Read: iso.png
+[#003] . Read: front.png
+[#004] . Read: top.png
+[#005] . Read: right.png
+[#006] . Bash: cat reference/CHEATSHEET.md | head -c 30000
+[#007] . Bash: cat reference/partdown-2/imports.md | head -c 20000
+[#007]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#007]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#008] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Baseline" { stock = import("input.step") } E cp model.part model.good.part time ( $P inspect i
+[#008]   <- ( $P inspect input.step --json --compact --limit 0 > _scratch/all.json & $P ) 122.82s user 1.15s system 327% cpu 37.838 total {"audit":{"error_count":0,"faces":1026,"min_wall_mm":2.499999999999963,"passed":false,"solid_v
+[#009] chat: Baseline banked. Checking the section and the bottom view next.
+[#010] . Read: before_sec.png
+[#011] . Read: before_bottom.png
+[#012] . Bash: cat > _scratch/near.py <<'E' import json,math cx,cy=98.03834896772,-28.21847122665 d=json.load(open('_scratch/edges.json')) es=d['edges']; p
+[#013] . Bash: grep -n -i "revolve" -r reference/partdown-2/*.md | head -40; grep -n -A12 "cut(revolve" reference/partdown-2/*.md | head -60
+[#014] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P docs revolve cut fillet edges offset --json | head -c 9000
+[#014]   <- {"command":"docs","ok":true,"topics":[{"example":"partdown 2\npart \"Hub\" {\n sketch prof on xz {\n p = move(rect(10, 20), by: [15, 10])\n }\n hub = revolve(prof, axis: y)\n}","notes":"Profile must lie on one side of th
+[#015] chat: Building three candidates in parallel: a direct face offset, an exact revolved cut, and a cylinder cut with fillets re-applied. The analytic target is ΔV = −π·383094.1 ≈ −1,203,526 mm³.
+[#016] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp input.step _scratch/input.step cat > _scratch/A.part <<'E' partdown 2 part "A" { let cx = 98.03834896772 let cy = -28.21847122665 s
+[#016]   <- ( for v in A B C; do; ( $P build _scratch/$v.part --json --compact --force -o) 49.80s user 0.41s system 163% cpu 30.748 total == A {"command":"build","errors":[{"code":"E_MODEL","column":3,"file":"_scratch/A.part","line"
+[#017] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -n -i "comment" -r reference | head -5 sed -E -i '' 's/[[:space:]]*#.*$//' _scratch/B.part time ( ( $P build _scratch/B.part --js
+[#017]   <- reference/partdown-2/expressions.md:3:Read declarations in source order. A name must start with an ASCII letter or underscore. Subsequent characters may also be digits. A period selects a member. Use `//` for line commen
+[#018] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup grep -n -i -E "seam|unify|coalesc|same-domain|merge" -r reference | head cat > model.part <<'E' partdown 2 part "Central bore to 310 m
+[#018]   <- reference/partdown-2/finishes.md:13:Face roles include `start`, `end`, `top`, `bottom`, `left`, `right`, `front`, `back`, `sides`, `walls` and `floor`. For a blind groove open at the ends, `edges(groove.floor,stock.sides
+[#019] . Read: after_sheet.png
+[#020] . Read: diff_sheet.png
+[#021] . Read: after_sec.png
+[#022] . Read: after_bottom.png
+[#023] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup time ( ( $P diff _scratch/control.step _scratch/candidate.step --json --render _scratch/diff_bottom.png --view bottom --force >/dev/nu
+[#023]   <- {"bbox_max_mm":[502.614153712745,398.436258453684,110.00000009591227],"bbox_min_mm":[-502.614153712714,-417.0669406891,-110.0],"centroid_mm":[13.12833012341289,28.163054724095062,47.878914763894066],"clips":["y=-28.218"]
+[#024] . Read: diff_bottom.png
+[#025] . Read: after_cut.png
+[#026] partup #8: O="/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.t9GOA2/output.step" cp model.part model.good.part && cp _scratch/candidate.step "$O" && ls -l "$O" && cmp _scrat
+[#026]   <- -rw-r--r--@ 1 paul staff 9192272 31 Dec 02:52 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.t9GOA2/output.step identical {"bbox_max_mm":[502.614153712745,398.436258453684,110.00000009591227],"bbox_min_
+[#027] chat: The central bore is now Ø310 mm, up from Ø298. The verified result is in `output.step`, with the source in `model.part`. **What I treated as the central bore:** the stepped bore centred at (98.04, −28.22). Its main cylinder measured Ø298 an
+[RESULT] success duration=432s turns=25 in=20 out=12374 partup_cmds=8 mcp_calls=0

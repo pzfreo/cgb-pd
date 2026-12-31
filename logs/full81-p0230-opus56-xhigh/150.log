@@ -1,0 +1,92 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Bash: ls -la; ls reference; sips -g pixelWidth -g pixelHeight input.png; wc reference/CHEATSHEET.md
+[#002] . Read: input.png
+[#003] . Bash: cat reference/CHEATSHEET.md
+[#003]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#004] chat: I'll zoom in on each view before writing the dimension table.
+[#005] . Bash: cat description.yaml; T=$(mktemp -d /tmp/crops.XXXX); echo $T c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 input.png --out $T/$5.p
+[#006] . Read: left.png
+[#007] . Read: right.png
+[#008] . Read: front.png
+[#009] . Read: detail.png
+[#010] . Read: iso.png
+[#011] . Read: table.png
+[#012] . Read: leftlow.png
+[#013] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; T=/tmp/crops.LKuL c(){ sips --cropOffset $1 $2 --cropToHe
+[#014] . Read: f_recL.png
+[#015] . Read: f_recR.png
+[#016] . Read: f_L.png
+[#017] . Read: t_recL.png
+[#018] . Read: t_BR.png
+[#019] . Read: t_TR.png
+[#020] . Read: t_TL.png
+[#021] . Read: t_kink.png
+[#022] . Read: t_L.png
+[#023] . Read: t_slot.png
+[#024] . Read: t_ring.png
+[#025] . Read: i_R.png
+[#026] . Read: i_mid.png
+[#027] . Read: i_L.png
+[#028] . Read: i_slot.png
+[#029] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; T=/tmp/crops.LKuL c(){ sips --cropOffset $1 $2 --cropToHe
+[#030] . Read: z_r50.png
+[#031] . Read: z_kink.png
+[#032] . Read: z_ch.png
+[#033] . Read: z_wall.png
+[#034] . Read: z_tab.png
+[#035] . Read: z_wall2.png
+[#036] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; wc -w reference/partdown-2/*.md; cat reference/partdown-2
+[#036]   <- 944 reference/partdown-2/assemblies.md 1612 reference/partdown-2/drilling.md 345 reference/partdown-2/export.md 868 reference/partdown-2/expressions.md 1669 reference/partdown-2/features.md 945 reference/partdown-2/finis
+[#037] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat reference/partdown-2/profiles.md reference/partdown-2
+[#038] partup #1: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; T=/tmp/crops.LKuL sips --cropOffset 560 2560 --cropToHeightWidth 120 130 input.png --out $T/i_led
+[#038]   <- {"bbox_max_mm":[15.0,201.5,40.0],"bbox_min_mm":[-650.0,0.0,0.0],"command":"check","dimensions_mm":[665.0,201.5,40.0],"error_count":0,"errors":[],"faces":81,"file":"model.part","name":"Arm Base Plate","ok":true,"output":n
+[#039] . Read: i_led.png
+[#040] chat: The sharp-edged body compiles cleanly at 665 × 201.5 × 40 mm as one solid. Next I'm adding the hole table, banking a STEP file, and then working on the 1.5 mm edge fillets.
+[#041] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > holes.txt <<'EOF' // ---- hole table (x = -X;
+[#041]   <- {"bbox_max_mm":[15.0,201.5,40.0],"bbox_min_mm":[-650.0,0.0,0.0],"command":"build","dimensions_mm":[665.0,201.5,40.0],"error_count":0,"errors":[],"faces":220,"file":"model.part","name":"Arm Base Plate","ok":true,"output":
+[#042] chat: The sharp model with all holes is banked, with genus 10 (the bore plus nine through M10 holes). Now the open-pocket fillets, where convex and concave edges meet.
+[#043] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup t(){ sed '$d' sharp.part > t_$1.part; echo "$2" >> 
+[#043]   <- == vert True 92 1 2923713.103436343 == v1 True 83 1 2923787.5901162475 == v2 True 83 1 2923791.163236827 == v3 True 83 1 2923791.1632368267 == v4 True 83 1 2923795.28520967 == v5 True 82 1 2923804.49001088 == v6 True 83 
+[#044] . Read: preview_sheet.png
+[#045] chat: Vertical corners and pocket floors each work on their own. Combining them in stages next.
+[#046] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > t.sh <<'EOF' t(){ sed '$d' sharp.part > t_$1.
+[#047] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > t2.sh <<'EOF' sed -i '' 's/corner:\[fr, 100, 70, fr
+[#048] chat: Concave floors first, then the full rim chain, works for each pocket except `led1` with the top edges, where the R50 arc meets the ledge. Combining them all now.
+[#049] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > t3.sh <<'EOF' . ./t.sh n=$'\n' C=" c1 = fillet(edge
+[#050] chat: Everything combines except the `led1` ledge corner on the R50 arc. I'll try different fillet orders and small shifts of the ramp apex, whose position the drawing doesn't dimension.
+[#051] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > t4.sh <<'EOF' . ./t.sh n=$'\n' cp sharp.part sharp.
+[#052] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > t5.sh <<'EOF' . ./t.sh n=$'\n' C=" c1 = fillet(edge
+[#053] chat: The R50 arc is confirmed as the cause: with the arc clear of the ledge it all builds. A few more orderings that keep the true arc:
+[#054] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > t6.sh <<'EOF' . ./t.sh n=$'\n' C=" c1 = fillet(edges(led1.floor,led1.walls), fr)" S=" s1 = 
+[#055] chat: Orders e1 and e4 both build with the true R50 arc. Next I'm folding that into the full chain and listing any edges still sharp.
+[#056] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > sharp.sh <<'EOF' /Users/paul/repos/cgb-pd/.partup/bin/partup inspect $1 --json --compact --
+[#057] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; cat > t8.sh <<'EOF' . ./t.sh n=$'\n' C=" c1 = fillet(edge
+[#058] chat: `h2` builds with every pocket filleted. I'll check what's still sharp, then add the bore, arm pocket and bottom edges.
+[#059] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P inspect --help 2>&1 | grep -iE "limit|max|all" |
+[#060] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > t9.sh <<'EOF' . ./t.sh n=$'\n' C=" // concave
+[#061] partup #9: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed '$d' t_i2.part > model.part; cat holes.txt >> m
+[#061]   <- {"audit":{"error_count":0,"faces":405,"min_wall_mm":2.4000000000000004,"passed":true,"solid_valid":true,"solids":1,"topology":{"genus":10,"solids":1,"voids":0},"warning_count":0,"warnings":[]},"bbox_max_mm":[15.0,201.5,4
+[#062] chat: Audit is clean, and all 46 tabulated drilled holes plus the 2 side holes are accounted for. Now the visual comparison, including line art, close-ups and sections.
+[#063] partup #10: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part for a in "top la_top 
+[#063]   <- {"bbox_max_mm":[15.0,201.5,40.0],"bbox_min_mm":[-650.0,-1.4210854715202004e-14,-2.220446049250313e-16],"centroid_mm":[-290.60596947301656,114.8956125958276,16.810862209523908],"command":"render","dime {"bbox_max_mm":[15.
+[#064] partup #11: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup r(){ o=$1; shift; $P render output.step --json --fo
+[#065] . Read: la_top.png
+[#066] . Read: la_iso.png
+[#067] . Read: la_front.png
+[#068] . Read: sec_iso.png
+[#069] . Read: sec_front.png
+[#070] . Read: z_slot.png
+[#071] . Read: bot.png
+[#072] partup #12: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; O=/tmp/crops.LKuL $P render output.step --json --f
+[#073] . Read: z_topL.png
+[#074] . Read: z_topR.png
+[#075] . Read: z_tab.png
+[#075]   <- Exit code 1 {"bbox_max_mm":[15.0,201.5,40.0],"bbox_min_mm":[-650.0,-1.4210854715202004e-14,-2.220446049250313e-16],"centroid_mm":[-290.6059694730166,114.8956125958276,16.810862209523908],"clips":["-y=84.9"],"command":"re
+[#076] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; python3 - <<'E' import json,math from collections import 
+[#076]   <- {'added_surface_count': 46, 'added_surfaces_returned': 10, 'command': 'diff', 'delta_faces': 0, 'delta_solids': 0, 'delta_volume_mm3': 4.656612873077393e-10, 'file_a': 'output.step', 'file_b': 'model.part', 'hint': 'Pass
+[#077] . Read: sec_back.png
+[#078] . Read: final_sheet.png
+[#079] chat: The diff is only notation: the same cones described from the opposite axis direction, with zero volume and face difference. Last, a check of the floor heights, and removal of my scratch files.
+[#080] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.D5yxjp; python3 - <<'E' import json d=json.load(open('/tmp/crops.
+[#081] chat: The part is modelled and exported to `output.step` (3 MB) in the working directory. The STEP audit is clean, and the file matches the current `model.part` with no volume difference. My renders matched the drawing views in shape and handedne
+[RESULT] success duration=522s turns=71 in=54 out=54157 partup_cmds=12 mcp_calls=0

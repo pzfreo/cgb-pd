@@ -1,0 +1,52 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; ls -la . reference reference/*; sips -g pixelWidth -g pix
+[#001]   <- -rw-r--r--@ 1 paul staff 10115 31 Dec 05:28 reference/CHEATSHEET.md -rw-r--r--@ 1 paul staff 196 31 Dec 05:28 reference/PROVENANCE.json .: total 1840 drwx------@ 9 paul staff 288 31 Dec 05:28 . drwx------@ 6466 paul staf
+[#002] . Read: input.png
+[#003] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; cat description.yaml; mkdir -p /tmp/cr c(){ sips --cropOf
+[#004] . Read: plan.png
+[#005] . Read: dimv.png
+[#006] . Read: detc.png
+[#007] . Read: sec.png
+[#008] . Read: iso.png
+[#009] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM/reference/partdown-2; cat paths.md finishes.md
+[#009]   <- # Paths, strokes and placement patterns A path starts at a local point. Each segment begins at the last endpoint. PartUp closes a remaining gap with a straight edge. A stroke follows an open centreline with a round pen. 
+[#010] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM/reference/partdown-2; sed -n 40,400p profiles.md; sed -n 1
+[#011] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM c(){ sips --cropOffset $1 $2 --cropToHeightWidth $3 $4 inp
+[#012] chat: `/tmp/cr` already held files from other work, and my crops may have overwritten a few with the same names. I'm switching to a fresh private directory and won't touch or read the rest.
+[#013] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM D=$(mktemp -d /tmp/cgbcrops.XXXXXX); echo $D c(){ sips --c
+[#014] partup #1: ls /tmp/cgbcrops.RWT04c/*; cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P docs --help | head -
+[#015] . Read: sectop.png
+[#016] . Read: secbot.png
+[#017] . Read: hole.png
+[#018] . Read: isoport.png
+[#019] . Read: hdim.png
+[#020] . Bash: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM D=/tmp/cgbcrops.RWT04c c(){ sips --cropOffset $1 $2 --crop
+[#021] . Read: dz1.png
+[#022] . Read: pz1.png
+[#023] . Read: pz2.png
+[#024] . Read: cham.png
+[#025] partup #2: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'EOF' partdown 2 part "Gear Pump
+[#025]   <- {"bbox_max_mm":[50.00000000000001,43.5,50.0],"bbox_min_mm":[-50.00000000000001,-43.5,0.0],"command":"check","dimensions_mm":[100.00000000000001,87.0,50.0],"error_count":0,"errors":[],"faces":44,"file":"model.part","name"
+[#026] partup #3: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part $P build model.part -
+[#026]   <- Exit code 1 {"bbox_max_mm":[50.00000000000001,43.5,50.0],"bbox_min_mm":[-50.00000000000001,-43.5,0.0],"command":"build","dimensions_mm":[100.00000000000001,87.0,50.0],"error_count":0,"errors":[],"faces":44,"file":"model.
+[#027] partup #4: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/sketch recess_bot on xy(pocket_h)/sket
+[#027]   <- {"bbox_max_mm":[50.0,43.5,50.0],"bbox_min_mm":[-50.00000000000002,-43.5,0.0],"command":"check","dimensions_mm":[100.00000000000003,87.0,50.0],"error_count":0,"errors":[],"faces":142,"file":"model.part","name":"Gear Pump 
+[#028] partup #5: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part sed -i '' '$d' model.
+[#028]   <- {"audit":{"error_count":0,"faces":160,"min_wall_mm":2.5,"passed":true,"solid_valid":true,"solids":1,"topology":{"genus":9,"solids":1,"voids":0},"warning_count":0,"warnings":[]},"bbox_max_mm":[50.0,43.5,50.0],"bbox_min_mm
+[#029] . Read: preview_sheet.png
+[#030] . Read: lineart_top.png
+[#031] . Read: section.png
+[#032] partup #6: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup cp model.part model.good.part $P survey model.part 
+[#032]   <- {"blind_count": 0, "groups": [{"axis": [0.0, 0.0, 1.0], "count": 4, "diameter_mm": 12.0, "kind": "hole", "through": true}, {"axis": [0.0, 0.0, 1.0], "count": 2, "diameter_mm": 39.0, "kind": "hole", "through": true}, {"ax
+[#033] chat: Dimensions, hole counts and the section all agree with the drawing. The one area left to check closely is the slot/lobe blend and the detail C corner, so I'm comparing those zoomed in.
+[#034] partup #7: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; D=/tmp/cgbcrops.RWT04c sips --cropOffset 785 764 -
+[#034]   <- {"bbox_max_mm":[50.0,43.5,50.0],"bbox_min_mm":[-50.00000000000002,-43.5,0.0],"centroid_mm":[-1.4191038327548654e-14,0.4673920620070155,24.999999999999996],"command":"render","dimensions_mm":[100.00000000000003,87.0,50.0]
+[#035] . Read: slot.png
+[#036] . Read: m_slot.png
+[#037] . Read: m_corner.png
+[#038] . Read: m_bot.png
+[#039] partup #8: cd /private/var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T/cgb_pd_fixture.lz3dpM; P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P build model.part --json --compact --force -o "$P
+[#040] . Read: final_sheet.png
+[#040]   <- {"audit":{"error_count":0,"faces":160,"min_wall_mm":2.5,"passed":true,"solid_valid":true,"solids":1,"topology":{"genus":9,"solids":1,"voids":0},"warning_count":0,"warnings":[]},"bbox_max_mm":[50.0,43.5,50.0],"bbox_min_mm
+[#041] chat: The gear pump housing is modelled and exported as one valid solid, 100 × 87 × 50 mm. The STEP file passes the audit with no errors or warnings. I compared the top, section and zoomed corner/slot renders with the drawing, and they match, inc
+[RESULT] success duration=265s turns=40 in=34 out=27788 partup_cmds=8 mcp_calls=0

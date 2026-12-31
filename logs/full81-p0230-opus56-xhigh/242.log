@@ -1,0 +1,30 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; ls -la . renders reference; cat model.part; $P audit input.step --json --compact | head -c 3000; echo; $P survey i
+[#002] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --planes --cylinders --cones --tori | head -c 24000; echo; cat reference/CHEATSHEET.md | head 
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: right.png
+[#006] . Read: top.png
+[#006]   <- .: total 15160 drwxr-xr-x@ 2 paul staff 64 31 Dec 02:59 _scratch drwx------@ 13 paul staff 416 31 Dec 02:59 . drwx------@ 6454 paul staff 206528 31 Dec 02:59 .. -rw-r--r--@ 1 paul staff 4521 31 Dec 02:59 attempt.1.main.s
+[#007] chat: The bosses are the two Ø25 barrels along Y at the feet of the bracket. Next I'll measure their exact ends, bores and neighbouring faces, and bank the baseline at the same time.
+[#008] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup printf 'partdown 2\npart "Baseline" {\n stock = import("input.step")\n}\n' > model.part; cp model.part model.good.part ( time $P build
+[#009] . Bash: cat reference/CHEATSHEET.md; grep -n -i -A12 "offset(\|move(" reference/partdown-2/imports.md | head -120
+[#009]   <- {"audit":{"error_count":1,"faces":878,"min_wall_mm":0.00039946319780502845,"passed":false,"solid_valid":false,"solids":1,"topology":{"genus":11,"solids":1,"voids":0},"warning_count":5,"warnings":[{"code":"fine_tessellati
+[#009]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#010] partup #4: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > model.part <<'E' partdown 2 part "Bracket - 120 mm mounting bosses" { // Two Ø25 mounting bosses run along Y, at x = xa and x = 
+[#010]   <- BUILD {"command":"build","errors":[{"code":"E_SYNTAX","column":9,"file":"model.part","hint":"run `partup docs` for canonical Partdown 2/3 syntax topics (e.g. `partup docs sketch`, `partup docs extrude`, `partup docs edge
+[#011] partup #5: P=/Users/paul/repos/cgb-pd/.partup/bin/partup sed -i '' 's/^ offset(stock/ longer = offset(stock/' model.part cat > _scratch/alt.part <<'E' partdown 2 part "Alt" { let xa = -88.172
+[#011]   <- BUILD {"audit":{"error_count":1,"faces":878,"min_wall_mm":0.0003993004934449047,"passed":false,"solid_valid":false,"solids":1,"topology":{"genus":11,"solids":1,"voids":0},"warning_count":5,"warnings":[{"code":"fine_tesse
+[#012] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup ls -la output.step _scratch/candidate.step _scratch/after_sheet.png 2>&1 $P build model.part --json --compact --force -o _scratch/cand
+[#012]   <- ls: _scratch/after_sheet.png: No such file or directory ls: _scratch/candidate.step: No such file or directory ls: output.step: No such file or directory build exit 0 {"bbox_max_mm":[103.56152475712,60.234214491959,32.69
+[#013] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P diff input.step _scratch/candidate.step --json --compact --limit 0 > _scratch/diff_full.json 2>&1 & $P inspect input.step --json --
+[#014] . Read: diff_sheet.png
+[#015] . Read: after_sheet.png
+[#016] . Read: after_sec.png
+[#017] . Read: after_bottom.png
+[#018] . Read: before_bottom.png
+[#018]   <- added_surfaces 38 nurbs convex area=6.07 center=[56.63,-43.75,-31.31] nurbs convex area=6.07 center=[65.50,34.22,-31.31] nurbs convex area=6.07 center=[-92.61,-43.75,-31.31] nurbs convex area=6.07 center=[-83.74,34.22,-3
+[#019] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P build model.good.part --json --compact --force -o _scratch/baseline.step > _scratch/bb.json 2>&1 & $P build model.part --json --com
+[#019]   <- delta_volume_mm3 16493.24945588183 delta_bbox_min_mm [0.0, -10.0, 0.0] delta_bbox_max_mm [0.0, 0.0, 0.0] delta_faces 0 delta_solids 0 added_surface_count 20 removed_surface_count 20 changed_region_bbox_mm [[-100.67235178
+[#020] chat: Both Ø25 mounting bosses are now 120 mm long instead of 100 mm, extended 10 mm at each end. The edited part is in `output.step`, but it still has a geometry defect that was already in `input.step` (below). **Scope:** The request says "bosse
+[RESULT] success duration=424s turns=19 in=16 out=9090 partup_cmds=8 mcp_calls=0

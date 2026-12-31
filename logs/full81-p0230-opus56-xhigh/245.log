@@ -1,0 +1,35 @@
+[init] driver=claude-code 2.1.358 model=claude-opus-5-6 auth=none mcp_servers=0
+[#001] partup #1: mkdir -p _scratch; ls -R . | head -50; P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P audit input.step --json --compact | head -c 4000; echo; $P info input.step --json --compact
+[#002] . Bash: cat reference/CHEATSHEET.md | head -c 14000; echo ------; head -c 9000 reference/partdown-2/imports.md
+[#003] . Read: iso.png
+[#004] . Read: front.png
+[#005] . Read: top.png
+[#006] . Read: right.png
+[#006]   <- _scratch attempt.1.main.stream.jsonl description.yaml edit_description.txt input.mesh.npz input.step mcp_config.json prompt.txt reference renders stream.jsonl ./_scratch: ./reference: CHEATSHEET.md partdown-2 partdown-3 
+[#006]   <- # Partdown 2 & PartUp 0.2.24 Quick-Reference Cheat Sheet Start here to avoid reading all 12 reference chapters up front. Run `partup docs cheatsheet` or `partup docs <topic1> <topic2> --json` (25 canonical syntax cards) 
+[#007] partup #2: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P inspect input.step --json --compact --planes --cylinders --cones --tori --limit 0 > _scratch/insp.json; head -c 1500 _scratch/insp
+[#007]   <- {"command":"inspect","cones":[],"cones_returned":0,"cones_total":0,"counts":{"cones":0,"cylinders":174,"other":4,"planes":268,"spheres":4,"tori":0},"cylinders":[{"axial_span_mm":[-42.49534478152969,42.49534477377374],"ax
+[#008] partup #3: P=/Users/paul/repos/cgb-pd/.partup/bin/partup; $P render input.step --json --force -o _scratch/b_iso_bot.png --view iso-bottom; $P render input.step --json --force -o _scratch/b_ba
+[#008]   <- {"bbox_max_mm":[190.0,84.17811956089801,18.612973439045003],"bbox_min_mm":[-190.0,-84.17811956089683,-18.61297343904],"centroid_mm":[-2.9093795058066122e-6,7.680916453910027,-3.6481552818161633],"command":"render","dimen
+[#009] . Read: b_iso_bot.png
+[#010] . Read: b_back.png
+[#011] . Read: b_focus.png
+[#012] . Read: b_clip.png
+[#013] . Bash: python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) r=lambda v:[round(x,3) for x in v] print(d['planes'][5]) for p in sorted
+[#014] partup #4: python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) r=lambda v:[round(x,3) for x in v] print({k:d['planes'][5].get(k) for k in d['planes'][5]}) print('vertical plan
+[#014]   <- {'face_count': 1, 'normal': [0.0, 0.0, -1.0], 'offset_mm': 17.38702656095, 'total_area_mm2': 12391.212726513204} vertical planes [0.0, 0.259, -0.966] -2.898 569.3 2 [0.0, -0.707, -0.707] -35.798 837.4 1 [-0.707, 0.0, -0.
+[#015] partup #5: python3 - <<'E' import json d=json.load(open('_scratch/edges.json')) r=lambda v:[round(x,2) for x in v] print("edges above z=-3.387 with y<-15, x<0") for e in sorted(d['edges'],key
+[#016] partup #6: P=/Users/paul/repos/cgb-pd/.partup/bin/partup python3 - <<'E' import json d=json.load(open('_scratch/insp.json')) for p in d['planes']: if abs(p['normal'][2])<1e-6 and (abs(p['norm
+[#016]   <- [0, -1, 0] -82.17811956089803 1617.6 [1, 0, 0] 157.28165133992036 16.5 [1, 0, 0] 190.00000000000006 243.6 [-1, 0, 0] 190.00000000000003 243.6 [-1, 0, 0] 157.28165133989998 16.5 [0, 1, 0] -14.821880439100015 3080.0 [0, -1
+[#017] partup #7: P=/Users/paul/repos/cgb-pd/.partup/bin/partup cat > raised_plate.part <<'E' partdown 2 // Helper for model.part: isolates the raised main plate from input.step, i.e. // everything 
+[#017]   <- {"bbox_max_mm":[172.00000000000023,84.17811956089801,18.612973439045003],"bbox_min_mm":[-172.0,-32.8218804391,-9.387026560955],"command":"check","dimensions_mm":[344.0000000000002,116.99999999999801,28.000000000000004],"
+[#018] . Read: after_sheet.png
+[#019] . Read: diff_sheet.png
+[#020] partup #8: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P audit _scratch/candidate.step --json --compact; $P inspect _scratch/candidate.step --json --compact --planes --cylinders --cones --
+[#020]   <- {"command":"audit","error_count":0,"errors":[],"faces":336,"file":"_scratch/candidate.step","min_wall_mm":1.902417170381175,"name":"candidate","ok":true,"passed":false,"solid_valid":true,"solids":1,"topology":{"genus":25
+[#021] chat: The candidate checks out: only the plate's surfaces shift by +5 mm, and only the three walls gain area. I'll do a close-up check of the lengthened walls, then promote it.
+[#022] partup #9: P=/Users/paul/repos/cgb-pd/.partup/bin/partup $P render _scratch/candidate.step --json --force -o _scratch/after_focus.png --view iso --focus -140,0,0 --radius 60 | head -c 100 OUT
+[#023] . Read: after_focus.png
+[#023]   <- {"bbox_max_mm":[190.0,84.17811956089801,23.612973439045003],"bbox_min_mm":[-190.0,-84.17811956089683-rw-r--r--@ 1 paul staff 2114468 31 Dec 03:32 /var/folders/nc/sgtnd9hs0yjfrp26bcq3rwnr0000gn/T//cgb_pd_fixture.8YGxxk/ou
+[#024] chat: The enclosure space is now 5 mm taller, and the edited solid is saved as `output.step`. The raised main plate moved up 5 mm in Z because the three walls joining it to the mounting plates (left, right and front) are each 5 mm longer. **How I
+[RESULT] success duration=133s turns=23 in=20 out=12550 partup_cmds=9 mcp_calls=0
