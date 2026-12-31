@@ -1,0 +1,2 @@
+[00:00] unanimous_unchanged decision=PICK_A chosen_source=full81-p0230-opus56-xhigh
+[00:00] Unanimous fast-path: Candidate A and Candidate B are geometrically identical (partup diff unchanged=true, zero new fatal audit defects). Selected PICK_A by deterministic quality tie-break (warnings/pose/faces/size: A=(0, 2, 158, 557298), B=(0, 2, 158, 778089)).
