@@ -178,6 +178,55 @@ class BlindReviewTests(unittest.TestCase):
         self.assertTrue(dis_v)
         self.assertTrue(any("vol(" in r for r in reasons_v))
 
+    def test_validity_manifest_blocks_fast_pick_and_triggers_disagreement_and_rescue(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sa = Path(tmp) / "a.step"
+            sb = Path(tmp) / "b.step"
+            sc = Path(tmp) / "c.step"
+            for p in (sa, sb, sc):
+                p.write_bytes(b"STEP")
+
+            bundle = {
+                "task_type": "editing",
+                "diff_a_vs_b": {"ok": True, "unchanged": True},
+                "candidates": {
+                    "cand_a": {
+                        "present": True, "solids": 1, "faces": 100, "cgb_valid": False,
+                        "audit": {"solid_valid": True, "error_count": 0, "fatal_codes": [], "new_fatal_codes": []},
+                        "diff_from_input": {"ok": True, "unchanged": False},
+                    },
+                    "cand_b": {
+                        "present": True, "solids": 1, "faces": 100, "cgb_valid": False,
+                        "audit": {"solid_valid": True, "error_count": 0, "fatal_codes": [], "new_fatal_codes": []},
+                        "diff_from_input": {"same_as_cand_a": True},
+                    },
+                },
+            }
+            # Must NOT unanimous fast-pick when cgb_valid is False
+            self.assertIsNone(br.check_unanimous_fast_pick(bundle, sa, sb))
+            # Tiebreak candidate passing cgb_valid rescues when A & B both fail
+            rescue = br.check_tiebreak_consensus(bundle, sc, sa, sb, Path("/bin/false"), Path(tmp), cgb_valid_c=True)
+            self.assertIsNotNone(rescue)
+            self.assertEqual(rescue[0], "PICK_C")
+            # Invalid tiebreak candidate is ignored
+            self.assertIsNone(
+                br.check_tiebreak_consensus(bundle, sc, sa, sb, Path("/bin/false"), Path(tmp), cgb_valid_c=False)
+            )
+
+            # _load_validity_manifest parses package_submission.py manifest.json schema
+            mrun = Path(tmp) / "run_x"
+            mrun.mkdir()
+            (mrun / "manifest.json").write_text(json.dumps({
+                "fixtures": {
+                    "240": {"proxy_status": "FAIL", "proxy_reasons": ["BREP not watertight"], "proxy_gate_engine": "cadgenbench"},
+                    "101": {"proxy_status": "PASS", "proxy_reasons": [], "proxy_gate_engine": "cadgenbench"},
+                }
+            }))
+            parsed = br._load_validity_manifest(mrun)
+            self.assertFalse(parsed["240"]["valid"])
+            self.assertTrue(parsed["101"]["valid"])
+            self.assertEqual(parsed["240"]["reasons"], ["BREP not watertight"])
+
     def test_session_precompute_live_if_available(self) -> None:
         partup = REPO_ROOT / ".partup/bin/partup"
         sa = REPO_ROOT / "results/full81-p0224-opus56-xhigh/101/output.step"
