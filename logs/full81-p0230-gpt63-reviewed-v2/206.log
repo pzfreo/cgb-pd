@@ -1,0 +1,2 @@
+[00:00] unanimous_unchanged decision=PICK_B chosen_source=full81-p0230-gpt63-xhigh
+[00:00] Unanimous fast-path: Candidate A and Candidate B are geometrically identical (partup diff unchanged=true, zero new fatal audit defects). Selected PICK_B by deterministic quality tie-break (warnings/pose/faces/size: A=(2, 0, 547, 8161849), B=(2, 0, 547, 8161817)).
