@@ -28,6 +28,9 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "harness"))
+
+from readings import load as load_readings  # noqa: E402
 
 FATAL_AUDIT_CODES = frozenset({
     "solid_invalid",
@@ -815,6 +818,34 @@ def _precompute_bundle_cli(
     return bundle
 
 
+def assign_slots(fid: str, run_a: Path, run_b: Path, third: Path | None, alternate: bool) -> dict[str, Path]:
+    """Which run goes in each anonymous slot.
+
+    A and B swap by fixture parity. An alternate reading rotates through all three slots, as a
+    fixed slot C would show the reviewer which candidate it is.
+    """
+    if third is not None and alternate:
+        runs = [run_a, run_b, third]
+        turn = int(fid) % 3
+        return dict(zip("ABC", runs[turn:] + runs[:turn]))
+    a, b = (run_b, run_a) if int(fid) % 2 == 1 else (run_a, run_b)
+    return {"A": a, "B": b, **({"C": third} if third is not None else {})}
+
+
+def readings_spec(readings: list[dict[str, str]]) -> str:
+    """The readings in play, for the reviewer: alphabetical, so the order says nothing."""
+    listed = sorted(r["summary"] for r in readings)
+    return (
+        "\n\nThis request can be read in more than one way, and the candidates were built to "
+        "different readings on purpose. The readings, in no particular order:\n"
+        + "\n".join(f"- {s}" for s in listed)
+        + "\n\nSettle the reading first, from the request's words, the renders and what changing that one "
+        "dimension would do in the original model. Then pick the candidate that builds it best. "
+        "Candidates agreeing with each other is not evidence for their reading. Neither reading has to be "
+        "right. Name the reading you chose in `reason`."
+    )
+
+
 def review_one(
     fid: str,
     run_a: Path,
@@ -825,6 +856,7 @@ def review_one(
     resume: bool = False,
     unanimous_fast_path: bool = True,
     tiebreak_run: Path | None = None,
+    alternate_run: Path | None = None,
 ) -> dict:
     work_root = REPO_ROOT / "work" / out_run
     res_dir = REPO_ROOT / "results" / out_run / fid
@@ -865,21 +897,16 @@ def review_one(
             stderr=subprocess.PIPE,
         )
 
-    # Alternate A/B slot parity by fixture id to avoid positional bias
-    swapped = (int(fid) % 2 == 1)
-    src_slot_a = run_b / fid if swapped else run_a / fid
-    src_slot_b = run_a / fid if swapped else run_b / fid
-    slot_map = {
-        "A": run_b.name if swapped else run_a.name,
-        "B": run_a.name if swapped else run_b.name,
-    }
+    # The third candidate: a tie-break, or another reading of the same edit.
+    third_run = alternate_run or tiebreak_run
     has_cand_c = (
-        tiebreak_run is not None
-        and (tiebreak_run / fid / "output.step").is_file()
-        and (tiebreak_run / fid / "output.step").stat().st_size > 0
+        third_run is not None
+        and (third_run / fid / "output.step").is_file()
+        and (third_run / fid / "output.step").stat().st_size > 0
     )
-    if has_cand_c and tiebreak_run is not None:
-        slot_map["C"] = tiebreak_run.name
+    has_alternate = has_cand_c and alternate_run is not None
+    slots = assign_slots(fid, run_a, run_b, third_run if has_cand_c else None, has_alternate)
+    slot_map = {letter: run.name for letter, run in slots.items()}
 
     tmp_work = Path(tempfile.mkdtemp(prefix=f"cgb_pd_review_{fid}_"))
     try:
@@ -894,9 +921,7 @@ def review_one(
                 shutil.copy2(p, dst_p)
 
         # Stage anonymous candidates (including optional 3rd tie-break candidate C and any sibling helper .part files)
-        stage_pairs: list[tuple[str, Path]] = [("cand_a", src_slot_a), ("cand_b", src_slot_b)]
-        if has_cand_c and tiebreak_run is not None:
-            stage_pairs.append(("cand_c", tiebreak_run / fid))
+        stage_pairs = [(f"cand_{letter.lower()}", run / fid) for letter, run in slots.items()]
         for label, src_dir in stage_pairs:
             cdir = tmp_work / label
             cdir.mkdir()
@@ -916,10 +941,10 @@ def review_one(
             bundle = _precompute_bundle_cli(fid, tmp_work, is_edit, partup_bin)
 
         # Attach post-hoc CADGenBench validity manifest info (if present on run_a / run_b) anonymously
-        val_slot_a = _load_validity_manifest(run_b if swapped else run_a).get(fid)
-        val_slot_b = _load_validity_manifest(run_a if swapped else run_b).get(fid)
         val_tiebreak = _load_validity_manifest(tiebreak_run).get(fid) if tiebreak_run is not None else None
-        for label, v_entry in (("cand_a", val_slot_a), ("cand_b", val_slot_b), ("cand_c", val_tiebreak)):
+        for letter, run in slots.items():
+            label = f"cand_{letter.lower()}"
+            v_entry = _load_validity_manifest(run).get(fid)
             if v_entry is not None and label in (bundle.get("candidates") or {}):
                 bundle["candidates"][label]["cgb_valid"] = v_entry["valid"]
                 if v_entry["reasons"]:
@@ -931,7 +956,7 @@ def review_one(
         # Unanimous fast-path: skip LLM when both candidates are geometrically identical and clean
         fast = (
             check_unanimous_fast_pick(bundle, tmp_work / "cand_a/output.step", tmp_work / "cand_b/output.step")
-            if unanimous_fast_path
+            if unanimous_fast_path and not has_alternate
             else None
         )
         fast_tag = "unanimous_unchanged"
@@ -1012,6 +1037,9 @@ def review_one(
         if is_edit:
             edit_txt = (tmp_work / "edit_description.txt").read_text().strip()
             task_spec = f"Requested edit to `input.step`:\n> {edit_txt}"
+            if has_alternate:
+                readings, _ = load_readings(run_a, fid)
+                task_spec += readings_spec(readings)
             in_summary = "input.step, renders/ (iso, front, top, right), edit_description.txt"
         else:
             imgs = sorted(p.name for p in tmp_work.glob("input*.png"))
@@ -1245,7 +1273,17 @@ def main() -> int:
     ap.add_argument("--no-lpt", action="store_true", help="Preserve fixture list order instead of Longest-Processing-Time-First scheduling")
     ap.add_argument("--list-disagreements", type=Path, default=None, help="Local-only scan (0 LLM tokens): write material A-vs-B disagreement fixture IDs to this file and exit")
     ap.add_argument("--tiebreak-run", type=Path, default=None, help="Optional sparse 3rd candidate results/<run> dir for 2-of-3 consensus tie-breaking on disagreement fixtures")
+    ap.add_argument("--alternate-run", type=Path, default=None, help="Optional sparse results/<run> dir made with CGB_ALTERNATE_OF=<run_a>: the second reading of each edit that has one")
     args = ap.parse_args()
+    if args.alternate_run and args.tiebreak_run:
+        ap.error("--alternate-run and --tiebreak-run both fill the third slot; use one")
+    if args.alternate_run:
+        try:
+            of = json.loads((args.alternate_run / "run_meta.json").read_text()).get("alternate_of")
+        except (OSError, ValueError):
+            of = None
+        if of != args.run_a.name:
+            ap.error(f"{args.alternate_run} holds second readings of {of!r}, not of run_a ({args.run_a.name!r})")
 
     fids = []
     for line in args.fixtures_file.read_text().splitlines():
@@ -1300,6 +1338,7 @@ def main() -> int:
                     args.resume,
                     unanimous_fast_path,
                     args.tiebreak_run,
+                    args.alternate_run,
                 )
                 for fid in run_order
             ]
@@ -1372,6 +1411,7 @@ def main() -> int:
             "unanimous_fast_path": unanimous_fast_path,
             "lpt_scheduling": not args.no_lpt,
             **({"tiebreak_run": args.tiebreak_run.name} if args.tiebreak_run else {}),
+            **({"alternate_run": args.alternate_run.name} if args.alternate_run else {}),
             "fast_path_count": sum(1 for r in summary if r.get("fast_path")),
             "decisions": {
                 r["fixture"]: {

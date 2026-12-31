@@ -1,0 +1,14 @@
+## Write down the readings first
+Once you have measured the target feature, and **before you edit anything**, write `readings.json` in the working directory (as soon as you can write files). It lists the ways a competent engineer could fairly read this request on this part:
+```json
+{
+  "readings": [
+    {"summary": "one sentence", "changes": "faces that move, with measured positions and by how much", "stays": "attached or nearby geometry that does not move"},
+    {"summary": "...", "changes": "...", "stays": "..."}
+  ],
+  "built": 1
+}
+```
+- Look for a second reading where wording and geometry leave room for one: how much of a connected feature the change covers, which end or side stays fixed, whether attached features follow at their own size or stay in place, or whether a stated value is measured from a different face.
+- List a second reading only if the request's words allow it **and** it gives a different solid. If there is only one, list one. Never invent a second to fill the space, and never list more than two.
+- Order them by how well they fit the request, build the first, and set `"built"` to its position in the list. Another engineer may build the second.

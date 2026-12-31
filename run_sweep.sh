@@ -13,6 +13,9 @@
 #   jobs          : concurrent fixtures (default: 4)
 #   partup_bin    : path to partup executable (default: .partup/bin/partup, else PATH)
 #
+# CGB_ALTERNATE_OF=<run> ./run_sweep.sh ... builds the second reading of each edit that <run>
+# found two for, and skips the rest. Review it with tools/blind_review.py --alternate-run.
+#
 # Watch one fixture live:
 #   tail -n0 -f work/<run>/<id>_run/stream.jsonl | python3 harness/stream_filter_agy.py work/<run>/<id>_run
 set -uo pipefail
@@ -72,6 +75,19 @@ if [[ "${1:-}" == "--one" ]]; then
     mv "$TMP_CACHE" "$CACHE_DIR" 2>/dev/null || rm -rf "$TMP_CACHE"
   fi
 
+  # Building another run's second reading: hand it over outside $IN, which feeds the input cache.
+  unset CGB_ALTERNATE_READING
+  if [[ -n "${CGB_ALTERNATE_OF:-}" ]]; then
+    export CGB_ALTERNATE_READING="$WORKROOT/${fid}.reading.txt"
+    if ! python3 "$HERE/harness/readings.py" alternate "$HERE/results/$CGB_ALTERNATE_OF" "$fid" > "$CGB_ALTERNATE_READING"; then
+      echo "[$fid] no second reading in $CGB_ALTERNATE_OF"
+      exit 0
+    fi
+  fi
+
+  # A rerun of the same name keeps its work dir; do not read the last attempt's answers.
+  rm -f "$WORK/readings.json" "$WORK/alternate_rejected.txt" \
+        "$RESULTS/$fid/readings.json" "$RESULTS/$fid/alternate_rejected.txt"
   "$HERE/harness/$DRIVER" "$IN" "$WORK" "$MODEL" "$PARTUP_BIN" \
         > "$WORKROOT/${fid}.driver.log" 2>&1 || echo "[$fid] $DRIVER returned nonzero"
 
@@ -88,7 +104,13 @@ if [[ "${1:-}" == "--one" ]]; then
     [[ "$bname" == "model.good.part" ]] && continue
     cp "$pfile" "$RESULTS/$fid/$bname"
   done
-  if [[ -f "$WORK/output.step" ]]; then
+  [[ -f "$WORK/readings.json" ]] && cp "$WORK/readings.json" "$RESULTS/$fid/readings.json"
+  if [[ -f "$WORK/alternate_rejected.txt" ]]; then
+    # output.step may still be the unedited baseline, so it is not a candidate.
+    cp "$WORK/alternate_rejected.txt" "$RESULTS/$fid/alternate_rejected.txt"
+    rm -f "$RESULTS/$fid/output.step"
+    echo "[$fid] second reading rejected (see results/$RUN/$fid/alternate_rejected.txt)"
+  elif [[ -f "$WORK/output.step" ]]; then
     cp "$WORK/output.step" "$RESULTS/$fid/output.step"
     echo "[$fid] DONE ($(wc -c < "$WORK/output.step" | tr -d ' ') bytes)"
   else
@@ -173,6 +195,16 @@ case "$MODEL_CLEAN" in
 esac
 
 FIXES="$(sed 's/#.*//' "$LIST" | awk 'NF{print $1}')"
+# CGB_ALTERNATE_OF=<run>: build the second reading of each edit that <run> found two for.
+export CGB_ALTERNATE_OF="${CGB_ALTERNATE_OF:-}"
+if [[ -n "$CGB_ALTERNATE_OF" ]]; then
+  CGB_ALTERNATE_OF="$(basename "$CGB_ALTERNATE_OF")"
+  [[ -d "$HERE/results/$CGB_ALTERNATE_OF" ]] || { echo "ERROR: no results/$CGB_ALTERNATE_OF" >&2; exit 1; }
+  [[ "$CGB_ALTERNATE_OF" != "$RUN" ]] || { echo "ERROR: CGB_ALTERNATE_OF is this run" >&2; exit 1; }
+  # shellcheck disable=SC2086
+  FIXES="$(python3 "$HERE/harness/readings.py" list "$HERE/results/$CGB_ALTERNATE_OF" $FIXES)"
+  [[ -n "$FIXES" ]] || { echo "no edit in results/$CGB_ALTERNATE_OF has a second reading; nothing to run"; exit 0; }
+fi
 n="$(printf '%s\n' "$FIXES" | awk 'NF{c++} END{print c+0}')"
 (( n > 0 )) || { echo "ERROR: no fixture ids in $LIST" >&2; exit 1; }
 
@@ -255,6 +287,7 @@ cat > "$HERE/results/$RUN/run_meta.json" <<JSON
   "git_commit": "$GIT_COMMIT",
   "git_branch": "$GIT_BRANCH",
   "git_dirty": $GIT_DIRTY,
+  "alternate_of": "$CGB_ALTERNATE_OF",
   "fixture_list": "$LIST",
   "fixtures": [$FIX_JSON]
 }
