@@ -54,7 +54,7 @@ class BlindReviewTests(unittest.TestCase):
         }, baseline_fatal_codes=baseline)
         self.assertEqual(bad_cand["new_fatal_codes"], ["open_mesh_edges"])
 
-    def test_unanimous_fast_pick_generation_tiebreak(self) -> None:
+    def test_unanimous_fast_pick_skips_generation_for_chirality_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             sa = Path(tmp) / "a.step"
             sb = Path(tmp) / "b.step"
@@ -76,11 +76,8 @@ class BlindReviewTests(unittest.TestCase):
                     },
                 },
             }
-            res = br.check_unanimous_fast_pick(bundle, sa, sb)
-            self.assertIsNotNone(res)
-            pick, reason = res
-            self.assertEqual(pick, "PICK_B")
-            self.assertIn("Unanimous fast-path", reason)
+            # Generation tasks must NOT bypass the LLM reviewer (shared chirality flips require visual check)
+            self.assertIsNone(br.check_unanimous_fast_pick(bundle, sa, sb))
 
     def test_unanimous_fast_pick_editing_guards(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -227,6 +224,34 @@ class BlindReviewTests(unittest.TestCase):
             self.assertTrue(parsed["101"]["valid"])
             self.assertEqual(parsed["240"]["reasons"], ["BREP not watertight"])
 
+            # compute_tiebreak_consensus identifies 2-of-3 geometric agreement without skipping LLM review
+            tb_bundle = {
+                "task_type": "editing",
+                "candidates": {
+                    "cand_a": {
+                        "present": True, "solids": 1, "volume_mm3": 49266107.0,
+                        "dimensions_mm": [1005.2, 815.5, 220.0], "topology": {"genus": 12},
+                        "audit": {"solid_valid": True, "error_count": 0, "new_fatal_codes": []},
+                    },
+                    "cand_b": {
+                        "present": True, "solids": 1, "volume_mm3": 49909913.6,
+                        "dimensions_mm": [1005.2, 815.5, 220.0], "topology": {"genus": 12},
+                        "audit": {"solid_valid": True, "error_count": 0, "new_fatal_codes": []},
+                    },
+                    "cand_c": {
+                        "present": True, "solids": 1, "volume_mm3": 49909913.6,
+                        "dimensions_mm": [1005.2, 815.5, 220.0], "topology": {"genus": 12},
+                        "audit": {"solid_valid": True, "error_count": 0, "new_fatal_codes": []},
+                    },
+                },
+            }
+            cons = br.compute_tiebreak_consensus(tb_bundle)
+            self.assertIsNotNone(cons)
+            self.assertEqual(cons["close_pairs"], ["B_and_C"])
+            self.assertEqual(cons["majority_pair"], "B_and_C")
+            # Does not blindly auto-pick via fast-path when A or B is clean
+            self.assertIsNone(br.check_tiebreak_consensus(tb_bundle, sc, sa, sb, Path("/bin/false"), Path(tmp), cgb_valid_c=True))
+
     def test_session_precompute_live_if_available(self) -> None:
         partup = REPO_ROOT / ".partup/bin/partup"
         sa = REPO_ROOT / "results/full81-p0224-opus56-xhigh/101/output.step"
@@ -245,9 +270,9 @@ class BlindReviewTests(unittest.TestCase):
             self.assertTrue(bundle["diff_a_vs_b"]["unchanged"])
             for png in ("cand_a_sheet.png", "cand_a_bottom.png", "cand_a_lineart.png", "cand_b_sheet.png", "diff_a_vs_b.png"):
                 self.assertTrue((tw / png).is_file() and (tw / png).stat().st_size > 0, f"missing {png}")
+            # Generation task does not unanimous-fast-pick (always visual-reviews chirality)
             res = br.check_unanimous_fast_pick(bundle, tw / "cand_a/output.step", tw / "cand_b/output.step")
-            self.assertIsNotNone(res)
-            self.assertIn(res[0], ("PICK_A", "PICK_B"))
+            self.assertIsNone(res)
 
 
 if __name__ == "__main__":

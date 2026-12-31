@@ -277,7 +277,14 @@ def check_unanimous_fast_pick(
     step_a: Path,
     step_b: Path,
 ) -> tuple[str, str] | None:
-    """Return ('PICK_A'|'PICK_B', reason) when both candidates are identical and clean."""
+    """Return ('PICK_A'|'PICK_B', reason) when both editing candidates are identical and clean.
+
+    Restricted strictly to editing tasks (where `input.step` anchors 3D coordinate frame and
+    handedness); generation tasks always run visual LLM review against `input.png` to catch
+    shared 3rd-angle chirality/mirror flips.
+    """
+    if bundle.get("task_type") != "editing":
+        return None
     cands = bundle.get("candidates") or {}
     ca = cands.get("cand_a") or {}
     cb = cands.get("cand_b") or {}
@@ -287,7 +294,7 @@ def check_unanimous_fast_pick(
     if ab.get("ok") is not True or ab.get("unchanged") is not True:
         return None
 
-    is_edit = (bundle.get("task_type") == "editing")
+    is_edit = True
     for c in (ca, cb):
         if c.get("cgb_valid") is False:
             return None
@@ -372,6 +379,73 @@ def classify_disagreement(
     return bool(reasons), reasons
 
 
+def compute_tiebreak_consensus(
+    bundle: dict,
+    *,
+    vol_pct_thresh: float = 0.25,
+    bbox_mm_thresh: float = 0.5,
+) -> dict[str, Any] | None:
+    """Summarize 2-of-3 geometric agreement among clean (A, B, C) candidates for the reviewer.
+
+    Never auto-skips the LLM reviewer (so the reviewer can still verify printed hole counts and
+    3rd-angle chirality against the spec), while giving a clear 2-of-3 signal on scope ties.
+    """
+    cands = bundle.get("candidates") or {}
+    cc = cands.get("cand_c") or {}
+    if not cc.get("present"):
+        return None
+    is_edit = (bundle.get("task_type") == "editing")
+    clean = {
+        k: cands[k]
+        for k in ("cand_a", "cand_b", "cand_c")
+        if k in cands and _is_candidate_clean(cands[k], is_edit)
+    }
+    pairs: list[tuple[str, str, str]] = [
+        ("cand_a", "cand_b", "A_and_B"),
+        ("cand_a", "cand_c", "A_and_C"),
+        ("cand_b", "cand_c", "B_and_C"),
+    ]
+    close_pairs: list[str] = []
+    pair_metrics: dict[str, dict[str, Any]] = {}
+    for k1, k2, tag in pairs:
+        if k1 not in clean or k2 not in clean:
+            continue
+        c1, c2 = clean[k1], clean[k2]
+        v1 = float(c1.get("volume_mm3") or 0.0)
+        v2 = float(c2.get("volume_mm3") or 0.0)
+        if max(v1, v2) <= 0:
+            continue
+        vpct = abs(v1 - v2) / max(v1, v2) * 100.0
+        g1 = (c1.get("topology") or {}).get("genus")
+        g2 = (c2.get("topology") or {}).get("genus")
+        d1 = c1.get("dimensions_mm")
+        d2 = c2.get("dimensions_mm")
+        max_dd = (
+            max(abs(x - y) for x, y in zip(sorted(d1), sorted(d2)))
+            if isinstance(d1, list) and isinstance(d2, list) and len(d1) == 3 and len(d2) == 3
+            else 999.0
+        )
+        pair_metrics[tag] = {
+            "vol_diff_pct": round(vpct, 4),
+            "max_dim_diff_mm": round(max_dd, 4),
+            "same_genus": (g1 == g2),
+        }
+        if vpct <= vol_pct_thresh and max_dd <= bbox_mm_thresh and g1 == g2:
+            close_pairs.append(tag)
+
+    majority: str | None = None
+    if len(close_pairs) == 1:
+        majority = close_pairs[0]
+    summary: dict[str, Any] = {
+        "clean_candidates": sorted(clean.keys()),
+        "close_pairs": close_pairs,
+        "majority_pair": majority,
+        "pair_metrics": pair_metrics,
+    }
+    bundle["tiebreak_consensus"] = summary
+    return summary
+
+
 def check_tiebreak_consensus(
     bundle: dict,
     step_c: Path,
@@ -381,7 +455,7 @@ def check_tiebreak_consensus(
     tmp_work: Path,
     cgb_valid_c: bool | None = None,
 ) -> tuple[str, str] | None:
-    """If an optional 3rd tie-break candidate matches exactly one of A or B cleanly, return 2-of-3 consensus pick."""
+    """Compute 3-way consensus metadata; fast-pick PICK_C ONLY when both A and B fail validity/audit and C is clean."""
     if not (step_c.exists() and step_c.stat().st_size > 0):
         return None
     if cgb_valid_c is False:
@@ -391,42 +465,20 @@ def check_tiebreak_consensus(
     cands = bundle.get("candidates") or {}
     ca = cands.get("cand_a") or {}
     cb = cands.get("cand_b") or {}
+    cc = cands.get("cand_c") or {}
     clean_a = _is_candidate_clean(ca, is_edit)
     clean_b = _is_candidate_clean(cb, is_edit)
+    clean_c = _is_candidate_clean(cc, is_edit) if cc.get("present") else (cgb_valid_c is True)
+    compute_tiebreak_consensus(bundle)
     if not (clean_a or clean_b):
-        if cgb_valid_c is True:
-            bundle["tiebreak"] = {"present": True, "cgb_valid": True, "only_valid_candidate": True}
+        if clean_c and cgb_valid_c is not False:
+            bundle["tiebreak"] = {"present": True, "cgb_valid": cgb_valid_c, "only_valid_candidate": True}
             return (
                 "PICK_C",
                 "Tie-break validity rescue: both Candidate A and Candidate B failed audit/validity checks "
-                "while the 3rd tie-break candidate passed the CADGenBench validity gate.",
+                "while Candidate C passed audit and the CADGenBench validity gate.",
             )
         return None
-
-    diff_ac = _compact_diff(_run_json([str(partup_bin), "diff", str(step_a), str(step_c), "--json", "--compact"], tmp_work))
-    diff_bc = _compact_diff(_run_json([str(partup_bin), "diff", str(step_b), str(step_c), "--json", "--compact"], tmp_work))
-    match_a = bool(diff_ac.get("ok") is True and diff_ac.get("unchanged") is True and clean_a)
-    match_b = bool(diff_bc.get("ok") is True and diff_bc.get("unchanged") is True and clean_b)
-    bundle["tiebreak"] = {
-        "present": True,
-        "cgb_valid": cgb_valid_c,
-        "diff_vs_a": diff_ac,
-        "diff_vs_b": diff_bc,
-        "matches_a": match_a,
-        "matches_b": match_b,
-    }
-    if match_a and not match_b:
-        return (
-            "PICK_A",
-            "2-of-3 tie-break consensus fast-path: optional 3rd candidate matches Candidate A "
-            "(partup diff unchanged=true, Candidate A audit-clean) and differs from Candidate B.",
-        )
-    if match_b and not match_a:
-        return (
-            "PICK_B",
-            "2-of-3 tie-break consensus fast-path: optional 3rd candidate matches Candidate B "
-            "(partup diff unchanged=true, Candidate B audit-clean) and differs from Candidate A.",
-        )
     return None
 
 
@@ -585,7 +637,10 @@ def _precompute_bundle_session(
                 bundle["input_audit"] = in_aud
                 input_fatal_codes = set(in_aud.get("fatal_codes") or [])
 
-        for label in ("cand_a", "cand_b"):
+        cand_labels = ["cand_a", "cand_b"]
+        if (tmp_work / "cand_c" / "output.step").exists():
+            cand_labels.append("cand_c")
+        for label in cand_labels:
             step = tmp_work / label / "output.step"
             if not step.exists():
                 bundle["candidates"][label] = {"present": False}
@@ -652,6 +707,13 @@ def _precompute_bundle_session(
                         render={"view": "sheet", "output": str(tmp_work / "cand_b_diff.png"), "force": True, "inline_base64": False},
                     )
                     bundle["candidates"]["cand_b"]["diff_from_input"] = _compact_diff(db_res)
+            if "cand_c" in res_ids:
+                dc_res = sess.diff_results(
+                    in_rev,
+                    res_ids["cand_c"],
+                    render={"view": "sheet", "output": str(tmp_work / "cand_c_diff.png"), "force": True, "inline_base64": False},
+                )
+                bundle["candidates"]["cand_c"]["diff_from_input"] = _compact_diff(dc_res)
 
     return bundle
 
@@ -671,7 +733,10 @@ def _precompute_bundle_cli(
         bundle["input_audit"] = in_aud
         input_fatal_codes = set(in_aud.get("fatal_codes") or [])
 
-    for label in ("cand_a", "cand_b"):
+    cand_labels = ["cand_a", "cand_b"]
+    if (tmp_work / "cand_c" / "output.step").exists():
+        cand_labels.append("cand_c")
+    for label in cand_labels:
         step = tmp_work / label / "output.step"
         if not step.exists():
             bundle["candidates"][label] = {"present": False}
@@ -731,7 +796,7 @@ def _precompute_bundle_cli(
         ab_unchanged = bool(ab_res.get("ok") and ab_res.get("unchanged") is True)
 
     if is_edit and (tmp_work / "input.step").exists():
-        for label in ("cand_a", "cand_b"):
+        for label in cand_labels:
             step = tmp_work / label / "output.step"
             if not step.exists():
                 continue
@@ -808,6 +873,13 @@ def review_one(
         "A": run_b.name if swapped else run_a.name,
         "B": run_a.name if swapped else run_b.name,
     }
+    has_cand_c = (
+        tiebreak_run is not None
+        and (tiebreak_run / fid / "output.step").is_file()
+        and (tiebreak_run / fid / "output.step").stat().st_size > 0
+    )
+    if has_cand_c and tiebreak_run is not None:
+        slot_map["C"] = tiebreak_run.name
 
     tmp_work = Path(tempfile.mkdtemp(prefix=f"cgb_pd_review_{fid}_"))
     try:
@@ -821,8 +893,11 @@ def review_one(
             else:
                 shutil.copy2(p, dst_p)
 
-        # Stage anonymous candidates (including any sibling helper .part files for multi-file imports)
-        for label, src_dir in (("cand_a", src_slot_a), ("cand_b", src_slot_b)):
+        # Stage anonymous candidates (including optional 3rd tie-break candidate C and any sibling helper .part files)
+        stage_pairs: list[tuple[str, Path]] = [("cand_a", src_slot_a), ("cand_b", src_slot_b)]
+        if has_cand_c and tiebreak_run is not None:
+            stage_pairs.append(("cand_c", tiebreak_run / fid))
+        for label, src_dir in stage_pairs:
             cdir = tmp_work / label
             cdir.mkdir()
             if (src_dir / "output.step").exists():
@@ -844,7 +919,7 @@ def review_one(
         val_slot_a = _load_validity_manifest(run_b if swapped else run_a).get(fid)
         val_slot_b = _load_validity_manifest(run_a if swapped else run_b).get(fid)
         val_tiebreak = _load_validity_manifest(tiebreak_run).get(fid) if tiebreak_run is not None else None
-        for label, v_entry in (("cand_a", val_slot_a), ("cand_b", val_slot_b)):
+        for label, v_entry in (("cand_a", val_slot_a), ("cand_b", val_slot_b), ("cand_c", val_tiebreak)):
             if v_entry is not None and label in (bundle.get("candidates") or {}):
                 bundle["candidates"][label]["cgb_valid"] = v_entry["valid"]
                 if v_entry["reasons"]:
@@ -870,7 +945,7 @@ def review_one(
             if fast is not None:
                 fast_tag = "tiebreak_validity_rescue" if fast[0] == "PICK_C" else "tiebreak_2of3"
                 (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
-            elif "tiebreak" in bundle:
+            elif "tiebreak" in bundle or "tiebreak_consensus" in bundle:
                 (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
         if fast is not None:
             dec_code, reason = fast
@@ -972,7 +1047,7 @@ def review_one(
             else:
                 for ip in sorted(tmp_work.glob("input*.png")):
                     img_args.extend(["-i", str(ip)])
-            for rname in ("cand_a_sheet.png", "cand_b_sheet.png", "diff_a_vs_b.png"):
+            for rname in ("cand_a_sheet.png", "cand_b_sheet.png", "cand_c_sheet.png", "diff_a_vs_b.png"):
                 rp = tmp_work / rname
                 if rp.exists():
                     img_args.extend(["-i", str(rp)])
@@ -1055,7 +1130,8 @@ def review_one(
             ]
             filter_script = REPO_ROOT / "harness" / "stream_filter_claude.py"
 
-        print(f"[{fid}] blind review start ({reviewer_model}; slot A={slot_map['A']}, slot B={slot_map['B']})", flush=True)
+        slot_desc = f"slot A={slot_map['A']}, slot B={slot_map['B']}" + (f", slot C={slot_map['C']}" if "C" in slot_map else "")
+        print(f"[{fid}] blind review start ({reviewer_model}; {slot_desc})", flush=True)
         proc_rc = -1
         with open(stream_path, "wb") as fout, open(stderr_path, "wb") as ferr:
             try:
@@ -1088,26 +1164,37 @@ def review_one(
             chosen_source = slot_map["A"]
         elif dec_code == "PICK_B":
             chosen_source = slot_map["B"]
+        elif dec_code == "PICK_C" and "C" in slot_map:
+            chosen_source = slot_map["C"]
         elif dec_code == "FIX":
             chosen_source = "REVIEWER_FIX"
         else:
             chosen_source = "UNKNOWN"
 
-        # Fallback if reviewer did not produce output.step: pick cleaner valid candidate
+        # Fallback if reviewer did not produce output.step: pick cleaner valid candidate (preferring cgb_valid != False)
         if not (tmp_work / "output.step").exists() or (tmp_work / "output.step").stat().st_size == 0:
             cands_info = bundle.get("candidates", {})
-            ea = cands_info.get("cand_a", {}).get("audit", {}).get("error_count", 99) if cands_info.get("cand_a", {}).get("present") else 999
-            eb = cands_info.get("cand_b", {}).get("audit", {}).get("error_count", 99) if cands_info.get("cand_b", {}).get("present") else 999
-            fb = "cand_a" if ea <= eb else "cand_b"
-            if (tmp_work / fb / "output.step").exists():
+            scored_fbs: list[tuple[int, int, str, str, str]] = []
+            for slot_letter, label in (("A", "cand_a"), ("B", "cand_b"), ("C", "cand_c")):
+                if slot_letter not in slot_map:
+                    continue
+                ci = cands_info.get(label) or {}
+                if not ci.get("present") or not (tmp_work / label / "output.step").exists():
+                    continue
+                inv_pen = 1 if ci.get("cgb_valid") is False else 0
+                errs = int((ci.get("audit") or {}).get("error_count", 99))
+                scored_fbs.append((inv_pen, errs, label, f"PICK_{slot_letter}", slot_map[slot_letter]))
+            if scored_fbs:
+                scored_fbs.sort(key=lambda t: (t[0], t[1]))
+                _, best_err, fb, fb_dec, fb_src = scored_fbs[0]
                 shutil.copy2(tmp_work / fb / "output.step", tmp_work / "output.step")
-                if (tmp_work / fb / "model.part").exists():
-                    shutil.copy2(tmp_work / fb / "model.part", tmp_work / "model.part")
-                dec_code = "PICK_A" if fb == "cand_a" else "PICK_B"
-                chosen_source = slot_map["A" if fb == "cand_a" else "B"]
+                for pfile in (tmp_work / fb).glob("*.part"):
+                    shutil.copy2(pfile, tmp_work / pfile.name)
+                dec_code = fb_dec
+                chosen_source = fb_src
                 decision["decision"] = dec_code
                 decision["fallback"] = True
-                decision["reason"] = f"Fallback to {fb} (audit errors A={ea}, B={eb}) after missing reviewer output."
+                decision["reason"] = f"Fallback to {fb} (audit errors={best_err}) after missing reviewer output."
 
         decision["slot_map"] = slot_map
         decision["chosen_source"] = chosen_source
