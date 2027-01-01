@@ -13,8 +13,9 @@
 #   jobs          : concurrent fixtures (default: 4)
 #   partup_bin    : path to partup executable (default: .partup/bin/partup, else PATH)
 #
-# CGB_ALTERNATE_OF=<run> ./run_sweep.sh ... builds the second reading of each edit that <run>
-# found two for, and skips the rest. Review it with tools/blind_review.py --alternate-run.
+# CGB_ALTERNATE_OF=<run>[,<run_b>] ./run_sweep.sh ... builds the second reading of each edit that
+# <run> (or an agreeing <run>,<run_b> pair) found two for, and skips the rest. Review it with
+# tools/blind_review.py --alternate-run (composable with --tiebreak-run).
 #
 # Watch one fixture live:
 #   tail -n0 -f work/<run>/<id>_run/stream.jsonl | python3 harness/stream_filter_agy.py work/<run>/<id>_run
@@ -78,8 +79,14 @@ if [[ "${1:-}" == "--one" ]]; then
   # Building another run's second reading: hand it over outside $IN, which feeds the input cache.
   unset CGB_ALTERNATE_READING
   if [[ -n "${CGB_ALTERNATE_OF:-}" ]]; then
+    ALT_DIRS=""
+    IFS=',' read -r -a _alt_parts <<< "$CGB_ALTERNATE_OF"
+    for _ap in "${_alt_parts[@]}"; do
+      [[ -n "$_ap" ]] || continue
+      ALT_DIRS="${ALT_DIRS:+$ALT_DIRS,}$HERE/results/$(basename "$_ap")"
+    done
     export CGB_ALTERNATE_READING="$WORKROOT/${fid}.reading.txt"
-    if ! python3 "$HERE/harness/readings.py" alternate "$HERE/results/$CGB_ALTERNATE_OF" "$fid" > "$CGB_ALTERNATE_READING"; then
+    if ! python3 "$HERE/harness/readings.py" alternate "$ALT_DIRS" "$fid" > "$CGB_ALTERNATE_READING"; then
       echo "[$fid] no second reading in $CGB_ALTERNATE_OF"
       exit 0
     fi
@@ -106,9 +113,9 @@ if [[ "${1:-}" == "--one" ]]; then
   done
   [[ -f "$WORK/readings.json" ]] && cp "$WORK/readings.json" "$RESULTS/$fid/readings.json"
   if [[ -f "$WORK/alternate_rejected.txt" ]]; then
-    # output.step may still be the unedited baseline, so it is not a candidate.
+    # output.step / model.part may still be the unedited baseline, so it is not a candidate.
     cp "$WORK/alternate_rejected.txt" "$RESULTS/$fid/alternate_rejected.txt"
-    rm -f "$RESULTS/$fid/output.step"
+    rm -f "$RESULTS/$fid/output.step" "$RESULTS/$fid"/*.part
     echo "[$fid] second reading rejected (see results/$RUN/$fid/alternate_rejected.txt)"
   elif [[ -f "$WORK/output.step" ]]; then
     cp "$WORK/output.step" "$RESULTS/$fid/output.step"
@@ -194,19 +201,38 @@ case "$MODEL_CLEAN" in
     ;;
 esac
 
-FIXES="$(sed 's/#.*//' "$LIST" | awk 'NF{print $1}')"
-# CGB_ALTERNATE_OF=<run>: build the second reading of each edit that <run> found two for.
+RAW_FIXES="$(sed 's/#.*//' "$LIST" | awk 'NF{print $1}')"
+raw_n="$(printf '%s\n' "$RAW_FIXES" | awk 'NF{c++} END{print c+0}')"
+(( raw_n > 0 )) || { echo "ERROR: no fixture ids in $LIST" >&2; exit 1; }
+FIXES="$RAW_FIXES"
+
+# CGB_ALTERNATE_OF=<run>[,<run_b>]: build the second reading of each edit that needs one.
 export CGB_ALTERNATE_OF="${CGB_ALTERNATE_OF:-}"
+ALT_META_JSON="null"
 if [[ -n "$CGB_ALTERNATE_OF" ]]; then
-  CGB_ALTERNATE_OF="$(basename "$CGB_ALTERNATE_OF")"
-  [[ -d "$HERE/results/$CGB_ALTERNATE_OF" ]] || { echo "ERROR: no results/$CGB_ALTERNATE_OF" >&2; exit 1; }
-  [[ "$CGB_ALTERNATE_OF" != "$RUN" ]] || { echo "ERROR: CGB_ALTERNATE_OF is this run" >&2; exit 1; }
+  ALT_NAMES=()
+  ALT_DIRS=""
+  IFS=',' read -r -a _alt_parts <<< "$CGB_ALTERNATE_OF"
+  for _ap in "${_alt_parts[@]}"; do
+    [[ -n "$_ap" ]] || continue
+    _aname="$(basename "$_ap")"
+    [[ -d "$HERE/results/$_aname" ]] || { echo "ERROR: no results/$_aname" >&2; exit 1; }
+    [[ "$_aname" != "$RUN" ]] || { echo "ERROR: CGB_ALTERNATE_OF includes this run ($RUN)" >&2; exit 1; }
+    ALT_NAMES+=("$_aname")
+    ALT_DIRS="${ALT_DIRS:+$ALT_DIRS,}$HERE/results/$_aname"
+  done
+  (( ${#ALT_NAMES[@]} > 0 )) || { echo "ERROR: invalid CGB_ALTERNATE_OF" >&2; exit 1; }
+  CGB_ALTERNATE_OF="$(IFS=','; echo "${ALT_NAMES[*]}")"
+  export CGB_ALTERNATE_OF
+  if (( ${#ALT_NAMES[@]} == 1 )); then
+    ALT_META_JSON="\"${ALT_NAMES[0]}\""
+  else
+    ALT_META_JSON="[$(printf '"%s",' "${ALT_NAMES[@]}" | sed 's/,$//')]"
+  fi
   # shellcheck disable=SC2086
-  FIXES="$(python3 "$HERE/harness/readings.py" list "$HERE/results/$CGB_ALTERNATE_OF" $FIXES)"
-  [[ -n "$FIXES" ]] || { echo "no edit in results/$CGB_ALTERNATE_OF has a second reading; nothing to run"; exit 0; }
+  FIXES="$(python3 "$HERE/harness/readings.py" list --partup "$PARTUP_BIN" "$ALT_DIRS" $RAW_FIXES)"
 fi
 n="$(printf '%s\n' "$FIXES" | awk 'NF{c++} END{print c+0}')"
-(( n > 0 )) || { echo "ERROR: no fixture ids in $LIST" >&2; exit 1; }
 
 mkdir -p "$HERE/results/$RUN" "$HERE/work/$RUN"
 
@@ -260,7 +286,9 @@ FIX_JSON="$(printf '%s\n' "$FIXES" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$
 DISABLED_JSON="$(printf '%s\n' "${DISABLED_MCPS[@]:-}" | awk 'NF{if(c++)printf ",";printf "\"%s\"",$0}')"
 
 TASK_FAMILY="generation"
-if ! grep -qvE '^2[0-9]{2}$' <<<"$FIXES"; then
+if [[ -n "$CGB_ALTERNATE_OF" ]]; then
+  TASK_FAMILY="editing"
+elif ! grep -qvE '^2[0-9]{2}$' <<<"$FIXES"; then
   TASK_FAMILY="editing"
 elif grep -qE '^2[0-9]{2}$' <<<"$FIXES"; then
   TASK_FAMILY="mixed"
@@ -287,11 +315,16 @@ cat > "$HERE/results/$RUN/run_meta.json" <<JSON
   "git_commit": "$GIT_COMMIT",
   "git_branch": "$GIT_BRANCH",
   "git_dirty": $GIT_DIRTY,
-  "alternate_of": "$CGB_ALTERNATE_OF",
+  "alternate_of": $ALT_META_JSON,
   "fixture_list": "$LIST",
   "fixtures": [$FIX_JSON]
 }
 JSON
+
+if (( n == 0 )); then
+  echo "no edit in $CGB_ALTERNATE_OF needs a second reading; wrote results/$RUN/run_meta.json (0 fixtures)"
+  exit 0
+fi
 
 [[ "$GIT_DIRTY" == true ]] && echo "WARNING: working tree dirty — run_meta records git_dirty=true (+ uncommitted.patch). Commit for clean provenance."
 

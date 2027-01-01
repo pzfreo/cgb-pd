@@ -61,13 +61,13 @@ Some edit requests can fairly be read two ways, and two sweeps often build the s
 ```sh
 ./run_sweep.sh splits/all.txt full-a gpt-6.3-sol:high 4
 ./run_sweep.sh splits/all.txt full-b claude-opus-5-6:high 4
-CGB_ALTERNATE_OF=full-a ./run_sweep.sh splits/all.txt full-alt gpt-6.3-sol:high 4
+CGB_ALTERNATE_OF=full-a,full-b ./run_sweep.sh splits/all.txt full-alt gpt-6.3-sol:high 4
 python3 tools/blind_review.py splits/all.txt results/full-a results/full-b full-reviewed \
     --alternate-run results/full-alt
 ```
 
-- The extra sweep runs only the edits where `full-a` listed a second reading, and records `alternate_of` in `run_meta.json`. If that reading turns out to contradict the request, or can't be built, the run writes `alternate_rejected.txt` and there is no third candidate.
-- For those edits the reviewer sees both readings in alphabetical order, candidates rotate through slots A, B and C, and identical A and B are not fast-picked. Every other fixture is reviewed as before.
+- `CGB_ALTERNATE_OF=full-a,full-b` runs only the edits where `full-a` and `full-b` agreed and either run listed a second reading (skipping edits where `full-a` and `full-b` already diverged; single-run `CGB_ALTERNATE_OF=full-a` also works), and records `alternate_of` in `run_meta.json` (even when 0 edits need an alternate). If that reading turns out to contradict the request, or can't be built, the run writes `alternate_rejected.txt` and there is no third candidate.
+- `--alternate-run` can be passed alongside `--tiebreak-run` on an 81-fixture review: agreed ambiguous edits rotate the second reading across slots A, B and C (with both readings shown in alphabetical order, and identical A and B not fast-picked unless C is identical too), while material disagreements and validity rescues use `--tiebreak-run`.
 - Generation is unaffected. `CGB_ALTERNATE_OF` has not been scored yet.
 
 Each fixture runs two headless `agy` turns in one conversation:

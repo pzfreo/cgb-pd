@@ -2,11 +2,12 @@
 """Two readings of one edit request.
 
 An editing run writes `readings.json` before it edits: the ways the request could fairly be
-read, and which one it built. A second sweep (`CGB_ALTERNATE_OF=<run>`) builds the other one.
+read, and which one it built. A second sweep (`CGB_ALTERNATE_OF=<run>[,<run_b>]`) builds the
+other one for edits that still need it.
 
-  readings.py list RUN_DIR FIXTURE...        fixtures of RUN_DIR that have an unbuilt reading
-  readings.py alternate RUN_DIR FIXTURE      that reading, as text
-  readings.py prompt TEMPLATE EDIT OUT PARTUP  the editing prompt (stdout)
+  readings.py list [--partup BIN] RUN_DIR[,RUN_B] FIXTURE...  fixtures with an unbuilt reading
+  readings.py alternate RUN_DIR[,RUN_B] FIXTURE               that reading, as text
+  readings.py prompt TEMPLATE EDIT OUT PARTUP                 the editing prompt (stdout)
 
 `prompt` asks for `readings.json`, or for the reading in the file CGB_ALTERNATE_READING names.
 Stdlib only.
@@ -16,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,6 +29,8 @@ def load(run_dir: Path, fid: str) -> tuple[list[dict[str, str]], int]:
     """The readings of *fid* in *run_dir* and the index of the one it built; ([], 0) if unusable."""
     try:
         data = json.loads((run_dir / fid / "readings.json").read_text())
+        if not isinstance(data, dict) or isinstance(data.get("built"), bool):
+            return [], 0
         readings = [
             {k: str(r.get(k) or "").strip() for k in FIELDS}
             for r in data["readings"]
@@ -40,10 +44,115 @@ def load(run_dir: Path, fid: str) -> tuple[list[dict[str, str]], int]:
 
 
 def alternate(run_dir: Path, fid: str) -> dict[str, str] | None:
-    """The first reading of *fid* that *run_dir* did not build."""
+    """The first reading of *fid* that *run_dir* did not build (with a distinct summary)."""
     readings, built = load(run_dir, fid)
-    rest = [r for i, r in enumerate(readings) if i != built and r != readings[built]]
+    rest = [
+        r
+        for i, r in enumerate(readings)
+        if i != built and r != readings[built] and r["summary"] != readings[built]["summary"]
+    ]
     return rest[0] if rest else None
+
+
+def pair_in_play(run_dir: Path, fid: str) -> list[dict[str, str]]:
+    """The built reading and first alternate reading of *fid* in *run_dir* ([] if none)."""
+    readings, built = load(run_dir, fid)
+    alt = alternate(run_dir, fid)
+    return [readings[built], alt] if readings and alt is not None else []
+
+
+def _manifest_invalid(run_dir: Path, fid: str) -> bool:
+    mpath = run_dir / "manifest.json"
+    if not mpath.is_file():
+        return False
+    try:
+        entry = (json.loads(mpath.read_text()).get("fixtures") or {}).get(str(fid)) or {}
+    except (OSError, ValueError, AttributeError):
+        return False
+    return entry.get("proxy_status") in ("FAIL", "ERROR")
+
+
+def _runs_agree(
+    run_a: Path,
+    run_b: Path,
+    fid: str,
+    partup_bin: Path | None = None,
+    *,
+    vol_pct_thresh: float = 1.0,
+    bbox_mm_thresh: float = 0.5,
+) -> bool:
+    """True when *run_a* and *run_b* both produced valid, materially agreeing solids on *fid*."""
+    pa = run_a / fid / "output.step"
+    pb = run_b / fid / "output.step"
+    if not (pa.is_file() and pb.is_file() and pa.stat().st_size > 0 and pb.stat().st_size > 0):
+        return False
+    if _manifest_invalid(run_a, fid) or _manifest_invalid(run_b, fid):
+        return False
+    if partup_bin is None or not partup_bin.is_file():
+        return True
+    try:
+        ia = json.loads(
+            subprocess.check_output(
+                [str(partup_bin), "info", str(pa), "--json", "--compact"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=120,
+            )
+        )
+        ib = json.loads(
+            subprocess.check_output(
+                [str(partup_bin), "info", str(pb), "--json", "--compact"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=120,
+            )
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return True
+    sol_a, sol_b = ia.get("solids"), ib.get("solids")
+    if sol_a != sol_b or (sol_a or 0) != 1:
+        return False
+    gen_a = (ia.get("topology") or {}).get("genus")
+    gen_b = (ib.get("topology") or {}).get("genus")
+    if gen_a is not None and gen_b is not None and gen_a != gen_b:
+        return False
+    va = float(ia.get("volume_mm3") or 0.0)
+    vb = float(ib.get("volume_mm3") or 0.0)
+    if max(va, vb) > 0 and abs(vb - va) / max(va, vb) * 100.0 > vol_pct_thresh:
+        return False
+    da, db = ia.get("dimensions_mm"), ib.get("dimensions_mm")
+    if isinstance(da, list) and isinstance(db, list) and len(da) == 3 and len(db) == 3:
+        if max(abs(x - y) for x, y in zip(sorted(da), sorted(db))) > bbox_mm_thresh:
+            return False
+    return True
+
+
+def alternate_for_runs(
+    runs: list[Path],
+    fid: str,
+    partup_bin: Path | None = None,
+    *,
+    require_agreement: bool = True,
+) -> dict[str, str] | None:
+    """Unbuilt reading for *fid* across one run or an agreeing (run_a, run_b) pair."""
+    if not runs:
+        return None
+    if len(runs) >= 2 and require_agreement and not _runs_agree(runs[0], runs[1], fid, partup_bin):
+        return None
+    for rdir in runs:
+        alt = alternate(rdir, fid)
+        if alt is not None:
+            return alt
+    return None
+
+
+def pair_for_runs(runs: list[Path], fid: str) -> list[dict[str, str]]:
+    """The two readings in play for *fid* from the first run in *runs* that recorded two."""
+    for rdir in runs:
+        pair = pair_in_play(rdir, fid)
+        if pair:
+            return pair
+    return []
 
 
 def as_text(reading: dict[str, str]) -> str:
@@ -63,13 +172,28 @@ def edit_prompt(template: str, edit: str, out: str, partup: str, reading: str | 
     return re.sub(r"\{(EDIT|OUTPUT|PARTUP|READING)\}", lambda m: values[m[1]], template)
 
 
+def _split_runs(spec: str) -> list[Path]:
+    return [Path(p) for p in spec.split(",") if p.strip()]
+
+
 def main(argv: list[str]) -> int:
+    if not argv:
+        print(__doc__, file=sys.stderr)
+        return 2
     command, *args = argv
     if command == "list":
-        run_dir, *fids = args
-        print("\n".join(f for f in fids if alternate(Path(run_dir), f)))
+        partup_bin: Path | None = None
+        if len(args) >= 2 and args[0] == "--partup":
+            partup_bin = Path(args[1])
+            args = args[2:]
+        run_spec, *fids = args
+        runs = _split_runs(run_spec)
+        matched = [f for f in fids if alternate_for_runs(runs, f, partup_bin) is not None]
+        if matched:
+            print("\n".join(matched))
     elif command == "alternate":
-        reading = alternate(Path(args[0]), args[1])
+        runs = _split_runs(args[0])
+        reading = alternate_for_runs(runs, args[1], require_agreement=False)
         if reading is None:
             return 1
         print(as_text(reading))

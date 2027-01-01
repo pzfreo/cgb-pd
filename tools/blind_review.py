@@ -30,7 +30,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "harness"))
 
-from readings import load as load_readings  # noqa: E402
+from readings import pair_for_runs  # noqa: E402
 
 FATAL_AUDIT_CODES = frozenset({
     "solid_invalid",
@@ -291,14 +291,20 @@ def check_unanimous_fast_pick(
     cands = bundle.get("candidates") or {}
     ca = cands.get("cand_a") or {}
     cb = cands.get("cand_b") or {}
+    cc = cands.get("cand_c") or {}
     if not (ca.get("present") and cb.get("present")):
         return None
     ab = bundle.get("diff_a_vs_b") or {}
     if ab.get("ok") is not True or ab.get("unchanged") is not True:
         return None
+    if cc.get("present"):
+        ac = bundle.get("diff_a_vs_c") or {}
+        if ac.get("ok") is not True or ac.get("unchanged") is not True:
+            return None
 
     is_edit = True
-    for c in (ca, cb):
+    present_cands = [ca, cb, *([cc] if cc.get("present") else [])]
+    for c in present_cands:
         if c.get("cgb_valid") is False:
             return None
         if (c.get("solids") or 0) < 1:
@@ -689,6 +695,13 @@ def _precompute_bundle_session(
             )
             bundle["diff_a_vs_b"] = _compact_diff(ab_res)
             ab_unchanged = bool(ab_res.get("ok") and ab_res.get("unchanged") is True)
+        if ab_unchanged and "cand_a" in res_ids and "cand_c" in res_ids:
+            ac_res = sess.diff_results(
+                res_ids["cand_a"],
+                res_ids["cand_c"],
+                render={"view": "sheet", "output": str(tmp_work / "diff_a_vs_c.png"), "force": True, "inline_base64": False},
+            )
+            bundle["diff_a_vs_c"] = _compact_diff(ac_res)
 
         if is_edit and in_rev:
             if "cand_a" in res_ids:
@@ -797,6 +810,22 @@ def _precompute_bundle_cli(
             ])
         bundle["diff_a_vs_b"] = _compact_diff(ab_res)
         ab_unchanged = bool(ab_res.get("ok") and ab_res.get("unchanged") is True)
+    if ab_unchanged and (tmp_work / "cand_a/output.step").exists() and (tmp_work / "cand_c/output.step").exists():
+        ac_cmd = [
+            str(partup_bin), "diff",
+            str(tmp_work / "cand_a/output.step"),
+            str(tmp_work / "cand_c/output.step"),
+            "--json", "--compact", "--render", str(tmp_work / "diff_a_vs_c.png"), "--view", "sheet", "--force",
+        ]
+        ac_res = _run_json(ac_cmd)
+        if "error" in ac_res and "command" not in ac_res:
+            ac_res = _run_json([
+                str(partup_bin), "diff",
+                str(tmp_work / "cand_a/output.step"),
+                str(tmp_work / "cand_c/output.step"),
+                "--json",
+            ])
+        bundle["diff_a_vs_c"] = _compact_diff(ac_res)
 
     if is_edit and (tmp_work / "input.step").exists():
         for label in cand_labels:
@@ -834,7 +863,9 @@ def assign_slots(fid: str, run_a: Path, run_b: Path, third: Path | None, alterna
 
 def readings_spec(readings: list[dict[str, str]]) -> str:
     """The readings in play, for the reviewer: alphabetical, so the order says nothing."""
-    listed = sorted(r["summary"] for r in readings)
+    listed = sorted({r["summary"] for r in readings if r.get("summary")})
+    if len(listed) < 2:
+        return ""
     return (
         "\n\nThis request can be read in more than one way, and the candidates were built to "
         "different readings on purpose. The readings, in no particular order:\n"
@@ -844,6 +875,49 @@ def readings_spec(readings: list[dict[str, str]]) -> str:
         "Candidates agreeing with each other is not evidence for their reading. Neither reading has to be "
         "right. Name the reading you chose in `reason`."
     )
+
+
+def validate_alternate_meta(alternate_run: Path, run_a: Path, run_b: Path) -> str | None:
+    """Return an error string if *alternate_run* does not match *run_a* (or the *run_a*/*run_b* pair)."""
+    try:
+        of = json.loads((alternate_run / "run_meta.json").read_text()).get("alternate_of")
+    except (OSError, ValueError, AttributeError):
+        of = None
+    name_a = run_a.resolve().name
+    name_b = run_b.resolve().name
+    if isinstance(of, str) and of == name_a:
+        return None
+    if isinstance(of, list) and (of == [name_a] or set(of) == {name_a, name_b}):
+        return None
+    return f"{alternate_run} holds second readings of {of!r}, not of run_a ({name_a!r})"
+
+
+def select_third_run(
+    fid: str,
+    run_a: Path,
+    run_b: Path,
+    tiebreak_run: Path | None,
+    alternate_run: Path | None,
+) -> tuple[Path | None, bool]:
+    """Return (third_run, is_alternate) for *fid* when optional 3rd runs are supplied."""
+    has_alt = (
+        alternate_run is not None
+        and (alternate_run / fid / "output.step").is_file()
+        and (alternate_run / fid / "output.step").stat().st_size > 0
+    )
+    has_tb = (
+        tiebreak_run is not None
+        and (tiebreak_run / fid / "output.step").is_file()
+        and (tiebreak_run / fid / "output.step").stat().st_size > 0
+    )
+    if has_alt and has_tb:
+        # Disagreements or validity failures belong to tiebreak_run; agreed edits use alternate_run.
+        return tiebreak_run, False
+    if has_alt:
+        return alternate_run, True
+    if has_tb:
+        return tiebreak_run, False
+    return None, False
 
 
 def review_one(
@@ -897,15 +971,9 @@ def review_one(
             stderr=subprocess.PIPE,
         )
 
-    # The third candidate: a tie-break, or another reading of the same edit.
-    third_run = alternate_run or tiebreak_run
-    has_cand_c = (
-        third_run is not None
-        and (third_run / fid / "output.step").is_file()
-        and (third_run / fid / "output.step").stat().st_size > 0
-    )
-    has_alternate = has_cand_c and alternate_run is not None
-    slots = assign_slots(fid, run_a, run_b, third_run if has_cand_c else None, has_alternate)
+    # The third candidate: a tie-break (on disagreements/rescues), or another reading of an agreed edit.
+    third_run, has_alternate = select_third_run(fid, run_a, run_b, tiebreak_run, alternate_run)
+    slots = assign_slots(fid, run_a, run_b, third_run, has_alternate)
     slot_map = {letter: run.name for letter, run in slots.items()}
 
     tmp_work = Path(tempfile.mkdtemp(prefix=f"cgb_pd_review_{fid}_"))
@@ -940,8 +1008,9 @@ def review_one(
             print(f"[{fid}] partup session pre-compute fallback ({e})", flush=True)
             bundle = _precompute_bundle_cli(fid, tmp_work, is_edit, partup_bin)
 
-        # Attach post-hoc CADGenBench validity manifest info (if present on run_a / run_b) anonymously
-        val_tiebreak = _load_validity_manifest(tiebreak_run).get(fid) if tiebreak_run is not None else None
+        # Attach post-hoc CADGenBench validity manifest info anonymously
+        active_tiebreak = third_run if (third_run is not None and not has_alternate) else None
+        val_tiebreak = _load_validity_manifest(active_tiebreak).get(fid) if active_tiebreak is not None else None
         for letter, run in slots.items():
             label = f"cand_{letter.lower()}"
             v_entry = _load_validity_manifest(run).get(fid)
@@ -953,15 +1022,15 @@ def review_one(
         (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
         (tmp_work / "mcp_config.json").write_text('{"mcpServers":{}}\n')
 
-        # Unanimous fast-path: skip LLM when both candidates are geometrically identical and clean
+        # Unanimous fast-path: skip LLM when all present candidates are geometrically identical and clean
         fast = (
             check_unanimous_fast_pick(bundle, tmp_work / "cand_a/output.step", tmp_work / "cand_b/output.step")
-            if unanimous_fast_path and not has_alternate
+            if unanimous_fast_path
             else None
         )
         fast_tag = "unanimous_unchanged"
-        if fast is None and tiebreak_run is not None:
-            step_c = tiebreak_run / fid / "output.step"
+        if fast is None and active_tiebreak is not None:
+            step_c = active_tiebreak / fid / "output.step"
             fast = check_tiebreak_consensus(
                 bundle, step_c, tmp_work / "cand_a/output.step", tmp_work / "cand_b/output.step",
                 partup_bin, tmp_work,
@@ -974,9 +1043,9 @@ def review_one(
                 (tmp_work / "review_bundle.json").write_text(json.dumps(bundle, separators=(",", ":")) + "\n")
         if fast is not None:
             dec_code, reason = fast
-            if dec_code == "PICK_C" and tiebreak_run is not None:
-                chosen_source = tiebreak_run.name
-                src_c = tiebreak_run / fid
+            if dec_code == "PICK_C" and active_tiebreak is not None:
+                chosen_source = active_tiebreak.name
+                src_c = active_tiebreak / fid
                 shutil.copy2(src_c / "output.step", tmp_work / "output.step")
                 for pfile in src_c.glob("*.part"):
                     shutil.copy2(pfile, tmp_work / pfile.name)
@@ -1038,8 +1107,7 @@ def review_one(
             edit_txt = (tmp_work / "edit_description.txt").read_text().strip()
             task_spec = f"Requested edit to `input.step`:\n> {edit_txt}"
             if has_alternate:
-                readings, _ = load_readings(run_a, fid)
-                task_spec += readings_spec(readings)
+                task_spec += readings_spec(pair_for_runs([run_a, run_b], fid))
             in_summary = "input.step, renders/ (iso, front, top, right), edit_description.txt"
         else:
             imgs = sorted(p.name for p in tmp_work.glob("input*.png"))
@@ -1075,7 +1143,16 @@ def review_one(
             else:
                 for ip in sorted(tmp_work.glob("input*.png")):
                     img_args.extend(["-i", str(ip)])
-            for rname in ("cand_a_sheet.png", "cand_b_sheet.png", "cand_c_sheet.png", "diff_a_vs_b.png"):
+            for rname in (
+                "cand_a_sheet.png",
+                "cand_b_sheet.png",
+                "cand_c_sheet.png",
+                "diff_a_vs_b.png",
+                "diff_a_vs_c.png",
+                "cand_a_diff.png",
+                "cand_b_diff.png",
+                "cand_c_diff.png",
+            ):
                 rp = tmp_work / rname
                 if rp.exists():
                     img_args.extend(["-i", str(rp)])
@@ -1273,17 +1350,12 @@ def main() -> int:
     ap.add_argument("--no-lpt", action="store_true", help="Preserve fixture list order instead of Longest-Processing-Time-First scheduling")
     ap.add_argument("--list-disagreements", type=Path, default=None, help="Local-only scan (0 LLM tokens): write material A-vs-B disagreement fixture IDs to this file and exit")
     ap.add_argument("--tiebreak-run", type=Path, default=None, help="Optional sparse 3rd candidate results/<run> dir for 2-of-3 consensus tie-breaking on disagreement fixtures")
-    ap.add_argument("--alternate-run", type=Path, default=None, help="Optional sparse results/<run> dir made with CGB_ALTERNATE_OF=<run_a>: the second reading of each edit that has one")
+    ap.add_argument("--alternate-run", type=Path, default=None, help="Optional sparse results/<run> dir made with CGB_ALTERNATE_OF=<run_a>[,<run_b>]: the second reading of each agreed edit that has one")
     args = ap.parse_args()
-    if args.alternate_run and args.tiebreak_run:
-        ap.error("--alternate-run and --tiebreak-run both fill the third slot; use one")
     if args.alternate_run:
-        try:
-            of = json.loads((args.alternate_run / "run_meta.json").read_text()).get("alternate_of")
-        except (OSError, ValueError):
-            of = None
-        if of != args.run_a.name:
-            ap.error(f"{args.alternate_run} holds second readings of {of!r}, not of run_a ({args.run_a.name!r})")
+        err = validate_alternate_meta(args.alternate_run, args.run_a, args.run_b)
+        if err:
+            ap.error(err)
 
     fids = []
     for line in args.fixtures_file.read_text().splitlines():
