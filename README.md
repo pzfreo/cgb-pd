@@ -54,6 +54,22 @@ Examples:
 - `partup_bin` defaults to `.partup/bin/partup` (or `partup` on `PATH` if `.partup/bin/partup` is absent).
 - For 2-agent blind review (`tools/blind_review.py`), pre-compute uses a persistent warm `partup session` per fixture (loading each STEP once for `info`/`audit`/multi-view renders/in-memory `diff`, including `input_audit` on editing fixtures), schedules fixtures LPT-first (`--no-lpt` to disable), and fast-picks clean geometrically identical (`diff_a_vs_b.unchanged == true`) pairs deterministically without spending an LLM review turn (`--no-unanimous-fast-path` to force LLM review on every fixture). For low-cost adaptive tie-breaking (~10–20% extra sweep tokens instead of a full 3rd sweep), run `--list-disagreements splits/disagree.txt` (0 LLM tokens), sweep only those material disagreements, and pass `--tiebreak-run results/<run_c>` for deterministic 2-of-3 consensus fast-picks.
 
+### Two readings of an edit
+
+Some edit requests can fairly be read two ways, and two sweeps often build the same one, which leaves the reviewer nothing to choose. So every editing run writes `readings.json` before it edits: the fair readings (one or two) and which it built. A sparse extra sweep then builds the other:
+
+```sh
+./run_sweep.sh splits/all.txt full-a gpt-6.3-sol:high 4
+./run_sweep.sh splits/all.txt full-b claude-opus-5-6:high 4
+CGB_ALTERNATE_OF=full-a,full-b ./run_sweep.sh splits/all.txt full-alt gpt-6.3-sol:high 4
+python3 tools/blind_review.py splits/all.txt results/full-a results/full-b full-reviewed \
+    --alternate-run results/full-alt
+```
+
+- `CGB_ALTERNATE_OF=full-a,full-b` runs only the edits where `full-a` and `full-b` agreed and either run listed a second reading (skipping edits where `full-a` and `full-b` already diverged; single-run `CGB_ALTERNATE_OF=full-a` also works), and records `alternate_of` in `run_meta.json` (even when 0 edits need an alternate). If that reading turns out to contradict the request, or can't be built, the run writes `alternate_rejected.txt` and there is no third candidate.
+- `--alternate-run` can be passed alongside `--tiebreak-run` on an 81-fixture review: agreed ambiguous edits rotate the second reading across slots A, B and C (with both readings shown in alphabetical order, and identical A and B not fast-picked unless C is identical too), while material disagreements and validity rescues use `--tiebreak-run`.
+- Generation is unaffected. `CGB_ALTERNATE_OF` has not been scored yet.
+
 Each fixture runs two headless `agy` turns in one conversation:
 1. **`--mode plan`**: reads `input.png` (and `input2.png` when present) plus `reference/partdown-2/`, produces a dimension table with axis arithmetic chains and a Partdown construction plan.
 2. **`--mode accept-edits`** (resuming the exact conversation): writes `model.part`, validates with `partup check --json` / `partup info --json`, visually inspects `partup render --json --force -o preview.png`, and builds `output.step` with `partup build --json --force`.

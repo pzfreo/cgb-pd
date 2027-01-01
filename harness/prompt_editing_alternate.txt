@@ -1,0 +1,8 @@
+## The reading you are to build
+This request can be read in more than one way. Another engineer is building a different reading. Build **this one**:
+
+> {READING}
+
+- This replaces your own judgement of scope wherever the two differ. Do not switch back to the reading you would have chosen, and do not write `readings.json`.
+- Measure every position yourself. If a number in the reading disagrees with `input.step`, keep its intent and use your measurement.
+- If this reading contradicts the request's words, or cannot be built on this part, write the reason in `alternate_rejected.txt` and stop.

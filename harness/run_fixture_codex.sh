@@ -78,19 +78,7 @@ if [[ -f "$FIX/edit_description.txt" ]]; then
     done
   fi
 
-  python3 - "$HERE/prompt_editing.txt" "$FIX/edit_description.txt" "$OUT" "$PARTUP_BIN" > "$WORK/prompt.txt" <<'PY'
-import pathlib, sys
-template = pathlib.Path(sys.argv[1]).read_text()
-edit_desc = pathlib.Path(sys.argv[2]).read_text().strip()
-out_path, partup_bin = sys.argv[3], sys.argv[4]
-text = (
-    template
-    .replace("{EDIT}", edit_desc)
-    .replace("{OUTPUT}", out_path)
-    .replace("{PARTUP}", partup_bin)
-)
-sys.stdout.write(text)
-PY
+  python3 "$HERE/readings.py" prompt "$HERE/prompt_editing.txt" "$FIX/edit_description.txt" "$OUT" "$PARTUP_BIN" > "$WORK/prompt.txt"
   INPUT_SUMMARY="input.step + renders/ + edit_description.txt"
 else
   TASK="generation"
